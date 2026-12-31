@@ -687,11 +687,11 @@ vous invite dans un groupe. Ses membres verront votre nom et votre signature.
 reçu {0}
 citation non vérifiée
 et {0} de plus
-La nouvelle adresse est cherchée dans l’annuaire, qui verra votre IP et qui vous cherchez.
+Si vos contacts communs ne connaissent pas la nouvelle adresse, la liste complète de l’annuaire est téléchargée. Il verra votre IP, mais pas qui vous cherchez.
 Trouver des membres
 Trouvé, connexion en cours
 Personne n’a été trouvé. Réessayez plus tard
-Le groupe ne répond pas : ses membres ont peut-être changé de nœud. Les adresses sont cherchées dans l’annuaire, qui verra votre IP et qui vous cherchez.
+Le groupe ne répond pas : ses membres ont peut-être changé de nœud. Leurs adresses sont cherchées dans la liste complète de l’annuaire. Il verra votre IP, mais pas qui vous cherchez.
 Votre interlocuteur a supprimé votre message
 Le créateur du groupe a supprimé votre message
 Un administrateur a supprimé votre message
@@ -704,3 +704,6 @@ Un tel fichier peut exécuter n'importe quoi sur votre appareil. Enregistrez-le 
 Enregistrer quand même
 Ce message est différent chez : {0}
 Les autres membres n'ont pas encore ce message. Il a peut-être été envoyé uniquement à vous.
+Le nom est d’abord cherché dans la liste complète de l’annuaire. S’il n’y est pas, l’annuaire est interrogé directement et verra votre IP et ce nom.
+Arrivés après l’échéance : {0}
+Votre vote est arrivé après la clôture et n’a pas été compté

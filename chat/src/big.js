@@ -6,7 +6,7 @@ import { schnorr } from '@noble/curves/secp256k1.js';
 import { Mesh, cleanInfo } from './mesh.js';
 import { imgFits } from './core.js';
 import { loc } from './i18n.js';
-import { findMine, publish } from './net.js';
+import { findListed, publish } from './net.js';
 
 export const MAX_MESH = 1000, meshAt = () => (TEST && globalThis.__meshAt) || 50, FILE_MESH = 1000000;
 const PART = 48000, GID = /^[0-9a-f]{32}$/, nap = () => new Promise(r => setTimeout(r)), H = u => C.hex(sha256(u));
@@ -28,7 +28,7 @@ export const big = {
       // карточку участника передал кто-то третий: имя сверяем с ключом, как у любого нового человека
       learn: async (s, mine) => { try { const c = C.unpackCard(C.unb64(s)); if (c.pub === this.id.pub || !mine(c.pub)) return null; const k = this.card(c.pub); if (k && k.at >= c.at) return c.pub; if (k && k.name === c.name && k.variant === c.variant) C.verifySig(c); else { const t = Date.now(), L = this.learns = (this.learns || []).filter(x => t - x < 60000); if (L.length >= 60) return null; L.push(t); await C.verifyCard(c); } if (k) await this.setCard(c); else this.me.people[c.pub] = c; return c.pub; } catch { return null; } },
       // hand: человек сам попросил; иначе спрашиваем только знакомых по группам, каталогу о составе группы не сообщаем
-      seek: async (p, hand) => { if (!hand) { const T_ = this.asked ||= {}; if (Date.now() - (T_[p] || 0) >= (TEST ? 1000 : 60000)) { T_[p] = Date.now(); await this.askAround(p); } if (!this.auto) return false; } const c = await findMine(p, true); if (!c) return false; if (!this.card(p)) this.me.people[p] = c; else if (c.at > this.card(p).at) await this.setCard(c); return true; },
+      seek: async (p, hand) => { if (!hand) { const T_ = this.asked ||= {}; if (Date.now() - (T_[p] || 0) >= (TEST ? 1000 : 60000)) { T_[p] = Date.now(); await this.askAround(p); } if (!this.auto) return false; } const c = await findListed(p, this.auto ? 600000 : 60000); if (!c) return false; if (!this.card(p)) this.me.people[p] = c; else if (c.at > this.card(p).at) await this.setCard(c); return true; },
       later: (ms, f) => setTimeout(() => { if (this.webs?.[id] && this.state === 'online') f(); }, ms), event: (e, b, from) => this.meshEvent(this.me.groups[id], e, b, from), state: (o, was) => this.meshState(this.me.groups[id], o, was), save: () => this.meshSave(id),
       sent: i => { const m = this.chats[id]?.find(m => m.id === i); if (m && m.st !== 2) { m.st = 2; this.saveChat(id, m); this.changed(); } },
       getEv: async i => { const b = await db.get(this.meshKey(id, i)); return b && C.unbox(this.id.store, b); }, putEv: e => db.put(this.meshKey(id, e.i), C.box(this.id.store, e)), delEv: i => db.del(this.meshKey(id, i)),
@@ -172,8 +172,8 @@ export const big = {
   },
   // держим только нужные поля, от одного участника не больше двадцати, всего не больше двухсот: место не должно зависеть от чужой щедрости
   meshLate(L, e, b) {
-    if (!['rx', 'vote', 'pt', 'po', 'px'].includes(b.t)) return; const x = {}; for (const k of ['t', 'm', 'r', 'at', 'ch', 'o', 'c', 'n']) if (b[k] !== undefined) x[k] = b[k]; if (JSON.stringify(x).length > 1500) return;
-    const all = Object.values(L).flat(); if (all.length >= 200 || all.filter(([y]) => y.a === e.a).length >= 20) { for (const k in L) { L[k] = L[k].filter(([y]) => Date.now() - y.ts < 86400000); if (!L[k].length) delete L[k]; } const now = Object.values(L).flat(); if (now.length >= 200 || now.filter(([y]) => y.a === e.a).length >= 20) return; }
+    if (!['rx', 'vote', 'pt', 'po', 'px'].includes(b.t)) return; const x = {}; for (const k of ['t', 'm', 'r', 'at', 'ch', 'o', 'c', 'n', 'q']) if (b[k] !== undefined && (k !== 'q' || b.t === 'px')) x[k] = b[k]; const all = Object.values(L).flat(); if (JSON.stringify(x).length > (b.t === 'px' && !all.some(([y, z]) => y.a === e.a && z.t === 'px') ? 22000 : 1500)) return; // в завершении опроса лежит список голосов
+    if (all.length >= 200 || all.filter(([y]) => y.a === e.a).length >= 20) { for (const k in L) { L[k] = L[k].filter(([y]) => Date.now() - y.ts < 86400000); if (!L[k].length) delete L[k]; } const now = Object.values(L).flat(); if (now.length >= 200 || now.filter(([y]) => y.a === e.a).length >= 20) return; }
     (L[b.m] ||= []).push([{ i: e.i, a: e.a, ts: e.ts }, x]);
   },
   /** Скачать фото или файл у соседей. */

@@ -687,11 +687,11 @@ te invita a un grupo. Los miembros verán tu nombre y tu firma.
 recibido {0}
 cita sin verificar
 y {0} más
-La nueva dirección se busca en el directorio, que verá su IP y a quién busca.
+Si sus conocidos comunes no tienen la nueva dirección, se descarga la lista completa del directorio. Verá su IP, pero no a quién busca.
 Buscar miembros
 Encontrados, conectando
 No se encontró a nadie. Inténtelo más tarde
-El grupo no responde: puede que sus miembros hayan cambiado de nodo. Las direcciones se buscan en el directorio, que verá su IP y a quién busca.
+El grupo no responde: puede que sus miembros hayan cambiado de nodo. Sus direcciones se buscan en la lista completa del directorio. Verá su IP, pero no a quién busca.
 La otra persona eliminó tu mensaje
 El creador del grupo eliminó tu mensaje
 Un administrador eliminó tu mensaje
@@ -704,3 +704,6 @@ Un archivo así puede ejecutar cualquier cosa en tu dispositivo. Guárdalo solo 
 Guardar de todos modos
 Este mensaje es distinto para: {0}
 Los demás miembros aún no tienen este mensaje. Es posible que solo te lo hayan enviado a ti.
+El nombre se busca primero en la lista completa del directorio. Si no está, se pregunta directamente: el directorio verá su IP y este nombre.
+Llegaron después del plazo: {0}
+Su voto llegó después del cierre y no se contó

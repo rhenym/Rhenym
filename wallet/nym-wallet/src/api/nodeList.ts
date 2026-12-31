@@ -143,7 +143,14 @@ export const namesakes = (nodes: ListedNode[], node: ListedNode): ListedNode[] =
   return look ? nodes.filter((other) => other.key !== node.key && nameLook(other.name) === look) : [];
 };
 
-export type NodeNameCheck = { is: 'same' } | { is: 'other'; name: string } | { is: 'unknown' };
+export type NodeNameCheck =
+  | { is: 'same' }
+  /** The directory knows this very node under another name: the list may be ahead of it, or may lie. */
+  | { is: 'renamed'; name: string }
+  | { is: 'other'; name: string }
+  /** The directory knows the node but has no name for it. */
+  | { is: 'nameless' }
+  | { is: 'unknown' };
 
 /**
  * The list comes from one third-party server, which could put a well-known name on another node.
@@ -164,8 +171,7 @@ export const checkNodeName = async (node: ListedNode, network?: Network): Promis
     if (Number(row.node_id) !== node.id) return { is: 'other', name };
     // without a name the list shows the number, and that has just been checked; the directory makes up names for such nodes
     if (!node.name || name === node.name) return { is: 'same' };
-    // the directory may simply have no description of the node yet
-    return name ? { is: 'other', name } : { is: 'unknown' };
+    return name ? { is: 'renamed', name } : { is: 'nameless' };
   } catch {
     return { is: 'unknown' };
   } finally {

@@ -1,4 +1,4 @@
-# Rhenym 0.33
+# Rhenym 0.34
 
 [На русском ниже](#rhenym-032-на-русском)
 
@@ -38,6 +38,11 @@ does not install over the old one: save a backup of your chats first, then unins
 scrypt(public key + variant number) gives two syllable words and two digits, for example `dirir-jadug-50`.
 The app recomputes the name of every person it finds, so someone else's name cannot simply be taken.
 
+## What changed in 0.34 (protocol version 20)
+- People who can be found by name are also put in one full list of the directory. The app downloads all of it and searches it itself. The downside: anyone can now easily download the list of everyone who can be found.
+- After a poll ends, only the votes its creator has received by then are counted. If the creator was offline at that moment, late votes are accepted but marked.
+- A message from a removed member that arrives after the removal is not shown, whatever time it carries.
+
 ## What changed in 0.33 (protocol version 20)
 - When a person has moved to another node, the app asks for their new address through Nym, and only people who share a group with both of you. Versions 0.32 and older neither ask nor answer.
 - The app no longer looks up other people in the directory on its own. It does so when you press “Send again”, or “Find members” in a large group that has lost all its neighbours.
@@ -56,7 +61,7 @@ The app recomputes the name of every person it finds, so someone else's name can
 - An administrator of an open group appears in its directory record only if they turned on “People can find me by name” themselves.
 
 ## Known limitations
-- Requests to the directory and the relays go directly: they see your IP and the name you search for. The messages themselves travel through Nym.
+- Requests to the directory go directly, so relays see your IP. They see the name of a person only if that person is not in the full list. They always see the name of a group you search for. The messages themselves go through Nym.
 - The Nym entry point sees your IP too.
 - If the seed phrase leaks, messages intercepted earlier can be decrypted (there is no full forward secrecy).
 - One account works on one device at a time.
@@ -67,7 +72,7 @@ The app recomputes the name of every person it finds, so someone else's name can
 - Deleting “for both” and “for everyone” is carried out by the other person's app. Versions older than 0.10 do not understand it, and it does not affect a screenshot or a copy of the history.
 - The message rate limit in a group is kept by the sender's app: versions older than 0.10 and modified builds ignore it.
 - Signing in without a password: the key is stored next to the data and only the phone's lock protects it. This is turned off on a page opened from disk: in Chromium such pages share one storage, and someone else's html file could read the key. In that case the password can be guessed offline, so choose a long one and keep Rhenym in a separate browser profile.
-- One random directory relay sees your IP and the other person's key when you press “Send again” or “Find members”. If you and a contact have both moved to other nodes and have no group in common, messages will not get through until one of you does this. The anchor server has nobody to press buttons, so it looks up group members in the directory itself.
+- “Send again” and “Find members” download the full list of the directory from one random relay. The relay sees your IP but not who you are looking for. Only people who can be found by name and already have the new version are in the list. If both of you changed nodes and share no groups, messages will not arrive until one of you presses the button or sends a new code. An anchor server downloads the list by itself.
 - The right answers of a quiz arrive together with the question, so a modified app can show them before you vote.
 - The directory servers no longer see which app a request comes from, but they do see your IP. The record of the free trial goes to the same servers, so they can tell that both came from one IP.
 - There are about 430 billion names. Finding a key for one particular name would take a single powerful graphics card years, but it is possible. With important contacts, exchange QR codes or compare the safety code.
@@ -77,7 +82,7 @@ The app recomputes the name of every person it finds, so someone else's name can
 
 ---
 
-# Rhenym 0.33 на русском
+# Rhenym 0.34 на русском
 
 [In English above](#rhenym-032)
 
@@ -117,6 +122,11 @@ The app recomputes the name of every person it finds, so someone else's name can
 scrypt(открытый ключ + номер варианта) даёт два слога-слова и две цифры, например `dirir-jadug-50`.
 Приложение пересчитывает имя для каждого найденного человека, поэтому чужое имя просто так не занять.
 
+## Что изменилось в 0.34 (версия протокола 20)
+- Кто включил «Меня можно найти», попадает и в общий список каталога. Приложение скачивает его целиком и ищет в нём само. Обратная сторона: список всех, кого можно найти, теперь легко скачать кому угодно.
+- После завершения опроса считаются только голоса, которые успел получить создатель. Если в момент окончания он был не в сети, поздние голоса принимаются, но помечаются.
+- Сообщение исключённого участника, пришедшее после исключения, не показывается, какое бы время в нём ни стояло.
+
 ## Что изменилось в 0.33 (версия протокола 20)
 - Если собеседник сменил ноду, приложение спрашивает его новый адрес через Nym и только у тех, кто состоит в одной группе с вами обоими. Версии 0.32 и старше не спрашивают и не отвечают.
 - Само приложение больше не ищет других людей в каталоге. Это происходит по кнопке «Отправить ещё раз» или «Найти участников» в большой группе, которая растеряла всех соседей.
@@ -135,7 +145,7 @@ scrypt(открытый ключ + номер варианта) даёт два 
 - Администратор открытой группы попадает в её запись в каталоге, только если сам включил «Меня можно найти».
 
 ## Известные ограничения
-- Запросы к каталогу и реле идут напрямую: они видят IP и искомое имя. Сами сообщения идут через Nym.
+- Запросы к каталогу идут напрямую: реле видят IP. Имя человека они увидят, только если его нет в общем списке. Имя группы при поиске видят всегда. Сами сообщения идут через Nym.
 - Точка входа в Nym тоже видит IP.
 - Если сид-фраза утекла, перехваченные ранее сообщения можно расшифровать (нет полной прямой секретности).
 - Один аккаунт одновременно на одном устройстве.
@@ -146,7 +156,7 @@ scrypt(открытый ключ + номер варианта) даёт два 
 - Удаление «у обоих» и «у всех» выполняет приложение собеседника. Версии старше 0.10 его не понимают, а скриншот или копию истории оно не затронет.
 - Частоту сообщений в группе соблюдает приложение отправителя: версии старше 0.10 и изменённые сборки её не учитывают.
 - Вход без пароля: ключ хранится рядом с данными, защищает только блокировка телефона. На странице, открытой с диска, он выключен: в Chromium такие страницы делят одно хранилище, и чужой html-файл прочитал бы ключ. Пароль в этом случае можно подбирать, поэтому берите длинный и держите Rhenym в отдельном профиле браузера.
-- Одно случайное реле каталога видит IP и ключ собеседника, когда вы нажимаете «Отправить ещё раз» или «Найти участников». Если вы с собеседником оба сменили ноды, а общих групп у вас нет, сообщения не дойдут, пока кто-то из вас этого не сделает. На опорном сервере нажимать некому, поэтому он ищет участников групп в каталоге сам.
+- По кнопке «Отправить ещё раз» или «Найти участников» приложение скачивает общий список каталога с одного случайного реле. Реле видит IP, но не того, кого вы ищете. Найдутся только те, кто включил «Меня можно найти» и уже обновился. Если вы с собеседником оба сменили ноды, а общих групп у вас нет, сообщения не дойдут, пока кто-то из вас не нажмёт кнопку или не пришлёт новый код. Опорный сервер скачивает список сам.
 - Правильные ответы викторины приходят вместе с вопросом, поэтому изменённое приложение может показать их до голосования.
 - Серверы каталога больше не видят, из какого приложения пришёл запрос, но видят IP. Запись о пробном периоде уходит на те же серверы, поэтому они могут понять, что оба запроса пришли с одного IP.
 - Имён около 430 миллиардов. Подбор ключа под одно определённое имя займёт у одной мощной видеокарты годы, но он возможен. С важными людьми обменивайтесь QR-кодом или сверяйте код безопасности.

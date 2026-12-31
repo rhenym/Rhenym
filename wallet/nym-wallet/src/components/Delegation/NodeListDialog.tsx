@@ -137,19 +137,25 @@ type NodeCardProps = {
 };
 
 const NodeCard = ({ node, network, twins, explorerUrl, onClose, onSelect }: NodeCardProps) => {
-  const { data: check } = useQuery({
+  const {
+    data: check,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ['node-name', network, node.key, node.id, node.name],
     queryFn: () => checkNodeName(node, network),
     staleTime: 60000,
   });
   const place = [flag(node.country), node.city || node.country].filter(Boolean).join(' ');
+  let okLabel = check?.is === 'renamed' ? `Select “${check.name}”` : 'Select node';
+  if (isFetching) okLabel = 'Checking the node…';
   return (
     <SimpleModal
       open
       header="Select this node?"
-      okLabel={check ? 'Select node' : 'Checking the node…'}
-      okDisabled={!check || check.is === 'other'}
-      onOk={async () => onSelect(node)}
+      okLabel={okLabel}
+      okDisabled={isFetching || (check?.is !== 'same' && check?.is !== 'renamed')}
+      onOk={async () => onSelect(check?.is === 'renamed' ? { ...node, name: check.name } : node)}
       onClose={onClose}
       buttonFullWidth
       sx={{ maxWidth: 440, width: 'calc(100vw - 32px)', p: { xs: 2, sm: 3 } }}
@@ -170,9 +176,29 @@ const NodeCard = ({ node, network, twins, explorerUrl, onClose, onSelect }: Node
             <span>{`Name in the directory: ${check.name || '-'}`}</span>
           </Alert>
         )}
-        {check?.is === 'unknown' && (
+        {check?.is === 'renamed' && (
+          <Alert severity="error" sx={{ mb: 1 }}>
+            <span>{`In the Nym directory this node is called “${check.name}”.`}</span>{' '}
+            <span>Select it only if this is the node you want: the name in the list may be new or false.</span>
+          </Alert>
+        )}
+        {check?.is === 'nameless' && (
           <Alert severity="warning" sx={{ mb: 1 }}>
-            The name could not be checked with the Nym directory. Compare the key with the one the operator publishes.
+            The Nym directory has no name for this node, so it cannot be selected here. Get the key from its operator
+            and enter it by hand.
+          </Alert>
+        )}
+        {check?.is === 'unknown' && !isFetching && (
+          <Alert
+            severity="warning"
+            sx={{ mb: 1 }}
+            action={
+              <Button color="inherit" size="small" onClick={() => refetch()}>
+                Check again
+              </Button>
+            }
+          >
+            The Nym directory did not answer, so the name is not checked and the node cannot be selected yet.
           </Alert>
         )}
         {check?.is !== 'other' && twins > 0 && (

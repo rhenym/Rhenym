@@ -687,11 +687,11 @@ invites you to a group. Its members will see your name and signature.
 received {0}
 quote not verified
 and {0} more
-The new address is looked up in the directory, which will see your IP and who you are looking for.
+If people you both know do not have the new address, the directory’s full list is downloaded. It will see your IP but not who you are looking for.
 Find members
 Found, connecting
 Nobody found. Try again later
-The group is not responding: its members may have changed nodes. Addresses are looked up in the directory, which will see your IP and who you are looking for.
+The group is not responding: its members may have changed nodes. Their addresses are looked up in the directory’s full list. It will see your IP but not who you are looking for.
 The other person deleted your message
 The group creator deleted your message
 An administrator deleted your message
@@ -704,3 +704,6 @@ A file like this can run anything on your device. Save it only if you were expec
 Save anyway
 This message is different for: {0}
 Other members do not have this message yet. It may have been sent only to you.
+The name is first looked up in the directory’s full list. If it is not there, the directory is asked directly and will see your IP and this name.
+Arrived after the deadline: {0}
+Your vote arrived after the poll closed and was not counted

@@ -1,6 +1,6 @@
 // Сеть: сообщения идут через микснет Nym, каталог имён лежит на открытых реле Nostr.
 import * as db from './db.js';
-import { eventToCard, eventToGroup, eventOk, groupTag, dtag, KIND, sign, cardEvent } from './crypto.js';
+import { eventToCard, eventToGroup, eventOk, groupTag, dtag, KIND, sign, cardEvent, LIST, listEvent, listCard, verifyCard } from './crypto.js';
 
 export const RELAYS = TEST ? ['ws://127.0.0.1:8791'] : ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://offchain.pub', 'wss://nostr.mom'];
 const API = TEST ? 'http://127.0.0.1:8794/api' : 'https://validator.nymtech.net/api';
@@ -141,5 +141,27 @@ async function query(filter, read = eventToCard, one = false) {
 export const findName = async name => (await query({ kinds: [KIND], '#d': [dtag(name)], limit: 200 })).filter(c => c.name === name);
 export const findGroup = async name => { const l = (await query({ kinds: [KIND], '#d': [groupTag(name)], limit: 200 }, eventToGroup)).filter(g => g.name === name).sort((a, b) => b.rank[0] - a.rank[0] || b.rank[1] - a.rank[1]), own = new Map(); for (const g of l) if (!own.has(g.id)) own.set(g.id, g); return [...own.values()].filter(g => !g.off); };
 export const findMine = async (pub, one) => (await query({ kinds: [KIND], authors: [pub], limit: 20 }, eventToCard, one)).filter(c => c.pub === pub).sort((a, b) => b.at - a.at)[0];
-export const publishCard = c => publish(cardEvent(c));
-export const hideCard = (id, name, at, urls) => refused(sign(id, name, '', at), urls);
+/** Весь общий список с одного случайного реле. Сколько страниц скачали, не зависит от того, кого ищем. */
+let book, bookAt = 0, booking;
+async function roster(ttl = 60000) {
+  if (book && Date.now() - bookAt < (TEST ? 500 : ttl)) return book;
+  return booking ||= (async () => {
+    for (const u of mix(RELAYS)) {
+      const all = new Map(); let until, done = false;
+      for (let page = 0; page < 8; page++) {
+        let n = 0, low = Infinity, fresh = 0; const ok = await relay(u, ['REQ', 'q', { kinds: [KIND], '#d': [LIST], limit: 500, ...(until && { until }) }], m => {
+          if (m[0] === 'EVENT') { const e = m[2]; if (n++ > 600 || e?.kind !== KIND || !Number.isInteger(e.created_at) || typeof e.content !== 'string' || e.content.length > 3000 || !/^[0-9a-f]{64}$/.test(e.pubkey)) return; low = Math.min(low, e.created_at); if (!all.has(e.id)) { all.set(e.id, e); fresh++; } }
+          else if (m[0] === 'EOSE' || m[0] === 'CLOSED') return m[0] === 'EOSE'; }, 20000);
+        if (!ok) break; done = true; if (!n || low === Infinity || (!fresh && low === until - 1)) break; until = fresh ? low : low - 1;
+      }
+      if (done) { book = [...all.values()]; bookAt = Date.now(); return book; }
+    }
+    throw Error('Каталог имён не отвечает. Проверьте интернет.');
+  })().finally(() => { booking = null; });
+}
+const newest = async (l, fit) => { for (const e of l.filter(e => e.content).sort((a, b) => b.created_at - a.created_at)) try { const c = listCard(e); if (fit(c) && eventOk(e)) return await verifyCard(c); } catch {} };
+export const findListed = async (pub, ttl) => { const l = (await roster(ttl)).filter(e => e.pubkey === pub), c = await newest(l, () => true); return c && !l.some(e => !e.content && e.created_at > c.at && eventOk(e)) ? c : undefined; };
+export const findNamed = async name => { const c = await newest(await roster(), c => c.name === name); return c && await findListed(c.pub); };
+/** Кроме записи под именем, кладём карточку в общий список. */
+export const publishCard = async (c, id) => { const n = await Promise.all([publish(cardEvent(c)), publish(listEvent(id, c, c.at))]); return Math.min(...n); };
+export const hideCard = async (id, name, at, urls) => [...new Set((await Promise.all([refused(sign(id, name, '', at), urls), refused(listEvent(id, null, at), urls)])).flat())];

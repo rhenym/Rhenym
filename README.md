@@ -21,7 +21,7 @@ Free for the first 7 days. After that, any one of these: at least 100 NYM delega
 
 ## Installation
 
-Version 1.10.2 (chat 0.33). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one.
+Version 1.10.3 (chat 0.34). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one.
 
 The files are in the [`download/`](download) folder.
 
@@ -85,7 +85,7 @@ Then follow the “Build” section of [`wallet/nym-wallet/ANDROID.md`](wallet/n
 
 ## Установка
 
-Версия 1.10.2 (чат 0.33). В ней исправления безопасности, обновиться рекомендуется всем: ставьте поверх, старое приложение не удаляйте.
+Версия 1.10.3 (чат 0.34). В ней исправления безопасности, обновиться рекомендуется всем: ставьте поверх, старое приложение не удаляйте.
 
 Готовые файлы лежат в папке [`download/`](download).
 

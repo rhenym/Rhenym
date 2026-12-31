@@ -74,7 +74,7 @@ describe('a name put on another node', () => {
 
   it('is noticed when the directory knows the key under another name or number', async () => {
     directory.mockResolvedValueOnce({ node_id: 14, description: { moniker: 'Mallory' } });
-    expect(await checkNodeName(shown)).toStrictEqual({ is: 'other', name: 'Mallory' });
+    expect(await checkNodeName(shown)).toStrictEqual({ is: 'renamed', name: 'Mallory' });
     directory.mockResolvedValueOnce({ node_id: 15, description: { moniker: 'NYMers.com' } });
     expect(await checkNodeName(shown)).toMatchObject({ is: 'other' });
     directory.mockResolvedValueOnce({ node_id: 14, description: { moniker: ' NYMers.com ' } });
@@ -92,7 +92,7 @@ describe('a name put on another node', () => {
     directory.mockResolvedValueOnce(null);
     expect(await checkNodeName(shown)).toStrictEqual({ is: 'unknown' });
     directory.mockResolvedValueOnce({ node_id: 14, description: null });
-    expect(await checkNodeName(shown)).toStrictEqual({ is: 'unknown' });
+    expect(await checkNodeName(shown)).toStrictEqual({ is: 'nameless' });
     directory.mockRejectedValueOnce(new Error('offline'));
     expect(await checkNodeName(shown)).toStrictEqual({ is: 'unknown' });
   });

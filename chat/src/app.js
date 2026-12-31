@@ -5,7 +5,7 @@ import { Mesh } from "./mesh.js";
 import { Core, away, saveVault, openVault, MAX, MAX_GROUP, IMG_MAX, IMG_MAX_GROUP, FACE_MAX, imgType, PACE, paceText } from './core.js';
 import { OPTIONS, newOption } from './polls.js';
 import { fileType, runs } from './files.js';
-import { findMine, findName, findGroup, hideCard, loadNodes, loadNames, RELAYS } from './net.js';
+import { findMine, findNamed, findName, findGroup, hideCard, loadNodes, loadNames, RELAYS } from './net.js';
 import qrcode from 'qrcode-generator';
 import jsQR from 'jsqr';
 import { amount, nymAddr } from './pay.js';
@@ -236,9 +236,9 @@ async function resend(p, m) {
 // под сообщением кнопка есть, только пока его не получил никто; в группе остальные видны в меню сообщения
 const late = m => m.out && m.st !== 2 && Date.now() - m.ts >= (TEST ? 1000 : 60000);
 function again(m) { if (!late(m) || some(m, o => o.ok)) return null; const p = cur; return h('div', {}, h('button', { class: 'again', type: 'button', disabled: sending.has(m.id), onclick: () => resend(p, m) }, sending.has(m.id) ? 'Отправляем…' : 'Отправить ещё раз'), !core.me.groups[p]?.mesh && h('small', { class: 'asks' }, ASKS)); }
-const ASKS = 'Новый адрес спросим в каталоге: он увидит ваш IP и кого вы ищете.';
+const ASKS = 'Если общие знакомые не знают новый адрес, скачаем общий список каталога. Он увидит ваш IP, но не того, кого вы ищете.';
 // группа на сетке растеряла соседей: сама она в каталог не обращается
-function lonely(g) { const b = btn('Найти участников', () => busy(b, 'Ищем…', async () => { const n = await core.meshFind(g); toast(n ? 'Нашли, подключаемся' : 'Никого не нашли. Попробуйте позже'); }), 'main'); return h('div', { class: 'ask lone', hidden: true }, h('p', {}, 'Группа не отвечает: возможно, участники сменили ноды. Адреса спросим в каталоге: он увидит ваш IP и кого вы ищете.'), h('div', { class: 'row' }, b)); }
+function lonely(g) { const b = btn('Найти участников', () => busy(b, 'Ищем…', async () => { const n = await core.meshFind(g); toast(n ? 'Нашли, подключаемся' : 'Никого не нашли. Попробуйте позже'); }), 'main'); return h('div', { class: 'ask lone', hidden: true }, h('p', {}, 'Группа не отвечает: возможно, участники сменили ноды. Поищем их адреса в общем списке каталога. Он увидит ваш IP, но не тех, кого вы ищете.'), h('div', { class: 'row' }, b)); }
 setInterval(() => { if (core && cur && !away() && core.chats[cur]?.some(m => m.out && m.st !== 2 && Date.now() - m.ts < 90000)) draw(); }, 5000);
 
 /* ---------- фото ---------- */
@@ -391,6 +391,7 @@ const picks = new Map(), mix = s => { let x = 7; for (const c of s) x = Math.imu
 function pollBox(m) {
   const p = cur, P = m.poll, me = core.id.pub, end = core.pollEnd(m), closed = Date.now() >= end, mine = P.v[me]?.v || [], edit = picks.get(m.id + 'e'), done = closed || (mine.length && !edit), { c, n } = core.counts(m), sel = picks.get(m.id) || new Set(mine);
   const os = P.f.s ? [...P.o].sort((a, b) => mix(m.id + me + a.i) - mix(m.id + me + b.i)) : P.o, act = f => async () => { try { await f(); } catch (e) { toast(e.message); } };
+  const late_n = Object.values(P.v).filter(x => x.l).length; // создатель был не в сети и не мог проверить, вовремя ли они отправлены
   const send = ids => act(async () => { picks.delete(m.id); picks.delete(m.id + 'e'); await core.vote(p, m, ids); draw(); });
   const names = i => Object.entries(P.v).filter(([, x]) => x.v.includes(i)).map(([q]) => core.who(q)), time = end === Infinity ? '' : closed ? '' : 'до ' + new Date(end).toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   return h('div', { class: 'poll' }, h('b', { class: 'pq' }, raw(P.q)), P.d && h('p', {}, raw(P.d)), h('small', { class: 'pk' }, [closed ? 'Опрос завершён' : P.r ? 'Викторина' : P.f.n ? 'Открытый опрос' : 'Анонимный опрос', P.f.m && 'несколько ответов', time].filter(Boolean).join(' · ')),
@@ -399,7 +400,7 @@ function pollBox(m) {
         : h('button', { class: 'po' + (sel.has(o.i) ? ' my' : ''), type: 'button', role: P.f.m ? 'checkbox' : 'radio', 'aria-checked': String(sel.has(o.i)), onclick: P.f.m ? () => { sel.has(o.i) ? sel.delete(o.i) : sel.add(o.i); picks.set(m.id, sel); draw(); } : send([o.i]) }, h('span', { class: 'dot' + (P.f.m ? ' sq' : '') }), h('span', {}, raw(o.t))); }),
     h('div', { class: 'row' }, !done && !!P.f.m && h('button', { class: 'again', type: 'button', disabled: !sel.size, onclick: send([...sel]) }, 'Голосовать'), done && !closed && !!P.f.c && h('button', { class: 'again', type: 'button', onclick: () => { picks.set(m.id + 'e', 1); draw(); } }, 'Изменить ответ'),
       !closed && !!P.f.a && P.o.length < OPTIONS && h('button', { class: 'again', type: 'button', onclick: () => { const t = h('input', { maxlength: '100', autocomplete: 'off' }), d = modal('Свой вариант', field('Вариант ответа', t), btn('Добавить', act(async () => { await core.addOption(p, m, t.value); d.close(); }), 'main')); t.focus(); } }, 'Добавить вариант')),
-    h('small', { class: 'pk' }, n ? 'Проголосовали: ' + n : 'Голосов пока нет'));
+    h('small', { class: 'pk' }, n ? 'Проголосовали: ' + n : 'Голосов пока нет'), late_n > 0 && h('small', { class: 'pk' }, 'Пришли после срока: ' + late_n), !!P.lost && h('small', { class: 'pk' }, 'Ваш голос пришёл после завершения и не учтён'));
 }
 // область картинки: двигаем пальцем, увеличиваем щипком, колесом или ползунком
 async function crop(file, round) {
@@ -522,17 +523,17 @@ function add() {
   const inp = h('input', { autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: 'dirir-jadug-50' }), out = h('div', { 'aria-live': 'polite' }), b = h('button', { class: 'btn main' }, 'Найти');
   const pick = c => h('button', { class: 'found', type: 'button', onclick: async () => { try { const p = await core.addContact(c); d.close(); go(p); } catch (e) { toast(e.message); } } }, avatar(c.pub, C.nickOf(c) || c.name), h('span', {}, h('b', {}, raw(C.nickOf(c) || c.name)), h('small', {}, c.name)), h('strong', {}, 'Написать'));
   const run = async t => { out.replaceChildren(); await busy(b, 'Ищем…', async () => { try {
-    const n = C.cleanName(t), gs = C.NAME_RE.test(n) ? await findGroup(n).catch(() => []) : []; let r = []; try { r = await findPeople(t); } catch (e) { if (!gs.length) throw e; }
+    const n = C.cleanName(t), known = C.NAME_RE.test(n) && await findNamed(n).catch(() => null), gs = !known && C.NAME_RE.test(n) ? await findGroup(n).catch(() => []) : []; let r = []; try { r = known ? [known] : await findPeople(t); } catch (e) { if (!gs.length) throw e; }
     out.append(...gs.map(g => foundGroup(g, () => d.close())));
     if (r.length > 1) out.append(h('p', { class: 'note warn' }, 'Имя совпало у нескольких людей. Попросите код контакта.')); out.append(...r.map(pick));
   } catch (e) { out.replaceChildren(h('p', { class: 'err' }, e.message)); } }); };
-  const d = modal('Новый чат', h('form', { onsubmit: e => { e.preventDefault(); run(inp.value); } }, field('Имя человека или группы, код контакта', inp), h('div', { class: 'row' }, btn('Сканировать QR', () => scan(t => { inp.value = t; run(t); }), 'ghost'), b)), out, h('hr'), h('p', {}, 'Ваше имя'), h('button', { class: 'name link', type: 'button', onclick: () => copy(core.me.name) }, core.me.name), qrBtn());
+  const d = modal('Новый чат', h('form', { onsubmit: e => { e.preventDefault(); run(inp.value); } }, field('Имя человека или группы, код контакта', inp), h('div', { class: 'row' }, btn('Сканировать QR', () => scan(t => { inp.value = t; run(t); }), 'ghost'), b)), h('p', { class: 'note' }, 'Имя ищем сначала в общем списке каталога. Если его там нет, спросим напрямую: каталог увидит ваш IP и это имя.'), out, h('hr'), h('p', {}, 'Ваше имя'), h('button', { class: 'name link', type: 'button', onclick: () => copy(core.me.name) }, core.me.name), qrBtn());
   inp.focus();
 }
 // чужой код из камеры или буфера; короткое имя тоже подойдёт
 async function openCode(t) {
   t = t.trim(); let c; if (t.replace(/\s/g, '').length > 60) { try { c = await C.readCode(t); } catch { throw Error('Код повреждён. Скопируйте его целиком.'); } }
-  else { const n = C.cleanName(t); if (!C.NAME_RE.test(n)) throw Error('Это не похоже на код Rhenym. Скопируйте его целиком.'); const l = await findName(n); if (!l.length) throw Error('Никого не нашли. Попросите код контакта.'); if (l.length > 1) throw Error('Имя совпало у нескольких людей. Попросите код контакта.'); c = l[0]; }
+  else { const n = C.cleanName(t); if (!C.NAME_RE.test(n)) throw Error('Это не похоже на код Rhenym. Скопируйте его целиком.'); const k = await findNamed(n).catch(() => null), l = k ? [k] : await findName(n); if (!l.length) throw Error('Никого не нашли. Попросите код контакта.'); if (l.length > 1) throw Error('Имя совпало у нескольких людей. Попросите код контакта.'); c = l[0]; }
   const p = await core.addContact(c); if (shut) return toast('Контакт добавлен'); closeAll(); go(p);
 }
 function mine() {

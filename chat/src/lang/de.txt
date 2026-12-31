@@ -687,11 +687,11 @@ lädt dich in eine Gruppe ein. Die Mitglieder sehen deinen Namen und deine Signa
 empfangen {0}
 Zitat nicht bestätigt
 und {0} weitere
-Die neue Adresse wird im Verzeichnis gesucht. Es sieht Ihre IP und wen Sie suchen.
+Wenn gemeinsame Bekannte die neue Adresse nicht kennen, laden wir die allgemeine Liste des Verzeichnisses. Es sieht Ihre IP, aber nicht, wen Sie suchen.
 Mitglieder suchen
 Gefunden, wird verbunden
 Niemand gefunden. Versuchen Sie es später
-Die Gruppe antwortet nicht: Vielleicht haben die Mitglieder ihre Nodes gewechselt. Adressen werden im Verzeichnis gesucht. Es sieht Ihre IP und wen Sie suchen.
+Die Gruppe antwortet nicht: Vielleicht haben die Mitglieder ihre Nodes gewechselt. Wir suchen ihre Adressen in der allgemeinen Liste des Verzeichnisses. Es sieht Ihre IP, aber nicht, wen Sie suchen.
 Ihre Nachricht wurde vom Gegenüber gelöscht
 Der Gruppengründer hat Ihre Nachricht gelöscht
 Ein Administrator hat Ihre Nachricht gelöscht
@@ -704,3 +704,6 @@ Eine solche Datei kann auf Ihrem Gerät beliebige Aktionen ausführen. Speichern
 Trotzdem speichern
 Diese Nachricht ist anders bei: {0}
 Andere Mitglieder haben diese Nachricht noch nicht. Vielleicht wurde sie nur Ihnen gesendet.
+Der Name wird zuerst in der allgemeinen Liste des Verzeichnisses gesucht. Fehlt er dort, fragen wir direkt: Das Verzeichnis sieht dann Ihre IP und diesen Namen.
+Nach Ablauf eingegangen: {0}
+Ihre Stimme kam nach dem Ende an und zählt nicht

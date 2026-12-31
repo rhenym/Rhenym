@@ -10,7 +10,7 @@ import { store } from './store.js';
 import { isSticker, stickerName, REACTIONS } from './stickers.js';
 import { loc } from './i18n.js';
 import { same, print } from './same.js';
-import { loadNames, Mixnet, publish, publishCard, hideCard, findName, findMine, pickNode, loadNodes } from './net.js';
+import { loadNames, Mixnet, publish, publishCard, hideCard, findName, findListed, findMine, pickNode, loadNodes } from './net.js';
 
 const now = () => Math.floor(Date.now() / 1000), RETRY = [TEST ? 3 : 45, 300, 1800, 10800, 43200], RETRY_PART = TEST ? [3, 3, 3, 3, 3] : [90, 300, 900, 3600, 10800], RETRY_IMG = [300, 900, 3600, 10800, 43200];
 const PING = TEST ? [0, 300, 600] : [0, 7000, 14000, 21000], PING_WAIT = TEST ? 1500 : 40000;
@@ -236,9 +236,10 @@ export class Core {
   }
   async publish() {
     const H = this.me.hide; if (H && !this.me.findable && Date.now() >= H.next && !this.hiding) { this.hiding = 1; this.hide(H.left).catch(() => {}).finally(() => { this.hiding = 0; }); }
+    if (this.me.published && !this.me.listed) this.me.published = false; // запись сделала прежняя версия: в общем списке нас ещё нет
     if (!this.me.card || !this.me.findable || this.me.published || this.busyPub) return;
     this.busyPub = true; const at = this.me.card.at;
-    try { const n = await publishCard(this.me.card); if (n && this.me.findable && this.me.card.at === at) { this.me.published = true; await this.saveMe(); } } catch {} finally { this.busyPub = false; this.changed(); }
+    try { const n = await publishCard(this.me.card, this.id); if (n && this.me.findable && this.me.card.at === at) { this.me.published = true; this.me.listed = 1; await this.saveMe(); } } catch {} finally { this.busyPub = false; this.changed(); }
   }
   async setFindable(on) {
     this.me.findable = on; this.me.published = false;
@@ -425,12 +426,12 @@ export class Core {
   picKey(m) { return 'i' + C.label(this.id, m.ik || m.id); }
   async image(m) { const b = await db.get(this.picKey(m)); return b && C.unbox(this.id.store, b); }
   /** Собеседник сменил ноду, а мы об этом не узнали. Само приложение спрашивает только через Nym и только тех, кто состоит с ним и с нами в одной группе:
-   *  они и так знают, что мы знакомы. Каталог видит наш IP и кого мы ищем, поэтому туда обращаемся лишь по нажатию (auto — опорный сервер, нажимать там некому). */
+   *  они и так знают, что мы знакомы. Если знакомые не помогли, по нажатию скачиваем общий список каталога и ищем в нём сами: реле видит IP, но не того, кто нам нужен (auto — опорный сервер, нажимать там некому). */
   async freshAddress(p, lazy) {
     const at = this.asked ||= {}; if (lazy && Date.now() - (at[p] || 0) < (TEST ? 1000 : 60000)) return 'same'; at[p] = Date.now();
     const was = this.card(p)?.at || 0, n = await this.askAround(p); if (lazy && !this.auto) return 'same';
     if (!lazy && n) for (let i = 0; i < 16; i++) { await new Promise(r => setTimeout(r, TEST ? 100 : 500)); if ((this.card(p)?.at || 0) > was) return 'new'; } // знакомые ответили: каталог не нужен
-    try { const f = await findMine(p, true); if (!f) return 'hidden'; if (f.at > (this.card(p)?.at || 0)) { await this.setCard(f); this.back(p); return 'new'; } return 'same'; } catch { return 'error'; }
+    try { const f = await findListed(p, this.auto ? 600000 : 60000); if (!f) return 'hidden'; if (f.at > (this.card(p)?.at || 0)) { await this.setCard(f); this.back(p); return 'new'; } return 'same'; } catch { return 'error'; }
   }
   /** Общие группы с этим человеком: только в них о нём можно спрашивать и отвечать. */
   shared(p, q) { return this.groups.some(g => g.state === 'ok' && [p, q].every(x => g.mesh ? this.web(g.id)?.has(x) : g.members.includes(x))); }
@@ -473,7 +474,7 @@ export class Core {
   }
   // сначала новые сообщения, затем повторы, служебные письма в конце: они не должны задерживать разговор
   async flush() {
-    if (this.state !== 'online' || !this.me.card || this.me.card.addr !== this.net.address) return; if (this.flushing) { this.again = true; return; }
+    if (this.state !== 'online' || !this.me.card || this.me.card.addr !== this.net.address) return; this.pollsDue().catch(() => {}); if (this.flushing) { this.again = true; return; }
     this.flushing = true; this.again = false;
     const due = o => o.next <= Date.now(), done = (o, img) => { o.last = Date.now(); o.first ||= o.last; o.prev = o.g; o.g = this.me.node.gid; o.next = o.last + (img === 2 ? RETRY_PART : img ? RETRY_IMG : RETRY)[Math.min(o.n, 4)] * 1000; o.n++; };
     const off = e => { if (!this.net.address || /offline|stuck/.test(e?.message)) throw e; }; // нет связи: ждём её; иначе сбой одного письма не мешает остальным

@@ -43,7 +43,7 @@
   },
   "productName": "NymWallet",
   "mainBinaryName": "NymWallet",
-  "version": "1.10.2",
+  "version": "1.10.3",
   "identifier": "net.nymtech.wallet",
   "plugins": {
     "updater": {

@@ -96,6 +96,10 @@ export async function verifyCard(c) {
   if (names.get(k) !== c.name) throw Error('name');
   return c;
 }
+/** Общий список каталога: у всех одна метка. Его скачивают целиком и ищут в нём сами, поэтому реле не узнаёт, кто нужен. */
+export const LIST = 'rhenym1all';
+export const listEvent = (id, c, at) => sign(id, '', c ? JSON.stringify({ v: 1, c: b64(packCard(c)) }) : '', at, KIND, [['d', LIST]]);
+export const listCard = e => { const c = unpackCard(unb64(JSON.parse(e.content).c)); if (c.pub !== e.pubkey || e.tags?.[0]?.[1] !== LIST) throw Error('event'); return c; };
 /** Подпись события из каталога. Проверяем до всего остального: иначе реле подставит запись, которой человек не делал. */
 export function eventOk(e) {
   try { return !!e && Number.isInteger(e.kind) && Number.isInteger(e.created_at) && e.created_at < Date.now() / 1000 + 86400 && typeof e.content === 'string' && e.content.length < 20000 && Array.isArray(e.tags) && /^[0-9a-f]{64}$/.test(e.pubkey) && /^[0-9a-f]{128}$/.test(e.sig) && schnorr.verify(unhex(e.sig), evId(e), unhex(e.pubkey)); } catch { return false; }
