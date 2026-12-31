@@ -1,0 +1,2 @@
+nym-wallet/src/components/NymLogo.tsx
+nym-wallet/src/components/Settings/ThemeSwitcher.tsx

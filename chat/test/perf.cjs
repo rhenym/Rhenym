@@ -1,0 +1,15 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'), http = require('http'), fs = require('fs');
+const D = process.argv[2] || 'dist'; http.createServer((q, r) => { const f = D + (q.url === '/' ? '/index.html' : q.url); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.setHeader('content-type', f.endsWith('js') ? 'text/javascript' : 'text/html'); r.end(fs.readFileSync(f)); }).listen(8799);
+(async () => { const b = await chromium.launch(), p = await b.newPage(), c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await p.addInitScript(() => { window.L = []; new PerformanceObserver(l => l.getEntries().forEach(e => L.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); });
+  const step = async (n, f) => { const t = Date.now(), k = await p.evaluate(() => performance.now()).catch(() => 0); await f(); await p.waitForTimeout(300); const l = await p.evaluate(k => L.filter(x => x[0] >= k), n === 'load' ? 0 : k); console.log(n.padEnd(22), Date.now() - t - 300, 'ms; longest block', Math.max(0, ...l.map(x => x[1])), 'ms; total', l.reduce((s, x) => s + x[1], 0)); };
+  const B = t => p.getByRole('button', { name: t, exact: true });
+  await step('load', async () => { await p.goto('http://127.0.0.1:8799/'); await p.locator('.words li').nth(23).waitFor(); });
+  const w = await p.locator('.words li').allTextContents(); await B('Дальше').click(); for (const f of await p.locator('.field').all()) await f.locator('input').fill(w[+(await f.locator('span').textContent()).match(/\d+/)[0] - 1]);
+  await step('name', async () => { await B('Проверить').click(); await p.locator('output').waitFor({ timeout: 90000 }); });
+  await step('other name', async () => { await B('Другое имя').click(); await p.getByText('Вариант 2').waitFor({ timeout: 90000 }); });
+  const pw = p.locator('input[type=password]'); await pw.nth(0).fill('password-1'); await pw.nth(1).fill('password-1');
+  await step('create', async () => { await p.locator('.btn.main').click(); await p.locator('.state').waitFor({ timeout: 90000 }); });
+  await step('sdk start 8s', async () => p.waitForTimeout(8000));
+  await p.reload(); await p.locator('input').waitFor(); await p.locator('input').fill('password-1'); await step('unlock', async () => { await B('Открыть').click(); await p.locator('.state').waitFor({ timeout: 90000 }); });
+  process.exit(0); })().catch(e => { console.error(e); process.exit(1); });

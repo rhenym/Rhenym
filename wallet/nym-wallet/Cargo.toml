@@ -1,0 +1,14 @@
+[workspace]
+
+resolver = "2"
+members = [
+    "src-tauri",
+    "nym-wallet-recovery-cli",
+    "nym-wallet-types"
+]
+
+# a smaller and faster library: the phone loads all of it at every start
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

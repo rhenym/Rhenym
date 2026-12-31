@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Rhenym chat: QR codes, messages while the window is closed, notifications -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- no other app may draw over the wallet and trick a tap out of its owner -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <!-- lets the wallet lock the chat, and nobody else -->
+    <permission android:name="app.rhenym.wallet.INSIDE" android:protectionLevel="signature" />
+    <uses-permission android:name="app.rhenym.wallet.INSIDE" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- allowBackup is off so that the encrypted wallet file never leaves the device -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.nym_wallet"
+        android:usesCleartextTraffic="${usesCleartextTraffic}">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density|fontScale|layoutDirection|navigation"
+            android:launchMode="singleTop"
+            android:label="@string/main_activity_title"
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The chat lives in its own process with its own web storage, apart from the wallet's keys. Both
+             activities share one task, so the phone shows one app; each brings itself to the front. -->
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density|fontScale|layoutDirection|navigation"
+            android:enableOnBackInvokedCallback="false"
+            android:exported="false"
+            android:label="@string/chat_activity_title"
+            android:launchMode="singleTop"
+            android:name="app.rhenym.ChatActivity"
+            android:process=":chat"
+            android:theme="@style/Theme.rhenym_chat"
+            android:windowSoftInputMode="adjustResize" />
+        <service
+            android:exported="false"
+            android:foregroundServiceType="remoteMessaging"
+            android:name="app.rhenym.StayService"
+            android:process=":chat"
+            android:stopWithTask="false" />
+        <receiver
+            android:exported="false"
+            android:name="app.rhenym.BootReceiver"
+            android:process=":chat">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:exported="false"
+            android:name=".AutoLock$Receiver" />
+
+        <provider
+          android:name="androidx.core.content.FileProvider"
+          android:authorities="${applicationId}.fileprovider"
+          android:exported="false"
+          android:grantUriPermissions="true">
+          <meta-data
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

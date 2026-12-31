@@ -1,0 +1,689 @@
+My QR and scanner
+Copied
+Copied for one minute
+But only this way can Rhenym reconnect by itself after the phone restarts, even when closed.
+Help: {0}
+Close
+Cancel
+Next
+Copy
+Another phrase
+Write the words down on paper, in order. Whoever knows the phrase owns the account. It cannot be recovered.
+24 English words separated by spaces
+Not in the dictionary: {0}
+Words entered: {0} of 24
+Your phrase
+Do not enter the phrase of a crypto wallet. Use a Rhenym phrase or a new BIP39 phrase made only for the chat.
+Exactly 24 words are needed, you have {0}.
+These words are not in the dictionary: {0}
+The words are right, but the phrase does not add up. Check the order and typos.
+Sign in with 24 words
+No phone number or email. This phrase is your account.
+Enter my own phrase
+Check
+It does not match. Compare with the phrase you wrote down.
+Let's check what you wrote
+Enter three words from your phrase.
+Word
+Word {0}
+Show a new phrase
+Looking for your account…
+Creating a name…
+For example, Marina
+Option
+Option {0}
+Password on this device
+At least 8 characters. Protects your phrase and messages.
+Repeat the password
+Sign in
+Create account
+The password must have at least 8 characters.
+The passwords do not match.
+Encrypting…
+Welcome back
+Your name
+Account found, the name is the same.
+The name directory did not answer.
+This phrase is not in the directory.
+If you have used Rhenym before, choose your previous name option.
+It is computed from your seed phrase. Friends will find you by it.
+Previous
+Another name
+How to sign you
+Optional. Everyone who finds you will see it.
+People can find me by name
+Your name, signature and Nym address will go into the public directory.
+No password
+The app opens at once. Anyone holding your unlocked phone will see the chats and the seed phrase.
+Open
+Enter your password
+Rhenym stayed connected while it was closed.
+Opening…
+The password is wrong.
+Password
+Forgot the password? Sign in with your phrase
+Sign in with your phrase
+The chats on this device will be deleted. The account comes back with the 24 words.
+Delete and sign in
+Connecting to Nym…
+On the Nym network
+No connection, retrying
+The message is not getting through, changing the node ({0} of 4)
+The node does not pass messages
+Checking the node…
+Chats
+Chat
+Rhenym. Show my QR code
+My QR code
+Change node
+Looking for another node…
+Switching: {0}
+The node list did not load. Check your internet connection.
+New group
+Find or add
+Wallet
+Settings
+waiting for network
+sent
+delivered
+seen
+seen by {0} of {1}
+delivered to {0} of {1}
+Your contact changed nodes. Sent to the new address
+Sent to the old address. If it does not arrive, ask for a new contact code
+Sent, but the address directory did not answer
+Sent again. It will arrive when your contact opens the app
+Sending…
+Send again
+Photo not found
+Photo
+Open photo
+Save
+More
+Forward
+Opened by: {0}
+Not received yet by: {0}
+Sticker
+Sticker not found
+The picture is empty
+Could not shrink the picture
+Added: {0}
+Could not open it. WebP, PNG and JPG pictures will do
+Rhenium
+Mine
+Add pictures
+Done
+Delete some
+Delete sticker
+Send sticker
+Your stickers will be here. WebP, PNG and JPG pictures will do, and you can pick several at once. We trim empty edges and keep the transparent background. To keep a sticker from a chat, tap it.
+Stickers
+Sticker added to “Mine”
+Deleting for everyone
+Deleted for you
+Message
+Reaction
+Reply
+Send to the others
+Add this sticker to mine
+Copy text
+End the poll
+Delete for me
+Delete for all members
+Delete for both
+For the members
+For your contact
+the message will disappear when their app goes online. Version 0.10 or newer is needed.
+The message has not been delivered yet: if you delete it only for yourself, it will not be sent again.
+Only the sender or the group's creator can delete for everyone.
+You can delete for both once you accept the chat.
+File not found
+Forward to
+The limit for this group is {0}
+Sending: {0}
+The file arrived damaged. Ask for it to be sent again
+The file is still loading
+damaged
+sending
+loading
+save
+The file is empty
+The file is {0}, and the limit here is {1}
+Preparing the document…
+Could not open the file
+Attach
+We shrink it and remove the camera data
+Sent as is, up to {0}
+Poll
+A question and up to 12 answers
+Question text
+Optional
+Answer option
+Correct answer
+You can add {0} more.
+This is the maximum number of options.
+Poll duration
+5 minutes
+1 hour
+8 hours
+1 day
+3 days
+A week
+Names of voters
+The names of those who voted are shown next to the answers. If it is off, only your phone sees the votes.
+Several answers
+More than one option can be chosen.
+Adding options
+Members can suggest their own options.
+Changing the answer
+Members can change the answer they chose.
+Random order
+Every member sees the options in a different order.
+Correct answer
+Tick the correct options. Answers cannot be changed and options cannot be added.
+Time limit
+The poll ends by itself after the set time.
+New poll
+Question
+Description
+Answer options
+Create
+Enter a question.
+At least two options are needed.
+The options repeat.
+Mark the correct option.
+There are several correct options: turn on “Several answers”.
+The poll has ended
+Quiz
+Open poll
+Anonymous poll
+several answers
+Nobody chose this
+your answer
+correct
+Vote
+Change answer
+My own option
+Add
+Add an option
+Voted: {0}
+No votes yet
+Move and zoom the photo
+Zoom
+Picture area
+Preparing the photo…
+Could not open this photo
+This message was deleted or has not arrived yet
+All chats
+Direct
+Chats with new messages: {0}
+You are invited to a group
+Wants to write to you
+You: {0}
+Unread: {0}
+No direct chats yet.
+Nobody here yet
+Find a friend by name or give them yours:
+Choose a chat
+Send
+You are no longer a member of this group. The messages stay on this device.
+{0} invites you to a group. Its members will see your name and signature.
+Decline
+Join
+This person found you by name. Until you accept the chat, they will not know that the message arrived.
+Block
+Accept
+Back
+About the contact
+Reply: {0}
+Cancel reply
+Forwarded
+No messages yet
+Find
+Write
+Searching…
+The code is damaged. Copy the whole of it.
+A name looks like this: dirir-jadug-50
+Nobody found. Check the name or ask for the contact code.
+Several people have this name. Ask for the contact code.
+New chat
+Name or contact code
+Scan QR
+This does not look like a Rhenym code. Copy the whole of it.
+Nobody found. Ask for the contact code.
+Someone's code
+Paste someone's code
+QR code
+Your code will appear after the first connection to Nym.
+Scan someone's QR
+Copy my code
+The code works even when search by name is off.
+Contact's QR code
+No access to the camera
+Point at the QR code
+Copy the contact code
+Safety code
+Compare it with the code on your contact's phone when you meet or call. If it matches, nobody is impersonating you.
+Delete chat
+The messages will disappear only on this device.
+Delete
+Messages from this person will stop coming, and the chat will be deleted.
+Add at least one contact first
+For example, Hike
+Title
+Who to invite
+Up to {0} people including you. Members will see each other's names and signatures.
+Create group
+Enter a title.
+Choose at least one person.
+Group creator
+How often members can write
+Saved
+Group settings
+Remove the picture
+All members will see the group picture.
+The limit does not apply to you.
+Members
+Save changes
+Disband the group
+Delete messages
+Leave the group
+Delete group
+The group will close for everyone. Your messages will be deleted, the others keep theirs.
+The messages will be deleted from this device.
+Disband
+Picture saved
+Change the picture
+Picture
+Choose from the gallery
+Chosen at first sign-in
+Automatic choice
+Family
+Chosen by hand and pinned
+Nym node
+How it works
+The percentage shows quality by Nym network data, and a number without a percent sign is Rhenym's own score from 0 to 100. It scores the node you are connected to by delivered and lost messages and by speed. The scores are kept on this device and help the automatic choice. This is your entry node. It receives messages and keeps them while you are offline. From there each packet travels through random nodes: they cannot be pinned, and anonymity rests on that.
+The node is not known yet
+a message takes {0} s
+Pin: do not change automatically
+Switching…
+Checking nodes…
+Node: {0}
+Auto
+Node
+Rhenym takes several random nodes of the best quality, measures the speed from your device and picks one of the fastest. If the node disappears or a message does not arrive for long, it finds another: first a new one, then a proven one with a high score, up to four times. It does not change a pinned node.
+Pick another
+Pick a node
+Loading the list…
+Retry
+Family name
+Name, country or family
+Search
+No secure entry, cannot connect
+No family
+Nothing found.
+Showing 60 of {0}. Narrow the search.
+A family unites the nodes of one operator. Rhenym will pick a fast node in it.
+Signature
+Signature saved
+Dark theme
+Gray theme
+Light theme
+Bring the character back
+Only your contacts and members of shared groups will see your picture. Those who found you by search see the character. It is computed from your key, so another one cannot be chosen.
+You are in the directory.
+You are not in the directory yet.
+You are not in the search now.
+Updating…
+The directory did not answer. The record may have remained, try again.
+search by name
+Your name, signature and Nym address are in the public directory. If you turn it off, you can only be added by code or QR.
+Chats restored
+Seed phrase
+Copy
+Whoever knows these words owns the account.
+The phrase will be erased from the clipboard in a minute.
+After pasting, copy any other text so that the phrase does not stay in the clipboard.
+Remove the password
+Set a password
+One moment…
+Password removed
+Password set
+Sign-in without a password
+New password
+Current password
+At least 8 characters.
+Copy name
+You connect to the network through this node. If it is pinned, Rhenym will not change it by itself, even when it is unavailable.
+Not known yet
+Pinned
+May change
+Choose a node or family
+Background connection
+Rhenym stays connected even when minimised or closed, and shows notifications without the name or text. After the phone restarts it reconnects by itself only if sign-in without a password is on. If you stop the app in Android settings, there is no connection until you open it. For cover, Nym sends empty packets all the time: about 10 MB a minute. “Economy” almost removes them in the background. The content and your contact stay hidden, but someone watching your internet could notice when you receive messages.
+Rhenym stays connected even when minimised or closed, and shows notifications without the name or text. After the phone restarts sign in to the app: until then messages do not arrive. If you stop the app in Android settings, there is no connection until you open it. For cover, Nym sends empty packets all the time: about 10 MB a minute. “Economy” almost removes them in the background. The content and your contact stay hidden, but someone watching your internet could notice when you receive messages.
+Notification sound
+Plays when the app is minimised or closed.
+Lift battery limits
+Chat history
+Both buttons work with a file on your phone. “Save a copy” writes your contacts, groups and all messages with photos into it, encrypted. “Load a copy” brings the history back from this file, for example on a new phone. The file can be opened only with your seed phrase.
+Save a copy
+Load a copy
+Sign in without a password
+Anyone holding your unlocked phone will see the chats and the seed phrase.
+Show the seed phrase
+Show
+Checking…
+Blocked: {0}
+Unblock
+Lock with the password
+Sign out and erase
+Erase everything
+The chats and keys will be deleted from this device. Only the 24 words will bring you back.
+Erase
+Version
+Version {0}
+8 bit
+New level
+90s console
+Crystal
+Same as the phone
+No sound
+Economy
+Full cover
+Disconnect
+Rhenym is already open
+Close the other tab and refresh this one.
+Refresh
+10 seconds
+30 seconds
+15 minutes
+No limit
+You
+did not connect
+does not pass messages
+was losing messages
+This family has no other suitable node
+No other suitable node was found
+This is your own name
+Wait until you are connected to Nym
+A group can have at most {0} people
+Group created
+New title: {0}
+Members' messages: {0}
+Added: {0}
+No longer in the group: {0}
+Group
+You are no longer a member of this group
+Only the sender or the group's creator can delete for everyone
+This group limits how often messages are sent
+Poll: {0}
+Document: {0}
+Photo {0}
+The message has already been delivered
+Accept the invitation first
+You can keep up to 120 stickers of your own
+The file is damaged or was made with another phrase
+This family has no available entry nodes
+None of the nodes we checked answered
+The node did not answer in {0} seconds
+The network connected another node, trying again
+The name directory is not answering. Check your internet connection.
+The poll has already ended
+The answer cannot be changed in this poll
+Options cannot be added
+There can be at most {0} options
+This option already exists
+Hello
+Great
+No
+Love it
+Funny
+Sad
+Angry
+Wow
+Sleeping
+Thinking
+Cool
+Party
+Secret
+Encrypted
+I'm away
+Waiting
+Sent
+Tea?
+Working
+Thank you
+Watching you
+Good night
+Fire
+Got it
+Sticker: {0}
+Like
+Agree
+Dislike
+Document
+Document {0}
+Member
+member
+file
+{0} member|{0} members
+You can add {0} more option.|You can add {0} more options.
+{0} vote|{0} votes
+{0} entry node|{0} entry nodes
+{0} B
+{0} KB
+{0} MB
+{0} s
+a minute
+an hour
+At most once per {0}
+at most once per {0}
+no limit
+{0} ms to the node
+{0}. The phrase is correct
+until {0}
+{0} and {1} more
+could not open: {0}
+You can write to this group in {0}
+Next message in {0}
+Writing is allowed {0}
+sending {0}
+loading {0}
+Signature, optional
+Language
+Balance
+Delegation
+Bonding
+Family
+Chat access
+App sections
+Sign in to the app
+Your password or recovery phrase is needed. Messages keep arriving in the meantime.
+If you have used the chat with this phrase before, choose your previous name option.
+Your name comes back together with your recovery phrase.
+Close the chat
+Erase the chat
+The chats will be deleted from this device. Your name comes back with the recovery phrase, the messages only from a saved copy.
+For your contact, {0}
+For the members, {0}
+Send NYM
+You confirm the transfer on the next screen
+Request NYM
+Send a request with your NYM address
+Your contact will see your NYM address. On the public blockchain an address shows its balance and all transfers.
+The members will see your NYM address. On the public blockchain an address shows its balance and all transfers.
+Enter an amount with up to six decimal places.
+Address requested. When it arrives, tap “Send”
+Amount, NYM
+Comment
+Optional. Visible only in the chat.
+Address sent by your contact:
+There is no address of your contact yet. We will send a request, and they decide whether to share it.
+Ask for another address
+Ask for the address
+Can be left empty.
+Send the request
+You want to send
+Wants to send you
+You are asking for
+Asks you to send
+You sent
+Reports a transfer
+Share your NYM address
+Share address
+Copy address
+Copy transaction number
+Transfer sent
+Address sent
+Send
+Check in “Balance” that it has arrived.
+Open balance
+Transfer: {0}
+Transfer request: {0}
+Wants to send: {0}
+Check the amount and the address
+You:
+Chat payment options
+Free trial until {0}
+General
+Security
+Advanced
+Settings sections
+The chat is closed
+To open the chat you need the trial, a payment, a delegation or a bond. The messages on this phone are kept.
+How to open the chat
+Contact added
+Chat version {0}
+Accounts
+Deleting the profile…
+Removing your name from the directory and the messages from this phone.
+Name of a person or group, contact code
+Anyone can find an open group by this name and join it. A closed one can’t be found: people get in by invitation only.
+Name for search
+Open group
+No contacts yet. You can add people by name after creating the group.
+Creating…
+Request sent. The group will appear once its creator or an admin is online.
+For an hour
+For a day
+For a week
+For a month
+Forever
+Ban in the group
+The person will not be able to read or write in the group. When the time is up, they come back automatically.
+Member banned
+Write privately
+Remove from the group
+Member removed
+Invitation sent
+Invite
+Add members
+The person gets an invitation even if you do not know each other. They need the latest version of the app.
+From contacts
+Invite selected
+Banned
+Until {0}
+You were banned in this group
+You were banned in this group until {0}
+This person is already in the group
+You have blocked this person
+This is your group
+You have blocked the creator of this group
+The group is now open
+The group is now closed
+You joined the group
+You joined the group: {0}
+You are back in the group
+The group is full
+The group is closed to new members
+The group switched to a mesh: members’ phones now pass messages on to each other
+Mesh
+Members’ phones pass messages on to each other. Neighbours now: {0}. Anchor members: {1}.
+Anchor member
+Turn this on for a device that is always online and plugged in. It keeps 30 days of messages and passes them to those who were offline.
+Save battery and data
+The phone won’t pass on other people’s messages. Yours are sent as usual.
+Admin
+An admin lets new members in, removes and bans people. They can do it while you are offline.
+Make admin
+Remove admin rights
+Admin appointed
+Admin rights removed
+You are now a group admin
+You are no longer a group admin
+The creator dissolved the group
+Find a member
+Showing 50 of {0}. Use search to find the rest.
+Loading photo…
+download
+The message is spreading through the mesh: members’ phones are passing it on
+Sent to neighbours, waiting for confirmation
+Waiting to be sent
+The member list is still loading
+The message is too large for the group
+Only the creator and admins can change members
+Only the group creator can remove an admin
+Only the group creator can ban an admin
+Admins are appointed by the group creator
+This person is not in the directory. Ask them for a contact code.
+The group has grown and switched to a mesh. Update Rhenym to keep reading and writing in it.
+Delegations
+If the group grows
+Past 50 people, the group switches to a mesh on its own. Members’ phones pass messages on to each other, and the group can hold up to 1000 people.
+More
+A large group on a mesh
+Why a mesh
+In a regular group your phone sends a message to every member separately. On a mesh it sends the message to a few neighbours, and they pass it on. Sending takes less battery and data, and the group can hold up to 1000 people.
+How a group switches to a mesh
+Once there are more than 50 people, the group switches on its own as soon as its creator’s phone is online. The round icon becomes a hexagon, and a note about the switch appears in the chat.
+Members and messages stay. The group can’t go back to a regular one, even if fewer people remain.
+How to prepare
+Ask everyone to update Rhenym: an old version can’t read messages of a group on a mesh.
+To add people, open the group, tap its name at the top and choose “Add members”. People can join an open group themselves if they find it by name.
+What to do after the switch
+Turn on the anchor member on a device that is always online and plugged in. Regular phones keep messages for others for 7 days; this device keeps them for 30 days and passes them to those who were offline. On that device, tap the group name and find the “Mesh” section.
+Appoint admins: they let new people in while you are offline. To do this, tap a member in the group’s list.
+Who can read the messages
+Only members of the group. Messages are encrypted with its key, so an outsider can’t read them. When someone is removed, the key changes and that person won’t see new messages.
+Your node in the list
+The node list comes from the Nym network. Rhenym shows only the nodes a phone can reach at a secure address.
+What you need
+The node is bonded and runs in entry-gateway mode.
+The server has a domain whose A record leads to the server’s IP. The name given by the hosting provider works too.
+Ports 80 and 9001 are open on the server and in the hosting panel.
+nginx with a certificate for this domain stands in front of the node.
+hostname and announce_wss_port are set in the node’s config.
+The command does the last two for you.
+Command for the server
+For Ubuntu and Debian where the node runs as a service. Sign in to the server, paste the whole command and press Enter. It finds the domain itself. It leaves alone what is already set up and restarts the node only if it changes the node’s config. If the node then fails to start, the previous config is restored.
+Copy the command
+When the node appears
+The Nym network updates the list itself, so check in about an hour. If the node is still missing, see whether port 9001 is open in the hosting panel and the bonding is complete.
+Add a server or a phone that is always online to the group: then messages are not lost even when everyone else is offline.
+Switch to a mesh
+Members and messages stay. The group can’t be switched back.
+Switching…
+The group is on a mesh
+A mesh needs at least 3 members.
+A mesh needs at least 3 members
+All members must update Rhenym first
+All members have updated, the group can be switched.
+Waiting for the new Rhenym version from: {0} and {1} more. Ask them to update and open the app.
+Waiting for the new Rhenym version from: {0}. Ask them to update and open the app.
+Members’ phones will pass messages on to each other and keep what was missed. Past 50 people the group switches to a mesh on its own.
+The creator can switch the group earlier if it has at least three members and everyone has updated Rhenym: tap the group name and choose “Switch to a mesh”.
+Group search name changed: {0}
+This name is not verified yet: it was reported by whoever admitted the person to the group.
+Reply:
+Blocked:
+Open settings
+Set a password
+The other person says they sent it
+This page is opened from disk, so signing in without a password is unavailable: other HTML files in this browser could read the key. Use a long password and open Rhenym in a separate browser profile.
+Only the sender, the group’s creator or an admin can delete for everyone
+Only the sender, the group’s creator or an admin can delete for everyone.
+invites you to a group. Its members will see your name and signature.
+received {0}
+quote not verified
+and {0} more

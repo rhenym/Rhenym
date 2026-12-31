@@ -1,0 +1,689 @@
+Mi QR y escáner
+Copiado
+Copiado durante un minuto
+Pero solo así Rhenym se vuelve a conectar solo tras reiniciar el teléfono, incluso cerrado.
+Ayuda: {0}
+Cerrar
+Cancelar
+Siguiente
+Copiar
+Otra frase
+Anota las palabras en papel y en orden. Quien conoce la frase es dueño de la cuenta. No se puede recuperar.
+24 palabras en inglés separadas por espacios
+No está en el diccionario: {0}
+Palabras escritas: {0} de 24
+Tu frase
+No escribas la frase de una cartera cripto. Sirve una frase de Rhenym o una frase BIP39 nueva creada solo para el chat.
+Se necesitan exactamente 24 palabras, ahora hay {0}.
+Estas palabras no están en el diccionario: {0}
+Las palabras son correctas, pero la frase no cuadra. Revisa el orden y las erratas.
+Entrar con 24 palabras
+Sin teléfono ni correo. Esta frase es tu cuenta.
+Escribir mi propia frase
+Comprobar
+No coincide. Compárala con la frase que anotaste.
+Comprobemos lo anotado
+Escribe tres palabras de tu frase.
+Palabra
+Palabra {0}
+Mostrar una frase nueva
+Buscando tu cuenta…
+Creando un nombre…
+Por ejemplo, Marina
+Opción
+Opción {0}
+Contraseña en este dispositivo
+Al menos 8 caracteres. Protege la frase y los mensajes.
+Repite la contraseña
+Entrar
+Crear cuenta
+La contraseña debe tener al menos 8 caracteres.
+Las contraseñas no coinciden.
+Cifrando…
+Hola de nuevo
+Tu nombre
+Cuenta encontrada, el nombre es el mismo.
+El directorio de nombres no respondió.
+Esta frase no está en el directorio.
+Si ya usaste Rhenym, elige tu opción de nombre anterior.
+Se calcula a partir de tu frase semilla. Tus amigos te encontrarán por él.
+Anterior
+Otro nombre
+Cómo te firmas
+Opcional. Lo verán todos los que te encuentren.
+Se me puede encontrar por nombre
+Tu nombre, firma y dirección Nym irán al directorio público.
+Sin contraseña
+La aplicación se abre al instante. Quien tenga tu teléfono desbloqueado verá los chats y la frase semilla.
+Abrir
+Escribe la contraseña
+Rhenym siguió conectado mientras estaba cerrado.
+Abriendo…
+La contraseña no es correcta.
+Contraseña
+¿Olvidaste la contraseña? Entra con la frase
+Entrar con la frase
+Se borrarán los chats de este dispositivo. La cuenta vuelve con las 24 palabras.
+Borrar y entrar
+Conectando a Nym…
+En la red Nym
+Sin conexión, reintentando
+El mensaje no llega, cambiando de nodo ({0} de 4)
+El nodo no deja pasar mensajes
+Comprobando el nodo…
+Chats
+Chat
+Rhenym. Mostrar mi código QR
+Mi código QR
+Cambiar de nodo
+Buscando otro nodo…
+Cambiando: {0}
+La lista de nodos no se cargó. Revisa internet.
+Grupo nuevo
+Buscar o añadir
+Cartera
+Ajustes
+esperando la red
+enviado
+entregado
+visto
+visto por {0} de {1}
+entregado a {0} de {1}
+Tu contacto cambió de nodo. Enviado a la dirección nueva
+Enviado a la dirección anterior. Si no llega, pide un código de contacto nuevo
+Enviado, pero el directorio de direcciones no respondió
+Enviado otra vez. Llegará cuando tu contacto abra la aplicación
+Enviando…
+Enviar otra vez
+Foto no encontrada
+Foto
+Abrir foto
+Guardar
+Más
+Reenviar
+Abierto por: {0}
+Aún no recibido por: {0}
+Sticker
+Sticker no encontrado
+La imagen está vacía
+No se pudo reducir la imagen
+Añadidos: {0}
+No se pudo abrir. Sirven imágenes WebP, PNG y JPG
+Renio
+Míos
+Añadir imágenes
+Listo
+Borrar algunos
+Borrar sticker
+Enviar sticker
+Aquí estarán tus stickers. Sirven imágenes WebP, PNG y JPG, y puedes elegir varias a la vez. Recortamos los bordes vacíos y conservamos el fondo transparente. Para guardar un sticker de un chat, tócalo.
+Stickers
+Sticker añadido a «Míos»
+Borrando para todos
+Borrado para ti
+Mensaje
+Reacción
+Responder
+Enviar a los demás
+Guardar este sticker
+Copiar texto
+Terminar la encuesta
+Borrar para mí
+Borrar para todos los miembros
+Borrar para ambos
+Para los miembros
+Para tu contacto
+el mensaje desaparecerá cuando su aplicación se conecte. Se necesita la versión 0.10 o posterior.
+El mensaje aún no se ha entregado: si lo borras solo para ti, no se volverá a enviar.
+Solo el remitente o el creador del grupo puede borrar para todos.
+Podrás borrar para ambos cuando aceptes el chat.
+Archivo no encontrado
+Reenviar a
+El límite de este grupo es {0}
+Enviando: {0}
+El archivo llegó dañado. Pide que lo envíen otra vez
+El archivo aún se está cargando
+dañado
+enviando
+cargando
+guardar
+El archivo está vacío
+El archivo ocupa {0} y aquí el límite es {1}
+Preparando el documento…
+No se pudo abrir el archivo
+Adjuntar
+La reducimos y quitamos los datos de la cámara
+Se envía tal cual, hasta {0}
+Encuesta
+Una pregunta y hasta 12 respuestas
+Texto de la pregunta
+Opcional
+Opción de respuesta
+Opción correcta
+Puedes añadir {0} más.
+Es el máximo de opciones.
+Duración de la encuesta
+5 minutos
+1 hora
+8 horas
+1 día
+3 días
+Una semana
+Nombres de los votantes
+Junto a las respuestas se ven los nombres de quienes votaron. Si lo desactivas, solo tu teléfono verá los votos.
+Varias respuestas
+Se puede elegir más de una opción.
+Añadir opciones
+Los miembros pueden proponer sus opciones.
+Cambiar la respuesta
+Los miembros pueden cambiar la respuesta elegida.
+Orden aleatorio
+Cada miembro ve las opciones en un orden distinto.
+Respuesta correcta
+Marca las opciones correctas. No se podrá cambiar la respuesta ni añadir opciones.
+Límite de tiempo
+La encuesta terminará sola pasado ese tiempo.
+Encuesta nueva
+Pregunta
+Descripción
+Opciones de respuesta
+Crear
+Escribe una pregunta.
+Se necesitan al menos dos opciones.
+Las opciones se repiten.
+Marca la opción correcta.
+Hay varias opciones correctas: activa «Varias respuestas».
+La encuesta ha terminado
+Cuestionario
+Encuesta abierta
+Encuesta anónima
+varias respuestas
+Nadie la eligió
+tu respuesta
+correcta
+Votar
+Cambiar respuesta
+Mi opción
+Añadir
+Añadir una opción
+Han votado: {0}
+Aún no hay votos
+Mueve y amplía la foto
+Ampliación
+Área de la imagen
+Preparando la foto…
+No se pudo abrir esta foto
+Este mensaje se borró o aún no ha llegado
+Todos los chats
+Directos
+Chats con mensajes nuevos: {0}
+Te invitan a un grupo
+Quiere escribirte
+Tú: {0}
+Sin leer: {0}
+Aún no hay chats directos.
+Aún no hay nadie
+Busca a un amigo por su nombre o dale el tuyo:
+Elige un chat
+Enviar
+Ya no eres miembro de este grupo. Los mensajes se quedan en el dispositivo.
+{0} te invita a un grupo. Los miembros verán tu nombre y tu firma.
+Rechazar
+Unirse
+Esta persona te encontró por tu nombre. Hasta que aceptes el chat, no sabrá que el mensaje llegó.
+Bloquear
+Aceptar
+Atrás
+Sobre el contacto
+Respuesta: {0}
+Cancelar respuesta
+Reenviado
+Aún no hay mensajes
+Buscar
+Escribir
+Buscando…
+El código está dañado. Cópialo entero.
+Un nombre es así: dirir-jadug-50
+No se encontró a nadie. Revisa el nombre o pide el código de contacto.
+Varias personas tienen ese nombre. Pide el código de contacto.
+Chat nuevo
+Nombre o código de contacto
+Escanear QR
+No parece un código de Rhenym. Cópialo entero.
+No se encontró a nadie. Pide el código de contacto.
+Código ajeno
+Pega el código de otra persona
+Código QR
+Tu código aparecerá tras la primera conexión a Nym.
+Escanear el QR de otra persona
+Copiar mi código
+El código funciona aunque la búsqueda por nombre esté desactivada.
+Código QR del contacto
+Sin acceso a la cámara
+Apunta al QR
+Copiar código de contacto
+Código de seguridad
+Compáralo con el código de tu contacto en persona o por llamada. Si coincide, nadie se hace pasar por ti ni por tu contacto.
+Borrar chat
+Los mensajes desaparecerán solo en este dispositivo.
+Borrar
+Ya no llegarán mensajes de esta persona y el chat se borrará.
+Primero añade al menos un contacto
+Por ejemplo, Excursión
+Título
+A quién invitar
+Hasta {0} personas contándote a ti. Los miembros verán los nombres y firmas de los demás.
+Crear grupo
+Escribe un título.
+Elige al menos a una persona.
+Creador del grupo
+Con qué frecuencia pueden escribir los miembros
+Guardado
+Ajustes del grupo
+Quitar la imagen
+Todos los miembros verán la imagen del grupo.
+A ti no te afecta el límite.
+Miembros
+Guardar cambios
+Disolver el grupo
+Borrar los mensajes
+Salir del grupo
+Borrar grupo
+El grupo se cerrará para todos. Tus mensajes se borrarán, los demás conservan los suyos.
+Los mensajes se borrarán de este dispositivo.
+Disolver
+Imagen guardada
+Cambiar la imagen
+Imagen
+Elegir de la galería
+Elegido en la primera entrada
+Elección automática
+Familia
+Elegido a mano y fijado
+Nodo Nym
+Cómo funciona
+El porcentaje muestra la calidad según la red Nym, y un número sin porcentaje es la puntuación propia de Rhenym de 0 a 100. Puntúa el nodo al que estás conectado por los mensajes entregados y perdidos y por la velocidad. Las puntuaciones se guardan en este dispositivo y ayudan a la elección automática. Este es tu nodo de entrada. Recibe los mensajes y los guarda mientras no estás en línea. Después cada paquete pasa por nodos aleatorios: no se pueden fijar, y en eso se basa el anonimato.
+El nodo aún no se conoce
+un mensaje tarda {0} s
+Fijar: no cambiar automáticamente
+Cambiando…
+Comprobando nodos…
+Nodo: {0}
+Auto
+Nodo
+Rhenym toma varios nodos aleatorios de la mejor calidad, mide la velocidad desde tu dispositivo y elige uno de los más rápidos. Si el nodo desaparece o un mensaje tarda demasiado, busca otro: primero uno nuevo, luego uno probado con buena puntuación, hasta cuatro veces. No cambia un nodo fijado.
+Elegir otro
+Elegir un nodo
+Cargando la lista…
+Reintentar
+Nombre de la familia
+Nombre, país o familia
+Búsqueda
+Sin entrada segura, no es posible conectarse
+Sin familia
+No se encontró nada.
+Se muestran 60 de {0}. Afina la búsqueda.
+Una familia reúne los nodos de un operador. Rhenym elegirá en ella un nodo rápido.
+Firma
+Firma guardada
+Tema oscuro
+Tema gris
+Tema claro
+Recuperar el personaje
+Solo tus contactos y los miembros de grupos comunes verán tu imagen. Quien te encuentre en la búsqueda verá el personaje. Se calcula a partir de tu clave, no se puede elegir otro.
+Estás en el directorio.
+Aún no estás en el directorio.
+Ahora no apareces en la búsqueda.
+Actualizando…
+El directorio no respondió. El registro puede seguir ahí, inténtalo otra vez.
+búsqueda por nombre
+Tu nombre, firma y dirección Nym están en el directorio público. Si lo desactivas, solo te podrán añadir por código o QR.
+Chats recuperados
+Frase semilla
+Copiar
+Quien conoce estas palabras es dueño de la cuenta.
+La frase se borrará del portapapeles en un minuto.
+Después de pegarla, copia otro texto para que la frase no quede en el portapapeles.
+Quitar la contraseña
+Poner contraseña
+Un momento…
+Contraseña quitada
+Contraseña puesta
+Entrada sin contraseña
+Contraseña nueva
+Contraseña actual
+Al menos 8 caracteres.
+Copiar nombre
+Te conectas a la red por este nodo. Si está fijado, Rhenym no lo cambiará solo, aunque no esté disponible.
+Aún no se conoce
+Fijado
+Puede cambiar
+Elegir nodo o familia
+Conexión en segundo plano
+Rhenym sigue conectado aunque lo minimices o lo cierres, y muestra notificaciones sin nombre ni texto. Tras reiniciar el teléfono se conecta solo únicamente si está activada la entrada sin contraseña. Si detienes la aplicación en los ajustes de Android, no habrá conexión hasta que la abras. Para camuflarte, Nym envía paquetes vacíos todo el tiempo: unos 10 MB por minuto. «Económico» casi los elimina en segundo plano. El contenido y tu contacto siguen ocultos, pero quien vigile tu internet podría notar cuándo recibes mensajes.
+Rhenym sigue conectado aunque lo minimices o lo cierres, y muestra notificaciones sin nombre ni texto. Tras reiniciar el teléfono inicia sesión en la aplicación: hasta entonces no llegan mensajes. Si detienes la aplicación en los ajustes de Android, no habrá conexión hasta que la abras. Para camuflarte, Nym envía paquetes vacíos todo el tiempo: unos 10 MB por minuto. «Económico» casi los elimina en segundo plano. El contenido y tu contacto siguen ocultos, pero quien vigile tu internet podría notar cuándo recibes mensajes.
+Sonido de notificación
+Suena cuando la aplicación está minimizada o cerrada.
+Quitar los límites de batería
+Historial de chats
+Ambos botones usan un archivo en tu teléfono. «Guardar copia» escribe en él los contactos, los grupos y todos los mensajes con fotos, cifrados. «Cargar copia» recupera el historial de ese archivo, por ejemplo en un teléfono nuevo. Solo se puede abrir con tu frase semilla.
+Guardar copia
+Cargar copia
+Entrar sin contraseña
+Quien tenga tu teléfono desbloqueado verá los chats y la frase semilla.
+Mostrar la frase semilla
+Mostrar
+Comprobando…
+Bloqueado: {0}
+Desbloquear
+Cerrar con contraseña
+Salir y borrar
+Borrar todo
+Los chats y las claves se borrarán de este dispositivo. Solo podrás volver con las 24 palabras.
+Borrar
+Versión
+Versión {0}
+8 bits
+Nivel nuevo
+Consola de los 90
+Cristal
+Como el teléfono
+Sin sonido
+Económico
+Camuflaje completo
+Desconectarse
+Rhenym ya está abierto
+Cierra la otra pestaña y actualiza esta.
+Actualizar
+10 segundos
+30 segundos
+15 minutos
+Sin límite
+Tú
+no se conectó
+no deja pasar mensajes
+perdía mensajes
+En esta familia no hay otro nodo adecuado
+No se encontró otro nodo adecuado
+Es tu propio nombre
+Espera a estar conectado a Nym
+Un grupo puede tener como máximo {0} personas
+Grupo creado
+Título nuevo: {0}
+Mensajes de los miembros: {0}
+Añadidos: {0}
+Ya no están en el grupo: {0}
+Grupo
+Ya no eres miembro de este grupo
+Solo el remitente o el creador del grupo puede borrar para todos
+Este grupo limita la frecuencia de los mensajes
+Encuesta: {0}
+Documento: {0}
+Foto {0}
+El mensaje ya se entregó
+Primero acepta la invitación
+Puedes guardar hasta 120 stickers propios
+El archivo está dañado o se creó con otra frase
+En esta familia no hay nodos de entrada disponibles
+Ninguno de los nodos comprobados respondió
+El nodo no respondió en {0} segundos
+La red conectó otro nodo, lo intentamos otra vez
+El directorio de nombres no responde. Revisa internet.
+La encuesta ya ha terminado
+En esta encuesta no se puede cambiar la respuesta
+No se pueden añadir opciones
+Puede haber como máximo {0} opciones
+Esa opción ya existe
+Hola
+Genial
+No
+Me encanta
+Qué risa
+Triste
+Enfadado
+Guau
+Durmiendo
+Pensando
+Mola
+Fiesta
+Secreto
+Cifrado
+No estoy
+Espero
+Enviado
+¿Un té?
+Trabajando
+Gracias
+Te vigilo
+Buenas noches
+Fuego
+Recibido
+Sticker: {0}
+Me gusta
+De acuerdo
+No me gusta
+Documento
+Documento {0}
+Miembro
+miembro
+archivo
+{0} miembro|{0} miembros
+Puedes añadir {0} opción más.|Puedes añadir {0} opciones más.
+{0} voto|{0} votos
+{0} nodo de entrada|{0} nodos de entrada
+{0} B
+{0} KB
+{0} MB
+{0} s
+un minuto
+una hora
+No más de una vez cada {0}
+no más de una vez cada {0}
+sin límite
+{0} ms hasta el nodo
+{0}. La frase es correcta
+hasta {0}
+{0} y {1} más
+no se abrieron: {0}
+Podrás escribir en este grupo en {0}
+Próximo mensaje en {0}
+Se puede escribir {0}
+enviando {0}
+cargando {0}
+Firma, opcional
+Idioma
+Saldo
+Delegación
+Bonding
+Familia
+Acceso al chat
+Secciones de la aplicación
+Inicia sesión en la aplicación
+Hace falta tu contraseña o la frase de recuperación. Mientras tanto, los mensajes siguen llegando.
+Si ya usaste el chat con esta frase, elige tu opción de nombre anterior.
+Tu nombre vuelve junto con tu frase de recuperación.
+Cerrar el chat
+Borrar el chat
+Los chats se borrarán de este dispositivo. Tu nombre vuelve con la frase de recuperación; los mensajes, solo desde una copia guardada.
+Para tu contacto, {0}
+Para los miembros, {0}
+Enviar NYM
+Confirmas la transferencia en la siguiente pantalla
+Pedir NYM
+Enviar una solicitud con tu dirección NYM
+Tu contacto verá tu dirección NYM. En la blockchain pública, una dirección muestra su saldo y todas sus transferencias.
+Los miembros verán tu dirección NYM. En la blockchain pública, una dirección muestra su saldo y todas sus transferencias.
+Escribe una cantidad con hasta seis decimales.
+Dirección pedida. Cuando llegue, pulsa «Enviar»
+Cantidad, NYM
+Comentario
+Opcional. Solo se ve en el chat.
+Dirección enviada por tu contacto:
+Aún no tienes la dirección de tu contacto. Enviaremos una petición y él decidirá si la comparte.
+Pedir otra dirección
+Pedir la dirección
+Se puede dejar vacío.
+Enviar petición
+Quieres enviar
+Quiere enviarte
+Pides
+Te pide
+Has enviado
+Informa de una transferencia
+Dar tu dirección NYM
+Compartir dirección
+Copiar dirección
+Copiar número de transacción
+Transferencia enviada
+Dirección enviada
+Enviar
+Comprueba en «Saldo» que ha llegado.
+Abrir saldo
+Transferencia: {0}
+Petición de transferencia: {0}
+Quiere enviar: {0}
+Revisa la cantidad y la dirección
+Tú:
+Opciones de pago del chat
+Prueba gratis hasta el {0}
+General
+Seguridad
+Avanzado
+Secciones de los ajustes
+El chat está cerrado
+Para abrir el chat hace falta el periodo de prueba, un pago, una delegación o un bond. Los mensajes de este teléfono se conservan.
+Cómo abrir el chat
+Contacto añadido
+Versión del chat {0}
+Cuentas
+Eliminando el perfil…
+Quitamos tu nombre del directorio y los mensajes de este teléfono.
+Nombre de una persona o grupo, código de contacto
+Cualquiera puede encontrar un grupo abierto por este nombre y unirse. Uno cerrado no se puede encontrar: solo se entra por invitación.
+Nombre para la búsqueda
+Grupo abierto
+Aún no hay contactos. Puedes añadir personas por nombre después de crear el grupo.
+Creando…
+Solicitud enviada. El grupo aparecerá cuando su creador o un administrador esté en línea.
+Una hora
+Un día
+Una semana
+Un mes
+Para siempre
+Bloquear en el grupo
+La persona no podrá leer ni escribir en el grupo. Al acabar el plazo, volverá automáticamente.
+Miembro bloqueado
+Escribir en privado
+Eliminar del grupo
+Miembro eliminado
+Invitación enviada
+Invitar
+Añadir miembros
+La persona recibirá una invitación aunque no os conozcáis. Necesita la última versión de la app.
+De los contactos
+Invitar a los seleccionados
+Bloqueados
+Hasta el {0}
+Te han bloqueado en este grupo
+Te han bloqueado en este grupo hasta el {0}
+Esta persona ya está en el grupo
+Has bloqueado a esta persona
+Este es tu grupo
+Has bloqueado al creador de este grupo
+El grupo ahora es abierto
+El grupo ahora es cerrado
+Te has unido al grupo
+Te has unido al grupo: {0}
+Has vuelto al grupo
+El grupo está lleno
+El grupo está cerrado a nuevos miembros
+El grupo pasó a una malla: ahora los teléfonos de los miembros se pasan los mensajes
+Malla
+Los teléfonos de los miembros se pasan los mensajes. Vecinos ahora: {0}. Miembros de apoyo: {1}.
+Miembro de apoyo
+Actívalo en un dispositivo siempre conectado a la red y a la corriente. Guarda 30 días de mensajes y los entrega a quienes no estaban en línea.
+Ahorrar batería y datos
+El teléfono no pasará mensajes ajenos. Los tuyos se enviarán como siempre.
+Administrador
+Un administrador acepta miembros nuevos, elimina y bloquea. Puede hacerlo cuando no estás en línea.
+Hacer administrador
+Quitar derechos de administrador
+Administrador nombrado
+Derechos de administrador retirados
+Ahora eres administrador del grupo
+Ya no eres administrador del grupo
+El creador disolvió el grupo
+Buscar un miembro
+Se muestran 50 de {0}. Busca para ver el resto.
+Cargando foto…
+descargar
+El mensaje se propaga por la malla: lo pasan los teléfonos de los miembros
+Enviado a los vecinos, esperando confirmación
+Pendiente de envío
+La lista de miembros aún se está cargando
+El mensaje es demasiado grande para el grupo
+Solo el creador y los administradores pueden cambiar los miembros
+Solo el creador puede eliminar a un administrador
+Solo el creador puede bloquear a un administrador
+Los administradores los nombra el creador
+Esta persona no está en el directorio. Pídele su código de contacto.
+El grupo creció y pasó a una malla. Actualiza Rhenym para seguir leyendo y escribiendo.
+Delegación
+Si el grupo crece
+Con más de 50 personas, el grupo pasa solo a una malla. Los teléfonos de los miembros se pasan los mensajes y caben hasta 1000 personas.
+Más
+Un grupo grande en malla
+Para qué sirve la malla
+En un grupo normal, tu teléfono envía el mensaje a cada miembro por separado. En la malla lo envía a unos pocos vecinos, y ellos lo pasan a otros. Enviar gasta menos batería y datos, y caben hasta 1000 personas.
+Cómo pasa el grupo a la malla
+Cuando haya más de 50 personas, el grupo cambiará solo en cuanto el teléfono de su creador esté en línea. El icono redondo pasará a ser un hexágono y en el chat aparecerá un aviso.
+Los miembros y los mensajes se conservan. El grupo no puede volver a ser normal, aunque queden menos personas.
+Cómo prepararse
+Pide a todos que actualicen Rhenym: una versión antigua no puede leer los mensajes de un grupo en malla.
+Para añadir personas, abre el grupo, toca su nombre arriba y elige «Añadir miembros». A un grupo abierto la gente se une sola si lo encuentra por su nombre.
+Qué hacer después del cambio
+Activa el miembro de apoyo en un dispositivo siempre conectado a la red y a la corriente. Los teléfonos normales guardan los mensajes para otros 7 días; este los guarda 30 días y los entrega a quienes no estaban en línea. En ese dispositivo, toca el nombre del grupo y busca la sección «Malla».
+Nombra administradores: aceptan a personas nuevas cuando no estás en línea. Para ello, toca a un miembro en la lista del grupo.
+Quién puede leer los mensajes
+Solo los miembros del grupo. Los mensajes van cifrados con su clave y nadie de fuera puede leerlos. Cuando se elimina a alguien, la clave cambia y esa persona ya no verá los mensajes nuevos.
+Tu nodo en la lista
+La lista de nodos viene de la red Nym. Rhenym muestra solo los nodos a los que un teléfono puede conectarse por una dirección segura.
+Qué hace falta
+El nodo tiene bonding y funciona en modo entry-gateway.
+El servidor tiene un dominio cuyo registro A apunta a su IP. También sirve el nombre que da el proveedor.
+Los puertos 80 y 9001 están abiertos en el servidor y en el panel del proveedor.
+Delante del nodo hay un nginx con certificado para ese dominio.
+En la configuración del nodo están hostname y announce_wss_port.
+El comando hace los dos últimos por ti.
+Comando para el servidor
+Para Ubuntu y Debian con el nodo como servicio. Entra en el servidor, pega el comando completo y pulsa Enter. Encuentra el dominio por sí solo. No toca lo que ya está configurado y reinicia el nodo solo si cambia su configuración. Si luego el nodo no arranca, se restaura la configuración anterior.
+Copiar el comando
+Cuándo aparecerá el nodo
+La propia red Nym actualiza la lista, así que compruébalo en una hora aproximadamente. Si el nodo no aparece, mira si el puerto 9001 está abierto en el panel del proveedor y si el bonding está completo.
+Añade al grupo un servidor o un teléfono siempre conectado: así los mensajes no se pierden aunque los demás no estén en línea.
+Pasar a malla
+Los miembros y los mensajes se conservan. No se podrá volver atrás.
+Cambiando…
+El grupo está en malla
+La malla necesita al menos 3 miembros.
+La malla necesita al menos 3 miembros
+Primero todos los miembros deben actualizar Rhenym
+Todos los miembros se han actualizado, el grupo puede cambiar.
+Esperamos la nueva versión de Rhenym de: {0} y {1} más. Pídeles que actualicen y abran la aplicación.
+Esperamos la nueva versión de Rhenym de: {0}. Pídeles que actualicen y abran la aplicación.
+Los teléfonos de los miembros se pasarán los mensajes y guardarán lo perdido. Con más de 50 personas, el grupo pasa solo a la malla.
+El creador puede cambiar el grupo antes si tiene al menos tres miembros y todos han actualizado Rhenym: toca el nombre del grupo y elige «Pasar a malla».
+El nombre de búsqueda del grupo ha cambiado: {0}
+Este nombre aún no está verificado: lo comunicó quien admitió a la persona en el grupo.
+Respuesta:
+Bloqueado:
+Abrir ajustes
+Pon una contraseña
+La otra persona dice que lo envió
+Esta página está abierta desde el disco, por lo que no se puede entrar sin contraseña: otros archivos HTML de este navegador podrían leer la clave. Usa una contraseña larga y abre Rhenym en un perfil de navegador aparte.
+Solo el remitente, el creador del grupo o un administrador puede eliminar para todos
+Solo el remitente, el creador del grupo o un administrador puede eliminar para todos.
+te invita a un grupo. Los miembros verán tu nombre y tu firma.
+recibido {0}
+cita sin verificar
+y {0} más

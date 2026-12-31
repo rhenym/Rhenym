@@ -1,0 +1,689 @@
+Mein QR und Scanner
+Kopiert
+Für eine Minute kopiert
+Dafür verbindet sich Rhenym nur so nach einem Neustart des Telefons von selbst, auch wenn es geschlossen ist.
+Hilfe: {0}
+Schließen
+Abbrechen
+Weiter
+Kopieren
+Andere Phrase
+Schreibe die Wörter der Reihe nach auf Papier. Wer die Phrase kennt, besitzt das Konto. Sie lässt sich nicht wiederherstellen.
+24 englische Wörter, durch Leerzeichen getrennt
+Nicht im Wörterbuch: {0}
+Wörter eingegeben: {0} von 24
+Deine Phrase
+Gib nicht die Phrase einer Krypto-Wallet ein. Geeignet ist eine Rhenym-Phrase oder eine neue BIP39-Phrase nur für den Chat.
+Es müssen genau 24 Wörter sein, jetzt sind es {0}.
+Diese Wörter stehen nicht im Wörterbuch: {0}
+Die Wörter stimmen, aber die Phrase geht nicht auf. Prüfe Reihenfolge und Tippfehler.
+Anmelden mit 24 Wörtern
+Ohne Telefonnummer und E-Mail. Diese Phrase ist dein Konto.
+Eigene Phrase eingeben
+Prüfen
+Stimmt nicht überein. Vergleiche mit der notierten Phrase.
+Prüfen wir die Notiz
+Gib drei Wörter aus deiner Phrase ein.
+Wort
+Wort {0}
+Neue Phrase zeigen
+Dein Konto wird gesucht…
+Name wird erstellt…
+Zum Beispiel Marina
+Variante
+Variante {0}
+Passwort auf diesem Gerät
+Mindestens 8 Zeichen. Schützt Phrase und Nachrichten.
+Passwort wiederholen
+Anmelden
+Konto erstellen
+Das Passwort muss mindestens 8 Zeichen haben.
+Die Passwörter stimmen nicht überein.
+Wird verschlüsselt…
+Willkommen zurück
+Dein Name
+Konto gefunden, der Name bleibt gleich.
+Das Namensverzeichnis hat nicht geantwortet.
+Diese Phrase steht nicht im Verzeichnis.
+Wenn du Rhenym schon benutzt hast, wähle deine frühere Namensvariante.
+Er wird aus der Seed-Phrase berechnet. Freunde finden dich darüber.
+Zurück
+Anderer Name
+Wie du dich nennst
+Optional. Sichtbar für alle, die dich finden.
+Man kann mich über den Namen finden
+Name, Signatur und Nym-Adresse kommen ins öffentliche Verzeichnis.
+Ohne Passwort
+Die App öffnet sofort. Wer dein entsperrtes Telefon in der Hand hat, sieht Chats und Seed-Phrase.
+Öffnen
+Passwort eingeben
+Rhenym blieb verbunden, während es geschlossen war.
+Wird geöffnet…
+Das Passwort ist falsch.
+Passwort
+Passwort vergessen? Mit Phrase anmelden
+Mit Phrase anmelden
+Die Chats auf diesem Gerät werden gelöscht. Das Konto kommt mit den 24 Wörtern zurück.
+Löschen und anmelden
+Verbindung zu Nym…
+Im Nym-Netz
+Keine Verbindung, neuer Versuch
+Nachricht kommt nicht an, Node wird gewechselt ({0} von 4)
+Der Node lässt keine Nachrichten durch
+Node wird geprüft…
+Chats
+Chat
+Rhenym. Meinen QR-Code zeigen
+Mein QR-Code
+Node wechseln
+Anderer Node wird gesucht…
+Wechsel zu: {0}
+Die Node-Liste wurde nicht geladen. Prüfe das Internet.
+Neue Gruppe
+Suchen oder hinzufügen
+Wallet
+Einstellungen
+wartet auf Netz
+gesendet
+zugestellt
+gesehen
+gesehen von {0} von {1}
+zugestellt an {0} von {1}
+Dein Kontakt hat den Node gewechselt. An die neue Adresse gesendet
+An die alte Adresse gesendet. Falls es nicht ankommt, bitte um einen neuen Kontaktcode
+Gesendet, aber das Adressverzeichnis hat nicht geantwortet
+Erneut gesendet. Kommt an, sobald dein Kontakt die App öffnet
+Wird gesendet…
+Erneut senden
+Foto nicht gefunden
+Foto
+Foto öffnen
+Speichern
+Mehr
+Weiterleiten
+Geöffnet von: {0}
+Noch nicht erhalten: {0}
+Sticker
+Sticker nicht gefunden
+Das Bild ist leer
+Bild konnte nicht verkleinert werden
+Hinzugefügt: {0}
+Öffnen nicht möglich. Geeignet sind WebP, PNG und JPG
+Rhenium
+Meine
+Bilder hinzufügen
+Fertig
+Einige löschen
+Sticker löschen
+Sticker senden
+Hier erscheinen deine Sticker. Geeignet sind WebP-, PNG- und JPG-Bilder, auch mehrere auf einmal. Leere Ränder schneiden wir ab, der transparente Hintergrund bleibt. Einen Sticker aus dem Chat übernimmst du durch Antippen.
+Sticker
+Sticker zu „Meine“ hinzugefügt
+Wird bei allen gelöscht
+Bei dir gelöscht
+Nachricht
+Reaktion
+Antworten
+An die Übrigen senden
+Sticker übernehmen
+Text kopieren
+Umfrage beenden
+Bei mir löschen
+Bei allen Mitgliedern löschen
+Bei beiden löschen
+Bei den Mitgliedern
+Bei deinem Kontakt
+verschwindet die Nachricht, sobald die App online ist. Version 0.10 oder neuer ist nötig.
+Die Nachricht ist noch nicht zugestellt: Löschst du sie nur bei dir, wird sie nicht erneut gesendet.
+Nur Absender oder Gruppenersteller können bei allen löschen.
+Bei beiden löschen geht, sobald du den Chat annimmst.
+Datei nicht gefunden
+Weiterleiten an
+Das Limit dieser Gruppe ist {0}
+Wird gesendet: {0}
+Die Datei kam beschädigt an. Bitte um erneutes Senden
+Die Datei wird noch geladen
+beschädigt
+senden
+laden
+speichern
+Die Datei ist leer
+Die Datei hat {0}, das Limit hier ist {1}
+Dokument wird vorbereitet…
+Datei konnte nicht geöffnet werden
+Anhängen
+Wir verkleinern es und entfernen Kameradaten
+Wird unverändert gesendet, bis {0}
+Umfrage
+Eine Frage und bis zu 12 Antworten
+Fragetext
+Optional
+Antwortoption
+Richtige Option
+Noch {0} möglich.
+Mehr Optionen sind nicht möglich.
+Dauer der Umfrage
+5 Minuten
+1 Stunde
+8 Stunden
+1 Tag
+3 Tage
+Eine Woche
+Namen der Teilnehmer
+Neben den Antworten stehen die Namen der Abstimmenden. Ist das aus, sieht nur dein Telefon die Stimmen.
+Mehrere Antworten
+Man kann mehr als eine Option wählen.
+Optionen hinzufügen
+Mitglieder können eigene Optionen vorschlagen.
+Antwort ändern
+Mitglieder können ihre Antwort ändern.
+Zufällige Reihenfolge
+Jedes Mitglied sieht die Optionen in eigener Reihenfolge.
+Richtige Antwort
+Hake die richtigen Optionen ab. Antworten ändern und Optionen hinzufügen geht dann nicht.
+Zeitlimit
+Die Umfrage endet nach dieser Zeit von selbst.
+Neue Umfrage
+Frage
+Beschreibung
+Antwortoptionen
+Erstellen
+Gib eine Frage ein.
+Mindestens zwei Optionen sind nötig.
+Optionen wiederholen sich.
+Markiere die richtige Option.
+Mehrere Optionen sind richtig: Schalte „Mehrere Antworten“ ein.
+Umfrage beendet
+Quiz
+Offene Umfrage
+Anonyme Umfrage
+mehrere Antworten
+Niemand hat das gewählt
+deine Antwort
+richtig
+Abstimmen
+Antwort ändern
+Eigene Option
+Hinzufügen
+Option hinzufügen
+Abgestimmt: {0}
+Noch keine Stimmen
+Foto verschieben und vergrößern
+Vergrößerung
+Bildausschnitt
+Foto wird vorbereitet…
+Dieses Foto konnte nicht geöffnet werden
+Diese Nachricht wurde gelöscht oder ist noch nicht da
+Alle Chats
+Direkt
+Chats mit neuen Nachrichten: {0}
+Einladung in eine Gruppe
+Möchte dir schreiben
+Du: {0}
+Ungelesen: {0}
+Noch keine direkten Chats.
+Noch niemand da
+Finde einen Freund über seinen Namen oder gib ihm deinen:
+Wähle einen Chat
+Senden
+Du bist kein Mitglied dieser Gruppe mehr. Die Nachrichten bleiben auf dem Gerät.
+{0} lädt dich in eine Gruppe ein. Die Mitglieder sehen deinen Namen und deine Signatur.
+Ablehnen
+Beitreten
+Diese Person hat dich über den Namen gefunden. Bis du den Chat annimmst, erfährt sie nicht, dass die Nachricht ankam.
+Blockieren
+Annehmen
+Zurück
+Über den Kontakt
+Antwort: {0}
+Antwort abbrechen
+Weitergeleitet
+Noch keine Nachrichten
+Suchen
+Schreiben
+Suche…
+Der Code ist beschädigt. Kopiere ihn vollständig.
+So sieht ein Name aus: dirir-jadug-50
+Niemand gefunden. Prüfe den Namen oder bitte um den Kontaktcode.
+Mehrere Personen haben diesen Namen. Bitte um den Kontaktcode.
+Neuer Chat
+Name oder Kontaktcode
+QR scannen
+Das sieht nicht nach einem Rhenym-Code aus. Kopiere ihn vollständig.
+Niemand gefunden. Bitte um den Kontaktcode.
+Fremder Code
+Fremden Code einfügen
+QR-Code
+Dein Code erscheint nach der ersten Verbindung zu Nym.
+Fremden QR scannen
+Meinen Code kopieren
+Der Code funktioniert auch bei ausgeschalteter Namenssuche.
+QR-Code des Kontakts
+Kein Zugriff auf die Kamera
+Auf den QR richten
+Kontaktcode kopieren
+Sicherheitscode
+Vergleiche ihn beim Treffen oder am Telefon mit dem Code deines Kontakts. Stimmt er überein, gibt sich niemand für euch aus.
+Chat löschen
+Die Nachrichten verschwinden nur auf diesem Gerät.
+Löschen
+Von dieser Person kommen keine Nachrichten mehr, der Chat wird gelöscht.
+Füge zuerst mindestens einen Kontakt hinzu
+Zum Beispiel Wanderung
+Titel
+Wen einladen
+Bis zu {0} Personen mit dir. Mitglieder sehen Namen und Signaturen der anderen.
+Gruppe erstellen
+Gib einen Titel ein.
+Wähle mindestens eine Person.
+Gruppenersteller
+Wie oft Mitglieder schreiben dürfen
+Gespeichert
+Gruppeneinstellungen
+Bild entfernen
+Alle Mitglieder sehen das Gruppenbild.
+Für dich gilt die Beschränkung nicht.
+Mitglieder
+Änderungen speichern
+Gruppe auflösen
+Nachrichten löschen
+Gruppe verlassen
+Gruppe löschen
+Die Gruppe schließt für alle. Bei dir werden die Nachrichten gelöscht, bei den anderen bleiben sie.
+Die Nachrichten werden von diesem Gerät gelöscht.
+Auflösen
+Bild gespeichert
+Bild ändern
+Bild
+Aus der Galerie wählen
+Bei der ersten Anmeldung gewählt
+Automatische Wahl
+Familie
+Von Hand gewählt und fixiert
+Nym-Node
+So funktioniert es
+Der Prozentwert zeigt die Qualität laut Nym-Netz, eine Zahl ohne Prozent ist die Bewertung von Rhenym von 0 bis 100. Bewertet wird der verbundene Node nach zugestellten und verlorenen Nachrichten und Tempo. Die Bewertungen bleiben auf diesem Gerät und helfen der automatischen Wahl. Das ist dein Eingangs-Node. Er nimmt Nachrichten an und bewahrt sie auf, solange du offline bist. Danach läuft jedes Paket über zufällige Nodes: Sie lassen sich nicht fixieren, darauf beruht die Anonymität.
+Der Node ist noch nicht bekannt
+Nachricht braucht {0} s
+Fixieren: nicht automatisch wechseln
+Wechsel…
+Nodes werden geprüft…
+Node: {0}
+Auto
+Node
+Rhenym nimmt einige zufällige Nodes bester Qualität, misst das Tempo von deinem Gerät und wählt einen der schnellsten. Verschwindet der Node oder kommt eine Nachricht lange nicht an, sucht es einen anderen: erst einen neuen, dann einen bewährten mit hoher Bewertung, bis zu viermal. Einen fixierten Node wechselt es nicht.
+Anderen wählen
+Node wählen
+Liste wird geladen…
+Wiederholen
+Name der Familie
+Name, Land oder Familie
+Suche
+Kein sicherer Eingang, Verbindung nicht möglich
+Ohne Familie
+Nichts gefunden.
+60 von {0} angezeigt. Grenze die Suche ein.
+Eine Familie vereint die Nodes eines Betreibers. Rhenym wählt darin einen schnellen Node.
+Signatur
+Signatur gespeichert
+Dunkles Design
+Graues Design
+Helles Design
+Figur zurückholen
+Dein Bild sehen nur deine Kontakte und Mitglieder gemeinsamer Gruppen. Wer dich über die Suche findet, sieht die Figur. Sie wird aus deinem Schlüssel berechnet, eine andere lässt sich nicht wählen.
+Du stehst im Verzeichnis.
+Du stehst noch nicht im Verzeichnis.
+Du bist derzeit nicht in der Suche.
+Wird aktualisiert…
+Das Verzeichnis hat nicht geantwortet. Der Eintrag kann geblieben sein, versuche es erneut.
+Suche nach Name
+Name, Signatur und Nym-Adresse stehen im öffentlichen Verzeichnis. Schaltest du es aus, kann man dich nur per Code oder QR hinzufügen.
+Chats wiederhergestellt
+Seed-Phrase
+Kopieren
+Wer diese Wörter kennt, besitzt das Konto.
+Die Phrase wird in einer Minute aus der Zwischenablage gelöscht.
+Kopiere nach dem Einfügen einen anderen Text, damit die Phrase nicht in der Zwischenablage bleibt.
+Passwort entfernen
+Passwort setzen
+Einen Moment…
+Passwort entfernt
+Passwort gesetzt
+Anmeldung ohne Passwort
+Neues Passwort
+Aktuelles Passwort
+Mindestens 8 Zeichen.
+Name kopieren
+Über diesen Node verbindest du dich mit dem Netz. Ist er fixiert, wechselt Rhenym ihn nicht von selbst, auch wenn er nicht erreichbar ist.
+Noch nicht bekannt
+Fixiert
+Kann wechseln
+Node oder Familie wählen
+Verbindung im Hintergrund
+Rhenym bleibt auch minimiert oder geschlossen verbunden und zeigt Benachrichtigungen ohne Name und Text. Nach einem Neustart verbindet es sich nur dann von selbst, wenn die Anmeldung ohne Passwort eingeschaltet ist. Stoppst du die App in den Android-Einstellungen, gibt es keine Verbindung, bis du sie öffnest. Zur Tarnung sendet Nym ständig leere Pakete: etwa 10 MB pro Minute. „Sparsam“ entfernt sie im Hintergrund fast ganz. Inhalt und Kontakt bleiben verborgen, aber wer dein Internet beobachtet, könnte merken, wann du Nachrichten erhältst.
+Rhenym bleibt auch minimiert oder geschlossen verbunden und zeigt Benachrichtigungen ohne Name und Text. Nach einem Neustart melde dich in der App an: Bis dahin kommen keine Nachrichten an. Stoppst du die App in den Android-Einstellungen, gibt es keine Verbindung, bis du sie öffnest. Zur Tarnung sendet Nym ständig leere Pakete: etwa 10 MB pro Minute. „Sparsam“ entfernt sie im Hintergrund fast ganz. Inhalt und Kontakt bleiben verborgen, aber wer dein Internet beobachtet, könnte merken, wann du Nachrichten erhältst.
+Benachrichtigungston
+Ertönt, wenn die App minimiert oder geschlossen ist.
+Akkubeschränkung aufheben
+Chatverlauf
+Beide Tasten arbeiten mit einer Datei auf deinem Telefon. „Kopie speichern“ schreibt Kontakte, Gruppen und alle Nachrichten mit Fotos verschlüsselt hinein. „Kopie laden“ holt den Verlauf daraus zurück, etwa auf einem neuen Telefon. Öffnen lässt sich die Datei nur mit deiner Seed-Phrase.
+Kopie speichern
+Kopie laden
+Ohne Passwort anmelden
+Wer dein entsperrtes Telefon in der Hand hat, sieht Chats und Seed-Phrase.
+Seed-Phrase zeigen
+Zeigen
+Wird geprüft…
+Blockiert: {0}
+Blockierung aufheben
+Mit Passwort sperren
+Abmelden und löschen
+Alles löschen
+Chats und Schlüssel werden von diesem Gerät gelöscht. Zurück geht es nur mit den 24 Wörtern.
+Löschen
+Version
+Version {0}
+8 Bit
+Neues Level
+90er-Konsole
+Kristall
+Wie das Telefon
+Ohne Ton
+Sparsam
+Volle Tarnung
+Trennen
+Rhenym ist schon geöffnet
+Schließe den anderen Tab und lade diesen neu.
+Neu laden
+10 Sekunden
+30 Sekunden
+15 Minuten
+Ohne Limit
+Du
+nicht verbunden
+lässt keine Nachrichten durch
+hat Nachrichten verloren
+In dieser Familie gibt es keinen anderen geeigneten Node
+Kein anderer geeigneter Node gefunden
+Das ist dein eigener Name
+Warte zuerst auf die Verbindung zu Nym
+Eine Gruppe kann höchstens {0} Personen haben
+Gruppe erstellt
+Neuer Titel: {0}
+Nachrichten der Mitglieder: {0}
+Hinzugefügt: {0}
+Nicht mehr in der Gruppe: {0}
+Gruppe
+Du bist kein Mitglied dieser Gruppe mehr
+Bei allen löschen können Absender oder Gruppenersteller
+In dieser Gruppe ist die Häufigkeit der Nachrichten begrenzt
+Umfrage: {0}
+Dokument: {0}
+Foto {0}
+Die Nachricht ist schon zugestellt
+Nimm zuerst die Einladung an
+Du kannst bis zu 120 eigene Sticker speichern
+Die Datei ist beschädigt oder mit einer anderen Phrase erstellt
+In dieser Familie gibt es keine verfügbaren Eingangs-Nodes
+Keiner der geprüften Nodes hat geantwortet
+Der Node hat in {0} Sekunden nicht geantwortet
+Das Netz hat einen anderen Node verbunden, neuer Versuch
+Das Namensverzeichnis antwortet nicht. Prüfe das Internet.
+Die Umfrage ist schon beendet
+In dieser Umfrage lässt sich die Antwort nicht ändern
+Optionen lassen sich nicht hinzufügen
+Höchstens {0} Optionen sind möglich
+Diese Option gibt es schon
+Hallo
+Super
+Nein
+Liebe ich
+Lustig
+Traurig
+Wütend
+Wow
+Schlafe
+Ich denke
+Cool
+Feier
+Geheim
+Verschlüsselt
+Bin weg
+Ich warte
+Gesendet
+Tee?
+Arbeite
+Danke
+Ich sehe dich
+Gute Nacht
+Feuer
+Verstanden
+Sticker: {0}
+Gefällt mir
+Einverstanden
+Gefällt mir nicht
+Dokument
+Dokument {0}
+Mitglied
+Mitglied
+Datei
+{0} Mitglied|{0} Mitglieder
+Noch {0} Option möglich.|Noch {0} Optionen möglich.
+{0} Stimme|{0} Stimmen
+{0} Eingangs-Node|{0} Eingangs-Nodes
+{0} B
+{0} KB
+{0} MB
+{0} s
+Minute
+Stunde
+Höchstens einmal pro {0}
+höchstens einmal pro {0}
+ohne Limit
+{0} ms bis zum Node
+{0}. Die Phrase stimmt
+bis {0}
+{0} und {1} weitere
+nicht geöffnet: {0}
+In dieser Gruppe kannst du in {0} schreiben
+Nächste Nachricht in {0}
+Schreiben erlaubt: {0}
+senden {0}
+laden {0}
+Signatur, optional
+Sprache
+Guthaben
+Delegation
+Bonding
+Familie
+Zugang zum Chat
+Bereiche der App
+Melde dich in der App an
+Dein Passwort oder deine Wiederherstellungsphrase wird benötigt. Nachrichten kommen inzwischen weiter an.
+Wenn du den Chat mit dieser Phrase schon benutzt hast, wähle deine frühere Namensvariante.
+Dein Name kommt mit deiner Wiederherstellungsphrase zurück.
+Chat schließen
+Chat löschen
+Die Chats werden von diesem Gerät gelöscht. Dein Name kommt mit der Wiederherstellungsphrase zurück, die Nachrichten nur aus einer gespeicherten Kopie.
+Bei deinem Kontakt {0}
+Bei den Mitgliedern {0}
+NYM senden
+Du bestätigst die Überweisung auf dem nächsten Bildschirm
+NYM anfordern
+Eine Anfrage mit deiner NYM-Adresse senden
+Dein Kontakt sieht deine NYM-Adresse. In der öffentlichen Blockchain zeigt eine Adresse ihr Guthaben und alle Überweisungen.
+Die Mitglieder sehen deine NYM-Adresse. In der öffentlichen Blockchain zeigt eine Adresse ihr Guthaben und alle Überweisungen.
+Gib einen Betrag mit höchstens sechs Nachkommastellen ein.
+Adresse angefragt. Sobald sie da ist, tippe auf „Senden“
+Betrag, NYM
+Kommentar
+Optional. Nur im Chat sichtbar.
+Von deinem Kontakt gesendete Adresse:
+Die Adresse deines Kontakts fehlt noch. Wir senden eine Anfrage, und er entscheidet, ob er sie teilt.
+Andere Adresse anfragen
+Adresse anfragen
+Kann leer bleiben.
+Anfrage senden
+Du möchtest senden
+Möchte dir senden
+Du bittest um
+Bittet dich um
+Du hast gesendet
+Meldet eine Überweisung
+NYM-Adresse geben
+Adresse teilen
+Adresse kopieren
+Transaktionsnummer kopieren
+Überweisung gesendet
+Adresse gesendet
+Senden
+Prüfe unter „Guthaben“, ob es angekommen ist.
+Guthaben öffnen
+Überweisung: {0}
+Überweisungsanfrage: {0}
+Möchte senden: {0}
+Prüfe Betrag und Adresse
+Du:
+Zahlungsoptionen für den Chat
+Testphase bis {0}
+Allgemein
+Sicherheit
+Erweitert
+Bereiche der Einstellungen
+Der Chat ist geschlossen
+Um den Chat zu öffnen, brauchst du die Testphase, eine Zahlung, eine Delegation oder einen Bond. Die Nachrichten auf diesem Telefon bleiben erhalten.
+So öffnest du den Chat
+Kontakt hinzugefügt
+Chat-Version {0}
+Konten
+Profil wird gelöscht…
+Dein Name wird aus dem Verzeichnis und die Nachrichten werden von diesem Telefon entfernt.
+Name einer Person oder Gruppe, Kontaktcode
+Eine offene Gruppe kann jeder über diesen Namen finden und ihr beitreten. Eine geschlossene ist nicht auffindbar: Hinein kommt man nur auf Einladung.
+Name für die Suche
+Offene Gruppe
+Noch keine Kontakte. Nach dem Erstellen der Gruppe kannst du Personen über ihren Namen hinzufügen.
+Wird erstellt…
+Anfrage gesendet. Die Gruppe erscheint, sobald ihr Ersteller oder ein Admin online ist.
+Eine Stunde
+Einen Tag
+Eine Woche
+Einen Monat
+Für immer
+In der Gruppe sperren
+Die Person kann in der Gruppe weder lesen noch schreiben. Nach Ablauf kehrt sie automatisch zurück.
+Mitglied gesperrt
+Privat schreiben
+Aus der Gruppe entfernen
+Mitglied entfernt
+Einladung gesendet
+Einladen
+Mitglieder hinzufügen
+Die Person erhält eine Einladung, auch wenn ihr euch nicht kennt. Sie braucht die neueste Version der App.
+Aus den Kontakten
+Ausgewählte einladen
+Gesperrte
+Bis {0}
+Du wurdest in dieser Gruppe gesperrt
+Du wurdest in dieser Gruppe bis {0} gesperrt
+Diese Person ist schon in der Gruppe
+Du hast diese Person blockiert
+Das ist deine Gruppe
+Du hast den Ersteller dieser Gruppe blockiert
+Die Gruppe ist jetzt offen
+Die Gruppe ist jetzt geschlossen
+Du bist der Gruppe beigetreten
+Du bist der Gruppe beigetreten: {0}
+Du bist wieder in der Gruppe
+Die Gruppe ist voll
+Die Gruppe nimmt keine neuen Mitglieder auf
+Die Gruppe nutzt jetzt das Mesh: Die Telefone der Mitglieder reichen Nachrichten weiter
+Mesh
+Die Telefone der Mitglieder reichen Nachrichten weiter. Nachbarn jetzt: {0}. Ankermitglieder: {1}.
+Ankermitglied
+Für ein Gerät, das immer online ist und am Strom hängt. Es bewahrt Nachrichten 30 Tage auf und gibt sie an alle weiter, die offline waren.
+Akku und Daten sparen
+Das Telefon reicht fremde Nachrichten nicht weiter. Deine werden wie gewohnt gesendet.
+Admin
+Ein Admin nimmt neue Mitglieder auf, entfernt und sperrt. Das geht auch, wenn du offline bist.
+Zum Admin machen
+Adminrechte entziehen
+Admin ernannt
+Adminrechte entzogen
+Du bist jetzt Admin der Gruppe
+Du bist kein Admin der Gruppe mehr
+Der Ersteller hat die Gruppe aufgelöst
+Mitglied suchen
+50 von {0} angezeigt. Die übrigen findest du über die Suche.
+Foto wird geladen …
+herunterladen
+Die Nachricht verbreitet sich im Mesh: Die Telefone der Mitglieder reichen sie weiter
+An Nachbarn gesendet, Bestätigung steht aus
+Wartet auf den Versand
+Die Mitgliederliste wird noch geladen
+Die Nachricht ist zu groß für die Gruppe
+Nur Ersteller und Admins können Mitglieder ändern
+Nur der Ersteller kann einen Admin entfernen
+Nur der Ersteller kann einen Admin sperren
+Admins ernennt der Ersteller der Gruppe
+Diese Person ist nicht im Verzeichnis. Bitte sie um ihren Kontaktcode.
+Die Gruppe ist gewachsen und nutzt jetzt das Mesh. Aktualisiere Rhenym, um weiter mitzulesen und zu schreiben.
+Delegation
+Wenn die Gruppe wächst
+Ab mehr als 50 Personen wechselt die Gruppe von selbst zum Mesh. Die Telefone der Mitglieder reichen Nachrichten weiter, und bis zu 1000 Personen haben Platz.
+Mehr
+Eine große Gruppe im Mesh
+Wozu das Mesh dient
+In einer normalen Gruppe sendet dein Telefon jede Nachricht einzeln an jedes Mitglied. Im Mesh sendet es sie an einige Nachbarn, und diese reichen sie weiter. Das Senden braucht weniger Akku und Daten, und bis zu 1000 Personen haben Platz.
+So wechselt eine Gruppe zum Mesh
+Sobald mehr als 50 Personen dabei sind, wechselt die Gruppe von selbst, wenn das Telefon ihres Erstellers online ist. Das runde Symbol wird sechseckig, und im Chat erscheint ein Hinweis.
+Mitglieder und Nachrichten bleiben erhalten. Zurück zur normalen Gruppe geht es nicht, auch wenn es weniger Personen werden.
+So bereitest du dich vor
+Bitte alle, Rhenym zu aktualisieren: Eine alte Version kann Nachrichten einer Mesh-Gruppe nicht lesen.
+Um Personen hinzuzufügen, öffne die Gruppe, tippe oben auf ihren Namen und wähle „Mitglieder hinzufügen“. Einer offenen Gruppe kann man selbst beitreten, wenn man sie über ihren Namen findet.
+Was nach dem Wechsel zu tun ist
+Schalte das Ankermitglied auf einem Gerät ein, das immer online ist und am Strom hängt. Normale Telefone bewahren Nachrichten für andere 7 Tage auf, dieses Gerät 30 Tage, und es gibt sie an alle weiter, die offline waren. Tippe auf diesem Gerät auf den Gruppennamen und suche den Bereich „Mesh“.
+Ernenne Admins: Sie nehmen neue Personen auf, während du offline bist. Tippe dazu in der Gruppenliste auf ein Mitglied.
+Wer die Nachrichten lesen kann
+Nur Mitglieder der Gruppe. Nachrichten sind mit ihrem Schlüssel verschlüsselt, Außenstehende können sie nicht lesen. Wird jemand entfernt, ändert sich der Schlüssel, und diese Person sieht neue Nachrichten nicht mehr.
+Deine Node in der Liste
+Die Liste kommt aus dem Nym-Netzwerk. Rhenym zeigt nur Nodes, die ein Telefon über eine sichere Adresse erreicht.
+Was nötig ist
+Die Node ist gebondet und läuft im Modus entry-gateway.
+Der Server hat eine Domain, deren A-Eintrag auf seine IP zeigt. Auch der Name vom Hoster ist geeignet.
+Die Ports 80 und 9001 sind auf dem Server und beim Hoster offen.
+Vor der Node steht nginx mit einem Zertifikat für diese Domain.
+In der Konfiguration der Node sind hostname und announce_wss_port gesetzt.
+Die letzten beiden Punkte erledigt der Befehl.
+Befehl für den Server
+Für Ubuntu und Debian, wo die Node als Dienst läuft. Melde dich am Server an, füge den ganzen Befehl ein und drücke Enter. Die Domain findet er selbst. Bereits Eingerichtetes bleibt unberührt, und die Node startet nur neu, wenn sich ihre Konfiguration ändert. Startet sie danach nicht, wird die alte Konfiguration wiederhergestellt.
+Befehl kopieren
+Wann die Node erscheint
+Das Nym-Netzwerk aktualisiert die Liste selbst, schau also in etwa einer Stunde nach. Fehlt die Node dann noch, prüfe, ob Port 9001 beim Hoster offen und das Bonding abgeschlossen ist.
+Füge der Gruppe einen Server oder ein Telefon hinzu, das immer online ist: Dann gehen Nachrichten nicht verloren, auch wenn alle anderen offline sind.
+Auf Mesh umstellen
+Mitglieder und Nachrichten bleiben. Zurückstellen ist nicht möglich.
+Wird umgestellt…
+Die Gruppe ist im Mesh
+Ein Mesh braucht mindestens 3 Mitglieder.
+Ein Mesh braucht mindestens 3 Mitglieder
+Zuerst müssen alle Mitglieder Rhenym aktualisieren
+Alle Mitglieder haben aktualisiert, die Gruppe kann umgestellt werden.
+Warten auf die neue Rhenym-Version bei: {0} und {1} weiteren. Bitte sie, zu aktualisieren und die App zu öffnen.
+Warten auf die neue Rhenym-Version bei: {0}. Bitte sie, zu aktualisieren und die App zu öffnen.
+Die Telefone der Mitglieder reichen Nachrichten weiter und bewahren Verpasstes auf. Ab mehr als 50 Personen wechselt die Gruppe von selbst.
+Der Ersteller kann die Gruppe früher umstellen, wenn sie mindestens drei Mitglieder hat und alle Rhenym aktualisiert haben: Tippe auf den Gruppennamen und wähle „Auf Mesh umstellen“.
+Suchname der Gruppe geändert: {0}
+Dieser Name ist noch nicht bestätigt: Er stammt von der Person, die das Mitglied aufgenommen hat.
+Antwort:
+Blockiert:
+Einstellungen öffnen
+Lege ein Passwort fest
+Die andere Person meldet die Überweisung
+Diese Seite wurde vom Datenträger geöffnet, daher ist die Anmeldung ohne Passwort nicht verfügbar: Andere HTML-Dateien in diesem Browser könnten den Schlüssel lesen. Verwende ein langes Passwort und öffne Rhenym in einem eigenen Browserprofil.
+Nur der Absender, der Gründer der Gruppe oder ein Admin kann für alle löschen
+Nur der Absender, der Gründer der Gruppe oder ein Admin kann für alle löschen.
+lädt dich in eine Gruppe ein. Die Mitglieder sehen deinen Namen und deine Signatur.
+empfangen {0}
+Zitat nicht bestätigt
+und {0} weitere

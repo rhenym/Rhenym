@@ -1,0 +1,156 @@
+package app.rhenym;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.*;
+import android.view.*;
+import android.webkit.*;
+import android.widget.Toast;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+
+/** Страница приложения. Живёт в процессе, а не в окне: окно можно закрыть, связь останется. */
+final class Page {
+  static final String HOST = "app.rhenym.invalid";
+  static final int SAVE = 1, PICK = 2, CAM = 3, NOTE = 4;
+  static Page one;
+  static SharedPreferences prefs(Context c) { return c.getSharedPreferences("MainActivity", Context.MODE_PRIVATE); }
+  static Page get(Context c) { if (one == null) one = new Page(c.getApplicationContext()); return one; }
+
+  final Context app; final MutableContextWrapper ctx; final StayWebView web; final Handler ui = new Handler(Looper.getMainLooper());
+  MainActivity act; byte[] toSave; ValueCallback<Uri[]> pick; PermissionRequest cam; private volatile boolean shown; private boolean wasShown, guarded;
+
+  private static WebResourceResponse none() { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0])); }
+
+  private void shield() { if (act != null) act.getWindow().setFlags(guarded ? WindowManager.LayoutParams.FLAG_SECURE : 0, WindowManager.LayoutParams.FLAG_SECURE); }
+  /** Фон и системные полосы под цвет темы. */
+  void paint() {
+    boolean light = Look.light(app); int c = Look.back(app);
+    web.setBackgroundColor(c); if (act == null) return; Window w = act.getWindow();
+    w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(c)); w.setStatusBarColor(c); w.setNavigationBarColor(c);
+    w.getDecorView().setSystemUiVisibility(light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+  }
+  /** Страницу без окна Android замораживает. Пока обычное окно закрыто, держим её в невидимом: свой виртуальный экран, на который никто не смотрит. */
+  private android.hardware.display.VirtualDisplay den; private Presentation room;
+  void hide() {
+    if (act != null || room != null) return;
+    try {
+      android.util.DisplayMetrics m = app.getResources().getDisplayMetrics(); den = app.getSystemService(android.hardware.display.DisplayManager.class).createVirtualDisplay("rhenym", Math.max(320, m.widthPixels), Math.max(480, m.heightPixels), m.densityDpi, null, 0);
+      room = new Presentation(app, den.getDisplay()); room.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE); room.setContentView(web); room.show();
+    } catch (RuntimeException e) { android.util.Log.w("Rhenym", "hidden window", e); unhide(); }
+  }
+  private void unhide() {
+    if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
+    if (room != null) try { room.dismiss(); } catch (RuntimeException ignored) {} room = null; if (den != null) den.release(); den = null;
+  }
+  void attach(MainActivity a) {
+    detach(act); unhide(); act = a; ctx.setBaseContext(a); a.setContentView(web); shield(); paint();
+    if (wasShown) web.evaluateJavascript("window.__reopen&&window.__reopen()", null); wasShown = true; // окно открыли заново: с паролем спросим его ещё раз
+  }
+  void detach(MainActivity a) {
+    if (a == null || a != act) return; if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
+    if (pick != null) { pick.onReceiveValue(null); pick = null; } cam = null; toSave = null; act = null; ctx.setBaseContext(app);
+  }
+  void visible(boolean on) { shown = on; web.away(!on); }
+  void destroy() { if (one == this) one = null; detach(act); unhide(); web.destroy(); }
+  private void ask(String name, String type, byte[] data) {
+    ui.post(() -> { if (act == null) return; toSave = data; try { act.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE); } catch (ActivityNotFoundException e) { toSave = null; } });
+  }
+  void result(int c, Intent d) {
+    Uri u = d == null ? null : d.getData();
+    if (c == PICK && pick != null) {
+      android.content.ClipData l = d == null ? null : d.getClipData(); Uri[] all = u == null ? null : new Uri[] { u };
+      if (l != null && l.getItemCount() > 0) { all = new Uri[l.getItemCount()]; for (int i = 0; i < all.length; i++) all[i] = l.getItemAt(i).getUri(); }
+      pick.onReceiveValue(all); pick = null;
+    }
+    if (c == SAVE) {
+      if (u != null && toSave != null) try (OutputStream o = app.getContentResolver().openOutputStream(u)) { o.write(toSave); toast("Файл сохранён"); } catch (Exception e) { toast("Не удалось сохранить файл"); }
+      toSave = null;
+    }
+  }
+  /** Без ограничений батареи сообщения приходят вовремя. Сам Android разрешает снять их только нажатием владельца, поэтому просим сразу, один раз. */
+  void battery() {
+    if (act == null || prefs(app).getBoolean("asked-battery", false) || app.getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(app.getPackageName())) return;
+    ui.postDelayed(() -> { if (act == null || !shown) return; prefs(app).edit().putBoolean("asked-battery", true).apply(); try { act.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + app.getPackageName()))); } catch (RuntimeException ignored) {} }, 1200);
+  }
+  private void toast(String t) { Toast.makeText(app, Look.t(app, t), Toast.LENGTH_LONG).show(); }
+
+  private Page(Context c) {
+    app = c; ctx = new MutableContextWrapper(c); web = new StayWebView(ctx); web.keep = prefs(c).getBoolean("stay", true);
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMediaPlaybackRequiresUserGesture(false);
+    web.addJavascriptInterface(new Object() {
+      @JavascriptInterface public void save(String name, String text) { ask(name, "application/json", text.getBytes(StandardCharsets.UTF_8)); }
+      @JavascriptInterface public void savePhoto(String name, String type, String b64) { ask(name, type, android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); }
+      @JavascriptInterface public String look() { return Look.read(app); }
+      @JavascriptInterface public void setLook(String json) { Look.write(app, json); ui.post(() -> { paint(); if (StayService.on) StayService.start(app); }); } // уведомление о связи тоже меняет язык
+      @JavascriptInterface public boolean hidden() { return !shown; }
+      /** На экране сид-фраза: снимки экрана и показ в списке недавних запрещены. */
+      @JavascriptInterface public void guard(boolean on) { ui.post(() -> { guarded = on; shield(); }); }
+      /** Связь в фоне: служба с постоянным уведомлением. Выбор помним, чтобы поднять связь после перезагрузки. */
+      @JavascriptInterface public void stay(boolean on) { ui.post(() -> {
+        prefs(app).edit().putBoolean("stay", on).apply(); web.keep = on; if (!on) { StayService.stop(app); return; }
+        if (act != null && Build.VERSION.SDK_INT >= 33 && app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !prefs(app).getBoolean("asked", false)) { prefs(app).edit().putBoolean("asked", true).apply(); act.requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, NOTE); } else battery();
+        StayService.start(app);
+      }); }
+      /** Аккаунт закрыт паролем или его ещё нет: держать связь нечем. */
+      @JavascriptInterface public void idle(boolean locked) { ui.post(() -> { boolean alone = act == null; if (alone && locked) StayService.note(app, "phone", 3, "Введите пароль, чтобы получать сообщения", true); StayService.stop(app); if (alone) destroy(); }); }
+      @JavascriptInterface public boolean free() { return app.getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(app.getPackageName()); }
+      @JavascriptInterface public void askFree() { ui.post(() -> { if (act != null) try { act.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + app.getPackageName()))); } catch (RuntimeException e) { toast("Откройте настройки батареи в телефоне"); } }); }
+      @JavascriptInterface public void seen() { app.getSystemService(NotificationManager.class).cancel(2); }
+      /** Сид-фраза в буфере: помечена секретной и стирается через минуту, если её не заменили другим текстом. */
+      @JavascriptInterface public void secret(String text) { ui.post(() -> {
+        ClipboardManager m = app.getSystemService(ClipboardManager.class); ClipData d = ClipData.newPlainText("", text); PersistableBundle b = new PersistableBundle(); b.putBoolean("android.content.extra.IS_SENSITIVE", true); d.getDescription().setExtras(b); m.setPrimaryClip(d);
+        boolean[] mine = { true }; ClipboardManager.OnPrimaryClipChangedListener l = () -> mine[0] = false; ui.postDelayed(() -> m.addPrimaryClipChangedListener(l), 500);
+        ui.postDelayed(() -> { m.removePrimaryClipChangedListener(l); if (mine[0]) try { if (Build.VERSION.SDK_INT >= 28) m.clearPrimaryClip(); else m.setPrimaryClip(ClipData.newPlainText("", "")); } catch (RuntimeException ignored) {} }, 60000);
+      }); }
+    }, "RhenymAndroid");
+    web.addJavascriptInterface(new Object() {
+      private long last;
+      /** Без имени и текста: уведомление видно на заблокированном экране. */
+      @JavascriptInterface public void show(String sound) { long t = System.currentTimeMillis(); boolean quiet = t - last < 4000; if (!quiet) last = t; StayService.note(app, sound, 2, "Новое сообщение", quiet); } // пачка сообщений звучит один раз
+      /** Прослушать звук в настройках. */
+      @JavascriptInterface public void play(String s) { ui.post(() -> {
+        try {
+          int r = StayService.raw(s); if ("none".equals(s)) return;
+          if (r == 0) { android.media.Ringtone x = android.media.RingtoneManager.getRingtone(app, android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)); if (x != null) x.play(); return; }
+          android.media.MediaPlayer p = android.media.MediaPlayer.create(app, r, new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build(), 0); if (p != null) { p.setOnCompletionListener(android.media.MediaPlayer::release); p.start(); }
+        } catch (RuntimeException ignored) {}
+      }); }
+    }, "RhenymNote");
+    web.setWebViewClient(new WebViewClient() {
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+        if (!HOST.equals(r.getUrl().getHost())) return null;
+        String p = r.getUrl().getPath();
+        if (!"/index.html".equals(p) && !"/app.js".equals(p)) return none();
+        try { return new WebResourceResponse(p.endsWith(".js") ? "text/javascript" : "text/html", "utf-8", app.getAssets().open(p.substring(1))); } catch (IOException e) { return none(); }
+      }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
+      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { MainActivity a = act; destroy(); if (a != null) a.recreate(); else if (StayService.on) ui.postDelayed(() -> get(app).hide(), 2000); return true; }
+    });
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public void onPermissionRequest(PermissionRequest r) {
+        boolean video = r.getResources().length == 1 && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r.getResources()[0]);
+        if (!video || act == null || !HOST.equals(r.getOrigin().getHost())) { r.deny(); return; }
+        if (app.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) r.grant(r.getResources());
+        else { cam = r; act.requestPermissions(new String[] { Manifest.permission.CAMERA }, CAM); }
+      }
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (act == null) return false; if (pick != null) pick.onReceiveValue(null);
+        String[] t = p.getAcceptTypes(); boolean image = t != null && t.length > 0 && t[0].startsWith("image/");
+        pick = cb; Intent in;
+        boolean many = p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE; // свои стикеры: сразу несколько картинок из любой папки
+        if (many) in = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(image ? "image/*" : "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        else if (!image) in = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        else if (Build.VERSION.SDK_INT >= 33) in = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES).setType("image/*");
+        else in = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try { act.startActivityForResult(in, PICK); } catch (ActivityNotFoundException e) { pick = null; return false; }
+        return true;
+      }
+    });
+    web.loadUrl("https://" + HOST + "/index.html");
+  }
+}

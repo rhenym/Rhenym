@@ -1,0 +1,28 @@
+{
+  "productName": "Rhenym",
+  "identifier": "community.nymwallet.android",
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": [
+        "mobile-capability"
+      ],
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'wasm-unsafe-eval'",
+        "style-src": "'unsafe-inline' 'self'",
+        "img-src": "'self' asset: http://asset.localhost https://asset.localhost blob: data:",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost https://ipc.localhost https://mainnet-node-status-api.nymtech.cc https://sandbox-node-status-api.nymte.ch https://validator.nymtech.net https://sandbox-nym-api1.nymtech.net https://api.nym.spectredao.net wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub wss://nostr.mom",
+        "form-action": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "createUpdaterArtifacts": false,
+    "android": {
+      "minSdkVersion": 26,
+      "versionCode": 1010002
+    }
+  }
+}

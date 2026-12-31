@@ -1,0 +1,689 @@
+Mon QR et scanner
+Copié
+Copié pour une minute
+Mais c'est la seule façon pour Rhenym de se reconnecter seul après un redémarrage du téléphone, même fermé.
+Aide : {0}
+Fermer
+Annuler
+Suivant
+Copier
+Autre phrase
+Notez les mots dans l'ordre sur papier. Qui connaît la phrase possède le compte. Elle est impossible à récupérer.
+24 mots anglais séparés par des espaces
+Absent du dictionnaire : {0}
+Mots saisis : {0} sur 24
+Votre phrase
+N'entrez pas la phrase d'un portefeuille crypto. Utilisez une phrase Rhenym ou une nouvelle phrase BIP39 créée seulement pour le chat.
+Il faut exactement 24 mots, il y en a {0}.
+Ces mots ne sont pas dans le dictionnaire : {0}
+Les mots sont justes, mais la phrase ne concorde pas. Vérifiez l'ordre et les fautes.
+Connexion avec 24 mots
+Sans téléphone ni e-mail. Cette phrase est votre compte.
+Saisir ma propre phrase
+Vérifier
+Cela ne correspond pas. Comparez avec la phrase notée.
+Vérifions ce que vous avez noté
+Saisissez trois mots de votre phrase.
+Mot
+Mot {0}
+Afficher une nouvelle phrase
+Recherche de votre compte…
+Création du nom…
+Par exemple, Marina
+Variante
+Variante {0}
+Mot de passe sur cet appareil
+Au moins 8 caractères. Protège la phrase et les messages.
+Répétez le mot de passe
+Se connecter
+Créer un compte
+Le mot de passe doit compter au moins 8 caractères.
+Les mots de passe ne correspondent pas.
+Chiffrement…
+Bon retour
+Votre nom
+Compte trouvé, le nom est le même.
+L'annuaire des noms n'a pas répondu.
+Cette phrase n'est pas dans l'annuaire.
+Si vous avez déjà utilisé Rhenym, choisissez votre ancienne variante de nom.
+Il est calculé à partir de la phrase de récupération. Vos amis vous trouveront grâce à lui.
+Précédent
+Autre nom
+Votre signature
+Facultatif. Visible par tous ceux qui vous trouvent.
+On peut me trouver par mon nom
+Votre nom, votre signature et votre adresse Nym iront dans l'annuaire public.
+Sans mot de passe
+L'application s'ouvre aussitôt. Toute personne tenant votre téléphone déverrouillé verra les chats et la phrase.
+Ouvrir
+Saisissez le mot de passe
+Rhenym est resté connecté pendant qu'il était fermé.
+Ouverture…
+Le mot de passe est incorrect.
+Mot de passe
+Mot de passe oublié ? Connexion par phrase
+Connexion par phrase
+Les chats de cet appareil seront supprimés. Le compte revient avec les 24 mots.
+Supprimer et se connecter
+Connexion à Nym…
+Sur le réseau Nym
+Pas de connexion, nouvel essai
+Le message ne passe pas, changement de nœud ({0} sur 4)
+Le nœud ne laisse pas passer les messages
+Vérification du nœud…
+Chats
+Chat
+Rhenym. Afficher mon code QR
+Mon code QR
+Changer de nœud
+Recherche d'un autre nœud…
+Changement : {0}
+La liste des nœuds n'a pas chargé. Vérifiez internet.
+Nouveau groupe
+Trouver ou ajouter
+Portefeuille
+Réglages
+en attente du réseau
+envoyé
+remis
+vu
+vu par {0} sur {1}
+remis à {0} sur {1}
+Votre contact a changé de nœud. Envoyé à la nouvelle adresse
+Envoyé à l'ancienne adresse. S'il n'arrive pas, demandez un nouveau code de contact
+Envoyé, mais l'annuaire d'adresses n'a pas répondu
+Envoyé à nouveau. Il arrivera quand votre contact ouvrira l'application
+Envoi…
+Envoyer à nouveau
+Photo introuvable
+Photo
+Ouvrir la photo
+Enregistrer
+Plus
+Transférer
+Ouvert par : {0}
+Pas encore reçu par : {0}
+Autocollant
+Autocollant introuvable
+L'image est vide
+Impossible de réduire l'image
+Ajoutés : {0}
+Ouverture impossible. Images WebP, PNG et JPG acceptées
+Rhénium
+Les miens
+Ajouter des images
+Terminé
+En supprimer
+Supprimer l'autocollant
+Envoyer l'autocollant
+Vos autocollants seront ici. Les images WebP, PNG et JPG conviennent, plusieurs à la fois. Nous coupons les bords vides et gardons le fond transparent. Pour garder un autocollant d'un chat, touchez-le.
+Autocollants
+Autocollant ajouté à « Les miens »
+Suppression pour tous
+Supprimé pour vous
+Message
+Réaction
+Répondre
+Envoyer aux autres
+Garder cet autocollant
+Copier le texte
+Terminer le sondage
+Supprimer pour moi
+Supprimer pour tous les membres
+Supprimer pour les deux
+Chez les membres
+Chez votre contact
+le message disparaîtra quand l'application sera en ligne. Version 0.10 ou plus récente requise.
+Le message n'est pas encore remis : si vous le supprimez seulement pour vous, il ne sera pas renvoyé.
+Seul l'expéditeur ou le créateur du groupe peut supprimer pour tous.
+Supprimer pour les deux sera possible une fois le chat accepté.
+Fichier introuvable
+Transférer à
+La limite de ce groupe est de {0}
+Envoi : {0}
+Le fichier est arrivé endommagé. Demandez un nouvel envoi
+Le fichier est encore en chargement
+endommagé
+envoi
+chargement
+enregistrer
+Le fichier est vide
+Le fichier fait {0}, la limite ici est de {1}
+Préparation du document…
+Impossible d'ouvrir le fichier
+Joindre
+Nous la réduisons et retirons les données de l'appareil
+Envoyé tel quel, jusqu'à {0}
+Sondage
+Une question et jusqu'à 12 réponses
+Texte de la question
+Facultatif
+Réponse possible
+Bonne réponse
+Encore {0} possibles.
+C'est le nombre maximum d'options.
+Durée du sondage
+5 minutes
+1 heure
+8 heures
+1 jour
+3 jours
+Une semaine
+Noms des votants
+Les noms des votants s'affichent à côté des réponses. Si c'est désactivé, seul votre téléphone voit les votes.
+Plusieurs réponses
+On peut choisir plus d'une option.
+Ajout d'options
+Les membres peuvent proposer leurs options.
+Changer de réponse
+Les membres peuvent changer leur réponse.
+Ordre aléatoire
+Chaque membre voit les options dans un ordre différent.
+Bonne réponse
+Cochez les bonnes options. On ne pourra ni changer de réponse ni ajouter d'options.
+Limite de temps
+Le sondage se termine seul après la durée choisie.
+Nouveau sondage
+Question
+Description
+Réponses possibles
+Créer
+Saisissez une question.
+Il faut au moins deux options.
+Des options se répètent.
+Cochez la bonne option.
+Il y a plusieurs bonnes options : activez « Plusieurs réponses ».
+Sondage terminé
+Quiz
+Sondage public
+Sondage anonyme
+plusieurs réponses
+Personne ne l'a choisi
+votre réponse
+juste
+Voter
+Changer de réponse
+Mon option
+Ajouter
+Ajouter une option
+Ont voté : {0}
+Pas encore de votes
+Déplacez et agrandissez la photo
+Agrandissement
+Zone de l'image
+Préparation de la photo…
+Impossible d'ouvrir cette photo
+Ce message a été supprimé ou n'est pas encore arrivé
+Tous les chats
+Directs
+Chats avec de nouveaux messages : {0}
+On vous invite dans un groupe
+Souhaite vous écrire
+Vous : {0}
+Non lus : {0}
+Pas encore de chats directs.
+Personne pour l'instant
+Trouvez un ami par son nom ou donnez-lui le vôtre :
+Choisissez un chat
+Envoyer
+Vous n'êtes plus membre de ce groupe. Les messages restent sur l'appareil.
+{0} vous invite dans un groupe. Ses membres verront votre nom et votre signature.
+Refuser
+Rejoindre
+Cette personne vous a trouvé par votre nom. Tant que vous n'acceptez pas le chat, elle ne saura pas que le message est arrivé.
+Bloquer
+Accepter
+Retour
+À propos du contact
+Réponse : {0}
+Annuler la réponse
+Transféré
+Pas encore de messages
+Trouver
+Écrire
+Recherche…
+Le code est endommagé. Copiez-le en entier.
+Un nom ressemble à ceci : dirir-jadug-50
+Personne trouvé. Vérifiez le nom ou demandez le code de contact.
+Plusieurs personnes portent ce nom. Demandez le code de contact.
+Nouveau chat
+Nom ou code de contact
+Scanner un QR
+Cela ne ressemble pas à un code Rhenym. Copiez-le en entier.
+Personne trouvé. Demandez le code de contact.
+Code d'un autre
+Collez le code d'un autre
+Code QR
+Votre code apparaîtra après la première connexion à Nym.
+Scanner le QR d'un autre
+Copier mon code
+Le code fonctionne même si la recherche par nom est désactivée.
+Code QR du contact
+Pas d'accès à la caméra
+Visez le QR
+Copier le code du contact
+Code de sécurité
+Comparez-le avec celui de votre contact en personne ou par téléphone. S'il est identique, personne n'usurpe votre identité.
+Supprimer le chat
+Les messages disparaîtront seulement sur cet appareil.
+Supprimer
+Les messages de cette personne n'arriveront plus et le chat sera supprimé.
+Ajoutez d'abord au moins un contact
+Par exemple, Randonnée
+Titre
+Qui inviter
+Jusqu'à {0} personnes avec vous. Les membres verront les noms et signatures des autres.
+Créer le groupe
+Saisissez un titre.
+Choisissez au moins une personne.
+Créateur du groupe
+Fréquence des messages des membres
+Enregistré
+Réglages du groupe
+Retirer l'image
+Tous les membres verront l'image du groupe.
+La limite ne s'applique pas à vous.
+Membres
+Enregistrer
+Dissoudre le groupe
+Supprimer les messages
+Quitter le groupe
+Supprimer le groupe
+Le groupe sera fermé pour tous. Vos messages seront supprimés, ceux des autres resteront.
+Les messages seront supprimés de cet appareil.
+Dissoudre
+Image enregistrée
+Changer l'image
+Image
+Choisir dans la galerie
+Choisi à la première connexion
+Choix automatique
+Famille
+Choisi à la main et épinglé
+Nœud Nym
+Comment ça marche
+Le pourcentage indique la qualité selon le réseau Nym ; un nombre sans pourcentage est la note de Rhenym, de 0 à 100. Il note le nœud auquel vous êtes connecté selon les messages remis ou perdus et la vitesse. Les notes restent sur cet appareil et aident au choix automatique. C'est votre nœud d'entrée. Il reçoit les messages et les garde tant que vous êtes hors ligne. Ensuite chaque paquet passe par des nœuds aléatoires : on ne peut pas les épingler, l'anonymat repose là-dessus.
+Le nœud n'est pas encore connu
+un message met {0} s
+Épingler : ne pas changer automatiquement
+Changement…
+Vérification des nœuds…
+Nœud : {0}
+Auto
+Nœud
+Rhenym prend quelques nœuds aléatoires de la meilleure qualité, mesure la vitesse depuis votre appareil et choisit l'un des plus rapides. Si le nœud disparaît ou si un message tarde, il en cherche un autre : d'abord un nouveau, puis un nœud éprouvé bien noté, jusqu'à quatre fois. Il ne change pas un nœud épinglé.
+En choisir un autre
+Choisir un nœud
+Chargement de la liste…
+Réessayer
+Nom de la famille
+Nom, pays ou famille
+Recherche
+Pas d'entrée sécurisée, connexion impossible
+Sans famille
+Rien trouvé.
+60 affichés sur {0}. Précisez la recherche.
+Une famille réunit les nœuds d'un opérateur. Rhenym y choisira un nœud rapide.
+Signature
+Signature enregistrée
+Thème sombre
+Thème gris
+Thème clair
+Remettre le personnage
+Seuls vos contacts et les membres des groupes communs verront votre image. Ceux qui vous trouvent par la recherche voient le personnage. Il est calculé à partir de votre clé, on ne peut pas en choisir un autre.
+Vous êtes dans l'annuaire.
+Vous n'êtes pas encore dans l'annuaire.
+Vous n'êtes pas dans la recherche.
+Mise à jour…
+L'annuaire n'a pas répondu. La fiche est peut-être restée, réessayez.
+recherche par nom
+Votre nom, votre signature et votre adresse Nym sont dans l'annuaire public. Si vous désactivez, on ne pourra vous ajouter que par code ou QR.
+Chats restaurés
+Phrase de récupération
+Copier
+Qui connaît ces mots possède le compte.
+La phrase sera effacée du presse-papiers dans une minute.
+Après le collage, copiez un autre texte pour que la phrase ne reste pas dans le presse-papiers.
+Retirer le mot de passe
+Définir un mot de passe
+Un instant…
+Mot de passe retiré
+Mot de passe défini
+Connexion sans mot de passe
+Nouveau mot de passe
+Mot de passe actuel
+Au moins 8 caractères.
+Copier le nom
+Vous vous connectez au réseau par ce nœud. S'il est épinglé, Rhenym ne le changera pas seul, même s'il est indisponible.
+Pas encore connu
+Épinglé
+Peut changer
+Choisir un nœud ou une famille
+Connexion en arrière-plan
+Rhenym reste connecté même réduit ou fermé et affiche des notifications sans nom ni texte. Après un redémarrage du téléphone, il ne se reconnecte seul que si la connexion sans mot de passe est activée. Si vous arrêtez l'application dans les réglages Android, il n'y a plus de connexion jusqu'à son ouverture. Pour vous camoufler, Nym envoie sans cesse des paquets vides : environ 10 Mo par minute. « Économe » les supprime presque en arrière-plan. Le contenu et votre contact restent cachés, mais quelqu'un qui observe votre internet pourrait voir quand vous recevez des messages.
+Rhenym reste connecté même réduit ou fermé et affiche des notifications sans nom ni texte. Après un redémarrage du téléphone, connectez-vous à l'application : jusque-là, les messages n'arrivent pas. Si vous arrêtez l'application dans les réglages Android, il n'y a plus de connexion jusqu'à son ouverture. Pour vous camoufler, Nym envoie sans cesse des paquets vides : environ 10 Mo par minute. « Économe » les supprime presque en arrière-plan. Le contenu et votre contact restent cachés, mais quelqu'un qui observe votre internet pourrait voir quand vous recevez des messages.
+Son des notifications
+Retentit quand l'application est réduite ou fermée.
+Lever les limites de batterie
+Historique des chats
+Les deux boutons utilisent un fichier sur votre téléphone. « Enregistrer une copie » y écrit vos contacts, vos groupes et tous les messages avec photos, chiffrés. « Charger une copie » rétablit l'historique depuis ce fichier, par exemple sur un nouveau téléphone. Seule votre phrase de récupération permet de l'ouvrir.
+Enregistrer une copie
+Charger une copie
+Se connecter sans mot de passe
+Toute personne tenant votre téléphone déverrouillé verra les chats et la phrase.
+Afficher la phrase
+Afficher
+Vérification…
+Bloqué : {0}
+Débloquer
+Verrouiller par mot de passe
+Se déconnecter et effacer
+Tout effacer
+Les chats et les clés seront supprimés de cet appareil. Seuls les 24 mots permettent de revenir.
+Effacer
+Version
+Version {0}
+8 bits
+Nouveau niveau
+Console des années 90
+Cristal
+Comme le téléphone
+Sans son
+Économe
+Camouflage complet
+Se déconnecter
+Rhenym est déjà ouvert
+Fermez l'autre onglet et actualisez celui-ci.
+Actualiser
+10 secondes
+30 secondes
+15 minutes
+Sans limite
+Vous
+connexion échouée
+ne laisse pas passer les messages
+perdait des messages
+Cette famille n'a pas d'autre nœud convenable
+Aucun autre nœud convenable trouvé
+C'est votre propre nom
+Attendez d'abord la connexion à Nym
+Un groupe peut compter au plus {0} personnes
+Groupe créé
+Nouveau titre : {0}
+Messages des membres : {0}
+Ajoutés : {0}
+Ne sont plus dans le groupe : {0}
+Groupe
+Vous n'êtes plus membre de ce groupe
+Seul l'expéditeur ou le créateur du groupe peut supprimer pour tous
+Ce groupe limite la fréquence des messages
+Sondage : {0}
+Document : {0}
+Photo {0}
+Le message est déjà remis
+Acceptez d'abord l'invitation
+Vous pouvez garder jusqu'à 120 autocollants à vous
+Le fichier est endommagé ou créé avec une autre phrase
+Cette famille n'a pas de nœuds d'entrée disponibles
+Aucun des nœuds vérifiés n'a répondu
+Le nœud n'a pas répondu en {0} secondes
+Le réseau a connecté un autre nœud, nouvel essai
+L'annuaire des noms ne répond pas. Vérifiez internet.
+Le sondage est déjà terminé
+Dans ce sondage, la réponse ne peut pas être changée
+Impossible d'ajouter des options
+Il peut y avoir au plus {0} options
+Cette option existe déjà
+Bonjour
+Super
+Non
+J'adore
+Drôle
+Triste
+En colère
+Oh
+Je dors
+Je réfléchis
+Cool
+Fête
+Secret
+Chiffré
+Absent
+J'attends
+Envoyé
+Un thé ?
+Je travaille
+Merci
+Je t'observe
+Bonne nuit
+Feu
+Bien reçu
+Autocollant : {0}
+J'aime
+D'accord
+Je n'aime pas
+Document
+Document {0}
+Membre
+membre
+fichier
+{0} membre|{0} membres
+Encore {0} option possible.|Encore {0} options possibles.
+{0} vote|{0} votes
+{0} nœud d'entrée|{0} nœuds d'entrée
+{0} o
+{0} Ko
+{0} Mo
+{0} s
+minute
+heure
+Une fois au plus par {0}
+une fois au plus par {0}
+sans limite
+{0} ms jusqu'au nœud
+{0}. La phrase est correcte
+jusqu'au {0}
+{0} et {1} de plus
+non ouverts : {0}
+Vous pourrez écrire dans ce groupe dans {0}
+Prochain message dans {0}
+Écriture autorisée {0}
+envoi {0}
+chargement {0}
+Signature, facultative
+Langue
+Solde
+Délégation
+Bonding
+Famille
+Accès au chat
+Sections de l'application
+Connectez-vous à l'application
+Il faut votre mot de passe ou la phrase de récupération. Les messages continuent d’arriver entre-temps.
+Si vous avez déjà utilisé le chat avec cette phrase, choisissez votre ancienne variante de nom.
+Votre nom revient avec votre phrase de récupération.
+Fermer le chat
+Effacer le chat
+Les chats seront supprimés de cet appareil. Votre nom revient avec la phrase de récupération, les messages seulement depuis une copie enregistrée.
+Chez votre contact, {0}
+Chez les membres, {0}
+Envoyer des NYM
+Vous confirmez le transfert à l’écran suivant
+Demander des NYM
+Envoyer une demande avec votre adresse NYM
+Votre contact verra votre adresse NYM. Sur la blockchain publique, une adresse montre son solde et tous ses transferts.
+Les membres verront votre adresse NYM. Sur la blockchain publique, une adresse montre son solde et tous ses transferts.
+Saisissez un montant avec six décimales au plus.
+Adresse demandée. À son arrivée, touchez « Envoyer »
+Montant, NYM
+Commentaire
+Facultatif. Visible seulement dans le chat.
+Adresse envoyée par votre contact :
+Vous n'avez pas encore l'adresse de votre contact. Nous enverrons une demande, à lui de décider s'il la donne.
+Demander une autre adresse
+Demander l'adresse
+Peut rester vide.
+Envoyer la demande
+Vous voulez envoyer
+Veut vous envoyer
+Vous demandez
+Vous demande
+Vous avez envoyé
+Signale un transfert
+Donner votre adresse NYM
+Donner l'adresse
+Copier l'adresse
+Copier le numéro de transaction
+Transfert envoyé
+Adresse envoyée
+Envoyer
+Vérifiez dans « Solde » que c’est arrivé.
+Ouvrir le solde
+Transfert : {0}
+Demande de transfert : {0}
+Veut envoyer : {0}
+Vérifiez le montant et l'adresse
+Vous :
+Options de paiement du chat
+Essai gratuit jusqu’au {0}
+Général
+Sécurité
+Avancé
+Rubriques des réglages
+Le chat est fermé
+Pour ouvrir le chat, il faut la période d’essai, un paiement, une délégation ou un bond. Les messages de ce téléphone sont conservés.
+Comment ouvrir le chat
+Contact ajouté
+Version du chat {0}
+Comptes
+Suppression du profil…
+Nous retirons votre nom de l’annuaire et les messages de ce téléphone.
+Nom d’une personne ou d’un groupe, code de contact
+N’importe qui peut trouver un groupe ouvert par ce nom et le rejoindre. Un groupe fermé est introuvable : on y entre seulement sur invitation.
+Nom pour la recherche
+Groupe ouvert
+Pas encore de contacts. Vous pourrez ajouter des personnes par leur nom une fois le groupe créé.
+Création…
+Demande envoyée. Le groupe apparaîtra dès que son créateur ou un administrateur sera en ligne.
+Une heure
+Un jour
+Une semaine
+Un mois
+Pour toujours
+Bloquer dans le groupe
+La personne ne pourra ni lire ni écrire dans le groupe. À la fin du délai, elle reviendra automatiquement.
+Membre bloqué
+Écrire en privé
+Retirer du groupe
+Membre retiré
+Invitation envoyée
+Inviter
+Ajouter des membres
+La personne recevra une invitation même si vous ne vous connaissez pas. Il lui faut la dernière version de l’application.
+Depuis les contacts
+Inviter la sélection
+Bloqués
+Jusqu’au {0}
+Vous avez été bloqué dans ce groupe
+Vous avez été bloqué dans ce groupe jusqu’au {0}
+Cette personne est déjà dans le groupe
+Vous avez bloqué cette personne
+C’est votre groupe
+Vous avez bloqué le créateur de ce groupe
+Le groupe est maintenant ouvert
+Le groupe est maintenant fermé
+Vous avez rejoint le groupe
+Vous avez rejoint le groupe : {0}
+Vous êtes de retour dans le groupe
+Le groupe est complet
+Le groupe n’accepte plus de nouveaux membres
+Le groupe est passé au maillage : les téléphones des membres se transmettent les messages
+Maillage
+Les téléphones des membres se transmettent les messages. Voisins actuels : {0}. Membres relais : {1}.
+Membre relais
+À activer sur un appareil toujours en ligne et branché. Il garde 30 jours de messages et les transmet à ceux qui étaient hors ligne.
+Économiser batterie et données
+Le téléphone ne transmettra pas les messages des autres. Les vôtres partent comme d’habitude.
+Administrateur
+Un administrateur accepte de nouveaux membres, retire et bloque. Il peut le faire quand vous êtes hors ligne.
+Nommer administrateur
+Retirer les droits d’administrateur
+Administrateur nommé
+Droits d’administrateur retirés
+Vous êtes maintenant administrateur du groupe
+Vous n’êtes plus administrateur du groupe
+Le créateur a dissous le groupe
+Trouver un membre
+50 affichés sur {0}. Utilisez la recherche pour les autres.
+Chargement de la photo…
+télécharger
+Le message se propage dans le maillage : les téléphones des membres le transmettent
+Envoyé aux voisins, en attente de confirmation
+En attente d’envoi
+La liste des membres est encore en cours de chargement
+Le message est trop volumineux pour le groupe
+Seuls le créateur et les administrateurs peuvent modifier les membres
+Seul le créateur peut retirer un administrateur
+Seul le créateur peut bloquer un administrateur
+Les administrateurs sont nommés par le créateur
+Cette personne n’est pas dans l’annuaire. Demandez-lui son code de contact.
+Le groupe a grandi et est passé au maillage. Mettez Rhenym à jour pour continuer à lire et écrire.
+Délégations
+Si le groupe grandit
+Au-delà de 50 personnes, le groupe passe de lui-même au maillage. Les téléphones des membres se transmettent les messages, et le groupe peut compter jusqu’à 1000 personnes.
+En savoir plus
+Un grand groupe en maillage
+À quoi sert le maillage
+Dans un groupe ordinaire, votre téléphone envoie le message à chaque membre séparément. En maillage, il l’envoie à quelques voisins, qui le transmettent à leur tour. L’envoi consomme moins de batterie et de données, et le groupe peut compter jusqu’à 1000 personnes.
+Comment un groupe passe au maillage
+Au-delà de 50 personnes, le groupe change de lui-même dès que le téléphone de son créateur est en ligne. L’icône ronde devient hexagonale et un message l’annonce dans la discussion.
+Les membres et les messages restent. Le groupe ne peut pas redevenir ordinaire, même s’il compte moins de personnes.
+Comment se préparer
+Demandez à tous de mettre à jour Rhenym : une ancienne version ne peut pas lire les messages d’un groupe en maillage.
+Pour ajouter des personnes, ouvrez le groupe, touchez son nom en haut et choisissez « Ajouter des membres ». On peut rejoindre soi-même un groupe ouvert en le trouvant par son nom.
+Que faire après le passage
+Activez le membre relais sur un appareil toujours en ligne et branché. Les téléphones ordinaires gardent les messages pour les autres 7 jours ; lui les garde 30 jours et les transmet à ceux qui étaient hors ligne. Sur cet appareil, touchez le nom du groupe et cherchez la section « Maillage ».
+Nommez des administrateurs : ils acceptent les nouveaux quand vous êtes hors ligne. Pour cela, touchez un membre dans la liste du groupe.
+Qui peut lire les messages
+Seulement les membres du groupe. Les messages sont chiffrés avec sa clé, une personne extérieure ne peut pas les lire. Quand quelqu’un est retiré, la clé change et cette personne ne verra plus les nouveaux messages.
+Votre nœud dans la liste
+La liste vient du réseau Nym. Rhenym n’affiche que les nœuds joignables par un téléphone à une adresse sécurisée.
+Ce qu’il faut
+Le nœud est bondé et fonctionne en mode entry-gateway.
+Le serveur a un domaine dont l’enregistrement A mène à son IP. Le nom donné par l’hébergeur convient aussi.
+Les ports 80 et 9001 sont ouverts sur le serveur et chez l’hébergeur.
+Un nginx avec un certificat pour ce domaine est placé devant le nœud.
+hostname et announce_wss_port sont définis dans la configuration du nœud.
+La commande se charge des deux derniers points.
+Commande pour le serveur
+Pour Ubuntu et Debian, quand le nœud tourne comme service. Connectez-vous au serveur, collez toute la commande et appuyez sur Entrée. Elle trouve le domaine elle-même. Elle ne touche pas à ce qui est déjà configuré et ne redémarre le nœud que si elle modifie sa configuration. S’il ne démarre plus ensuite, l’ancienne configuration est rétablie.
+Copier la commande
+Quand le nœud apparaîtra
+Le réseau Nym met la liste à jour lui-même : vérifiez dans une heure environ. Si le nœud n’y est toujours pas, vérifiez que le port 9001 est ouvert chez l’hébergeur et que le bonding est terminé.
+Ajoutez au groupe un serveur ou un téléphone toujours en ligne : les messages ne se perdront pas, même si tous les autres sont hors ligne.
+Passer au maillage
+Les membres et les messages restent. Le retour en arrière est impossible.
+Passage en cours…
+Le groupe est en maillage
+Le maillage demande au moins 3 membres.
+Le maillage demande au moins 3 membres
+Tous les membres doivent d’abord mettre à jour Rhenym
+Tous les membres sont à jour, le groupe peut passer.
+En attente de la nouvelle version de Rhenym chez : {0} et {1} autres. Demandez-leur de mettre à jour et d’ouvrir l’application.
+En attente de la nouvelle version de Rhenym chez : {0}. Demandez-leur de mettre à jour et d’ouvrir l’application.
+Les téléphones des membres se transmettront les messages et garderont ce qui a été manqué. Au-delà de 50 personnes, le groupe passe de lui-même.
+Le créateur peut faire passer le groupe plus tôt s’il compte au moins trois membres et que tous ont mis à jour Rhenym : touchez le nom du groupe et choisissez « Passer au maillage ».
+Le nom de recherche du groupe a changé : {0}
+Ce nom n’est pas encore vérifié : il a été indiqué par la personne qui a admis ce membre dans le groupe.
+Réponse :
+Bloqué :
+Ouvrir les paramètres
+Définissez un mot de passe
+Votre interlocuteur indique avoir envoyé
+Cette page est ouverte depuis le disque, la connexion sans mot de passe est donc indisponible : d’autres fichiers HTML de ce navigateur pourraient lire la clé. Utilisez un mot de passe long et ouvrez Rhenym dans un profil de navigateur distinct.
+Seul l’expéditeur, le créateur du groupe ou un administrateur peut supprimer pour tous
+Seul l’expéditeur, le créateur du groupe ou un administrateur peut supprimer pour tous.
+vous invite dans un groupe. Ses membres verront votre nom et votre signature.
+reçu {0}
+citation non vérifiée
+et {0} de plus

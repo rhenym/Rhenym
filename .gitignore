@@ -1,0 +1,21 @@
+# ключи подписи и пароли: никогда не отправлять
+*.keystore
+*.jks
+ks.pass
+keystore.properties
+.env
+# сборка
+node_modules/
+dist/
+dist-test/
+build/
+target/
+chat/android/out/
+wallet/work/
+__pycache__/
+*.apk
+!download/*.apk
+*.idsig
+*.aab
+# готовые файлы для раздела Releases
+release/

@@ -1,0 +1,54 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'), { WebSocketServer } = require('ws'), http = require('http'), fs = require('fs'), assert = require('assert'), crypto = require('crypto');
+const store = new Map(); new WebSocketServer({ port: 8791 }).on('connection', w => w.on('message', d => { const m = JSON.parse(d); if (m[0] === 'EVENT') { const e = m[1], k = e.pubkey + e.tags[0][1]; if (!store.has(k) || store.get(k).created_at < e.created_at) store.set(k, e); w.send(JSON.stringify(['OK', e.id, true, ''])); } else { const f = m[2]; for (const e of store.values()) if ((!f['#d'] || f['#d'].includes(e.tags[0][1])) && (!f.authors || f.authors.includes(e.pubkey))) w.send(JSON.stringify(['EVENT', 'q', e])); w.send(JSON.stringify(['EOSE', 'q'])); } }));
+let dir = process.env.DIR || 'dist-test';
+http.createServer((q, r) => { const f = dir + (q.url === '/' ? '/index.html' : q.url); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.setHeader('content-type', f.endsWith('js') ? 'text/javascript' : 'text/html'); r.end(fs.readFileSync(f)); }).listen(8792);
+const b58 = s => { const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; return [...crypto.createHash('sha512').update(s).digest()].slice(0, 43).map(x => A[x % 58]).join(''); };
+const nodes = Array.from({ length: 130 }, (_, i) => ({ node_id: i, ed25519_identity_pubkey: b58('n' + i), entry: { hostname: '127.0.0.1', ws_port: 1, wss_port: i % 10 === 9 ? null : 8791 }, performance: String(i % 7 === 0 ? 0.4 : 0.99) }));
+nodes.push({ node_id: 900, ed25519_identity_pubkey: b58('dead'), entry: { hostname: 'dead.example', wss_port: 1 }, performance: '1' }, { node_id: 901, ed25519_identity_pubkey: b58('one'), entry: { hostname: 'localhost', wss_port: 8791 }, performance: '0.97' });
+const fams = [{ id: 1, name: 'PhantomGate 🪁', description: '', members: [1, 2, 3].map(n => ({ node_id: n })) }, { id: 2, name: 'Empty', description: '', members: [] }, { id: 3, name: 'NoWSS', description: '', members: [{ node_id: 9 }, { node_id: 19 }] }];
+http.createServer((q, r) => { const u = new URL(q.url, 'http://x'), pg = +u.searchParams.get('page'); r.setHeader('access-control-allow-origin', '*'); if (u.pathname.startsWith('/explorer')) { const nm = ['⚓Odessa Digital Club | Seebach FR', '⚓Odessa Digital Club | Niederrœdern FR', '⚓Odessa Digital Club | Roppenheim FR'], it = nodes.map((n, i) => ({ identity_key: n.ed25519_identity_pubkey, description: { moniker: nm[i - 1] || (i === 131 ? '<img src=x onerror=alert(1)>' : 'NymCats Finland-' + i + 'x') }, geoip: { country: i < 4 ? 'FR' : 'FI' } })); return r.end(JSON.stringify({ total: it.length, items: it.slice(pg * 200, pg * 200 + 200) })); } const src = u.pathname.includes('families') ? fams : nodes, d = { pagination: { total: src.length, page: pg, size: 100 }, data: src.slice(pg * 100, pg * 100 + 100) }; r.end(JSON.stringify(u.pathname.includes('families') ? d : { nodes: d })); }).listen(8794);
+const hub = {}, pend = {}; let big = 0; const dead = new Set([b58('dead')]);
+const hole = new Set(), wrong = {}; let holeFirst; const PW = 'пароль-1234', starts = [];
+let errs_ = [];
+(async () => {
+  const br = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...(fs.existsSync('/tmp/w/qr.mjpeg') && process.env.CAM ? ['--use-file-for-fake-video-capture=/tmp/w/qr.mjpeg'] : [])] }), errs = [];
+  errs_ = errs;
+  async function dev(tag, vp = { width: 390, height: 800 }) {
+    const c = await br.newContext({ reducedMotion: 'reduce', viewport: vp, locale: 'ru' }), p = await c.newPage(); p.on('pageerror', e => errs.push(tag + e)); p.on('console', m => m.type() === 'error' && !/WebSocket|ERR_|ws:..(localhost|dead)/.test(m.text()) && errs.push(tag + m.text()));
+    const reg = {}; p.down = () => { for (const k in hub) if (hub[k] === p) delete hub[k]; };
+    await p.exposeFunction('__up', o => { const pr = /probe/.test(o.clientId); if (!pr) p.down(); const R = reg[o.clientId] ||= new Set(); let g = o.preferredGateway || b58('n' + (1 + Math.floor(Math.random() * 8))); starts.push([tag, o.clientId, g]); if (dead.has(g)) throw Error('gateway dead'); R.add(g); if (wrong[tag] > 0) { wrong[tag]--; g = b58('n5'); } const a = `${b58(tag + o.clientId)}.${b58('e' + tag + o.clientId)}@${g}`; hub[a] = p; if (holeFirst === tag) { holeFirst = null; hole.add(g); } if (!pr) p.gw = g; p.gws = { ...p.gws, [a]: g }; const q = pend[a] || []; pend[a] = []; setTimeout(() => q.forEach(b => p.evaluate(([b, a]) => window.__in(b, a), [b, a]).catch(() => {})), 300); if (!pr) p.addr = a; return a; });
+    await p.exposeFunction('__send', (to, b, me) => { if (hole.has(p.gws?.[me] || p.gw) || p.mute || p.isOff) return; big = Math.max(big, b.length); const t = hub[to]; if (t && !t.isClosed() && !t.isOff) setTimeout(() => t.evaluate(([b, to]) => window.__in(Uint8Array.from(atob(b), c => c.charCodeAt(0)), to), [b, to]).catch(() => {}), 50); else (pend[to] ||= []).push(b); });
+    await p.addInitScript(() => { window.__meshAt = 50; window.__testNym = () => { let cb, cc, me; return { client: { start: async o => { const a = await __up(o); me = a; (window.__cbs ||= {})[a] = b => cb({ args: { payload: typeof b === 'string' ? Uint8Array.from(atob(b), c => c.charCodeAt(0)) : new Uint8Array(b) } }); window.__in = (b, to) => window.__cbs[to]?.(b); setTimeout(() => cc({ args: { address: a } }), 80); }, stop: async () => {}, rawSend: async ({ payload, recipient }) => { if (window.__hang) return new Promise(() => {}); let s = ''; for (const x of payload) s += String.fromCharCode(x); __send(recipient, btoa(s), me); } }, events: { subscribeToRawMessageReceivedEvent: f => cb = f, subscribeToConnected: f => cc = f } }; }; });
+    await p.goto('http://127.0.0.1:8792/'); return p;
+  }
+  const B_ = (p, t) => p.getByRole('button', { name: t, exact: true }), online = p => p.locator('.state').filter({ hasText: /В сети Nym|Проверяем/ }).waitFor({ timeout: 25000 });
+  async function signup(p, nick) {
+    await p.locator('.words li').nth(23).waitFor(); const w = await p.locator('.words li').allTextContents(); await B_(p, 'Дальше').click(); await p.getByText('Проверим запись').waitFor(); for (const f of await p.locator('.field').all()) await f.locator('input').fill(w[+(await f.locator('span').textContent()).match(/\d+/)[0] - 1]);
+    await B_(p, 'Проверить').click(); await p.locator('output').waitFor(); const name = await p.locator('output').textContent(); await p.getByPlaceholder('Например, Марина').fill(nick); const pw = p.locator('input[type=password]'); await pw.nth(0).fill(PW); await pw.nth(1).fill(PW); await p.locator('.btn.main').click(); await online(p); return { name, w: w.join(' ') };
+  }
+  const say = async (p, t) => { await p.getByRole('textbox', { name: 'Сообщение' }).fill(t); await B_(p, 'Отправить').click(); };
+  const sees = (p, t) => p.locator('.log').getByText(t).last().waitFor({ timeout: 20000 });
+  const unlock = async p => { await p.locator('input').fill(PW); await B_(p, 'Открыть').click(); await online(p); };
+  const [a, b, c, d, e] = await Promise.all(['A', 'B', 'C', 'D', 'E'].map(t => dev(t))); const U = {}; for (const [k, p, n] of [['a', a, 'Марина'], ['b', b, 'Костя'], ['c', c, 'Лена'], ['d', d, 'Олег'], ['e', e, 'Нина']]) U[k] = await signup(p, n);
+  const find = async (p, n) => { await B_(p, 'Найти или добавить').first().click(); await p.locator('dialog input').first().fill(n); await B_(p, 'Найти').click(); await p.locator('.found').first().waitFor(); };
+  const shut = p => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  const T0 = Date.now(), lap = s => console.log(((Date.now() - T0) / 1000).toFixed(0) + 'с', s), hex = p => p.locator('.chat .who .av.hex').waitFor({ timeout: 40000 });
+  await B_(a, 'Новая группа').click(); await a.getByPlaceholder('Например, Поход').fill('Поход'); await a.waitForFunction(() => /-/.test(document.querySelector('dialog output').textContent)); const gn = await a.locator('dialog output').textContent(); await a.getByText('Открытая группа').click(); await B_(a, 'Создать группу').click(); await a.locator('.log').waitFor(); assert.equal(await a.locator('.chat .who .av.hex').count(), 0);
+  const enter = async p => { await find(p, gn); await p.locator('.found', { hasText: 'Вступить' }).click(); await p.locator('.list b', { hasText: 'Поход' }).click({ timeout: 40000 }); };
+
+  await enter(b); await enter(c); await say(a, 'до сетки'); await sees(b, 'до сетки'); await sees(c, 'до сетки');
+  const sheet = p => p.locator('dialog[open]').last(), mb = p => sheet(p).getByRole('button', { name: 'Перевести на сетку', exact: true });
+  // Лена со старой версией и не в сети: кнопка ждёт её
+  c.isOff = true; await a.waitForTimeout(2500); const cp = await a.evaluate(() => { const k = window.__core(), p = Object.keys(k.me.vers).concat(k.groups[0].members).find(p => k.who(p) === 'Лена'); k.me.vers[p] = 16; return p; }); assert(cp);
+  await a.locator('.chat .who').click(); await sheet(a).getByText('Ждём новую версию Rhenym у участников: Лена').waitFor(); assert(await mb(a).isDisabled()); await sheet(a).getByText('Добавьте в группу сервер').waitFor(); await mb(a).scrollIntoViewIfNeeded(); await a.screenshot({ path: '/tmp/w/mb1.png' }); lap('кнопка ждёт Лену');
+  await assert.rejects(a.evaluate(() => window.__core().meshNow(window.__core().groups[0].id)), /обновить/);
+  // у остальных кнопки нет
+  await b.locator('.chat .who').click(); await sheet(b).locator('.pick').waitFor(); assert.equal(await mb(b).count(), 0); await shut(b);
+  // Лена открыла новую версию: кнопка ожила сама
+  c.isOff = false; await a.waitForFunction(() => [...document.querySelectorAll('dialog[open] button')].some(b => b.textContent === 'Перевести на сетку' && !b.disabled), null, { timeout: 60000 }); await a.screenshot({ path: '/tmp/w/mb2.png' }); lap('Лена обновилась, кнопка активна');
+  await mb(a).click(); await sheet(a).getByText('Вернуть группу обратно').waitFor(); await a.screenshot({ path: '/tmp/w/mb3.png' }); await B_(a, 'Отмена').click(); await a.waitForTimeout(300); assert.equal(await a.locator('.chat .who .av.hex').count(), 0); await mb(a).click(); await mb(a).click();
+  for (const p of [a, b, c]) await hex(p); lap('все на сетке'); assert.equal(await a.locator('dialog[open]').count(), 0); await sees(b, 'до сетки');
+  await say(a, 'первое по сетке'); for (const p of [b, c]) await sees(p, 'первое по сетке'); await say(c, 'ответ Лены'); for (const p of [a, b]) await sees(p, 'ответ Лены'); lap('сообщения ходят');
+  await a.locator('.chat .who').click(); await sheet(a).getByText('Соседей сейчас').waitFor(); assert.equal(await mb(a).count(), 0); await shut(a); await enter(d); await hex(d); lap('новый человек вступил');
+  assert.deepEqual(errs, []); console.log('ALL OK'); process.exit();
+})().catch(e => { console.error(e, errs_); process.exit(1); });

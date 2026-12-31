@@ -1,0 +1,39 @@
+[Unit]
+Description=Rhenym anchor member (group history relay over Nym)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=rhenym
+Group=rhenym
+ExecStart=/usr/bin/python3 -I /opt/rhenym-anchor/anchor.py
+Environment=HOME=/var/lib/rhenym-anchor
+StateDirectory=rhenym-anchor
+StateDirectoryMode=0700
+RuntimeDirectory=rhenym-anchor
+RuntimeDirectoryMode=0700
+Restart=always
+RestartSec=20
+TimeoutStopSec=30
+# the node on this server always comes first
+Nice=10
+CPUWeight=20
+CPUQuota=60%
+MemoryHigh=900M
+MemoryMax=1200M
+TasksMax=400
+IOSchedulingClass=idle
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+LockPersonality=true
+RestrictRealtime=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

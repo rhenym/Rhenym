@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.nym_wallet" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/rhenym_background</item>
+    </style>
+    <style name="Theme.rhenym_chat" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rhenym_background</item>
+        <item name="android:statusBarColor">@color/rhenym_background</item>
+        <item name="android:navigationBarColor">@color/rhenym_background</item>
+    </style>
+</resources>

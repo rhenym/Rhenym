@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Rhenym</string>
+    <string name="main_activity_title">Rhenym</string>
+    <string name="chat_activity_title">Rhenym</string>
+</resources>
