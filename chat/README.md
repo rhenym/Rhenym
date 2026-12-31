@@ -1,5 +1,71 @@
 # Rhenym 0.32
 
+[На русском ниже](#rhenym-032-на-русском)
+
+A prototype messenger over the Nym mixnet. It has had no independent security audit.
+
+## Contents
+- `src/crypto.js` keys from BIP39, the name, the contact card, encryption
+- `src/hero.js` 8-bit characters computed from the key
+- `src/net.js` the Nym SDK and the name directory (Nostr relays)
+- `src/core.js` contacts, delivery, retries, backups
+- `src/mesh.js` the mesh of large groups (neighbours, relaying, reconciliation), `src/big.js` its link to the chat
+- `src/store.js` paged storage of the message history, `src/anchor.js` and `server/` the anchor member for a server (`bash server/pack.sh` builds `dist/rhenym-anchor.sh`)
+- `src/files.js`, `src/polls.js` documents and polls
+- `src/app.js`, `src/index.html` the interface
+- `android/` the Android shell (one Java file, no third-party libraries)
+
+## Build
+    npm ci                    # exactly the package versions recorded in package-lock.json
+    node build.mjs            # dist/Rhenym.html and dist/index.html
+    ANDROID_HOME=... RHENYM_KS=password ./build-apk.sh
+
+On the first build the script creates its own signing key, `android/rhenym.keystore`. An APK signed with a different key
+does not install over the old one: save a backup of your chats first, then uninstall the previous version.
+
+## Languages
+
+`src/lang/keys.txt` holds the Russian strings from the code, next to the files `en`, `es`, `de`, `fr`, `ar`, `zh`; all of them match line by line. Add a new string to all seven files. Wrap people's own words in `raw()` so that the translation leaves them alone.
+
+## Tests
+    npx esbuild test/crypto.mjs --bundle --platform=node --format=esm --outfile=/tmp/c.mjs && node /tmp/c.mjs
+    node test/resend.cjs      # changing nodes, address, themes, pictures
+    node test/mesh-sim.mjs n=1000 on=.2 anchors=1   # a model of a mesh with a thousand members
+    node test/v17.cjs         # a mesh in five real chat windows
+    node test/e2e2.cjs        # needs Playwright; the Nym network is simulated in the test
+
+## Where the name comes from
+scrypt(public key + variant number) gives two syllable words and two digits, for example `dirir-jadug-50`.
+The app recomputes the name of every person it finds, so someone else's name cannot simply be taken.
+
+## What changed in 0.32 (protocol version 18)
+- A message names its recipient, and the first message to a stranger carries a small amount of computational work. Messaging with versions 0.31 and older works as before.
+- The name of a new group is computed from its creator's key, and the group's directory record is certified by the creator. Versions 0.31 and older do not find new groups by name but do accept invitations. Old groups keep working, but after an administrator is removed such a group gets a new name for search.
+- A block in a large group is kept as a separate `b:` record. Records of former administrators are signed again by the creator's app: until the creator has updated and come online, newcomers may not see people who were admitted by an administrator removed since.
+- An administrator of an open group appears in its directory record only if they turned on “People can find me by name” themselves.
+
+## Known limitations
+- Requests to the directory and the relays go directly: they see your IP and the name you search for. The messages themselves travel through Nym.
+- The Nym entry point sees your IP too.
+- If the seed phrase leaks, messages intercepted earlier can be decrypted (there is no full forward secrecy).
+- One account works on one device at a time.
+- There are no calls.
+- A group of up to 100 people: a message is sent to each member separately, and only the creator changes the membership.
+- The list of nodes and families is taken directly from the Nym API; with automatic choice the app connects to 8 nodes to measure them, and they see your IP.
+- Only the entry node can be pinned. The Nym SDK picks the middle nodes at random for every packet.
+- Deleting “for both” and “for everyone” is carried out by the other person's app. Versions older than 0.10 do not understand it, and it does not affect a screenshot or a copy of the history.
+- The message rate limit in a group is kept by the sender's app: versions older than 0.10 and modified builds ignore it.
+- Signing in without a password: the key is stored next to the data and only the phone's lock protects it. This is turned off on a page opened from disk: in Chromium such pages share one storage, and someone else's html file could read the key. In that case the password can be guessed offline, so choose a long one and keep Rhenym in a separate browser profile.
+- The directory relays see your IP and the other person's key when the app looks up their new address. Since 0.32 the app itself asks one random relay, and only if you can be found yourself.
+- The Android shell blocks screenshots only where the seed phrase is shown.
+- Changing the node automatically helps when the node is at fault. If the other person is offline it does nothing, so there are at most four attempts until they appear.
+
+---
+
+# Rhenym 0.32 на русском
+
+[In English above](#rhenym-032)
+
 Прототип чата через микснет Nym. Независимого аудита безопасности не было.
 
 ## Состав

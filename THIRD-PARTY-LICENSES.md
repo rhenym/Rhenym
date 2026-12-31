@@ -1,8 +1,8 @@
-# Чужие библиотеки в составе чата Rhenym / Third-party libraries in the chat
-
-Чат собирается вместе с этими библиотеками, они входят в `Rhenym.html`, `rhenym-anchor.sh` и APK. Каждая остаётся под своей лицензией. Зависимости кошелька перечислены в [`wallet/nym-wallet/Cargo.lock`](wallet/nym-wallet/Cargo.lock) и [`wallet/nym-wallet/package.json`](wallet/nym-wallet/package.json).
+# Third-party libraries in the Rhenym chat / Чужие библиотеки в составе чата Rhenym
 
 The chat is bundled with the libraries below; they are included in `Rhenym.html`, `rhenym-anchor.sh` and the APK. Each part stays under its own licence. The wallet's dependencies are listed in [`wallet/nym-wallet/Cargo.lock`](wallet/nym-wallet/Cargo.lock) and [`wallet/nym-wallet/package.json`](wallet/nym-wallet/package.json).
+
+Чат собирается вместе с этими библиотеками, они входят в `Rhenym.html`, `rhenym-anchor.sh` и APK. Каждая остаётся под своей лицензией. Зависимости кошелька перечислены в [`wallet/nym-wallet/Cargo.lock`](wallet/nym-wallet/Cargo.lock) и [`wallet/nym-wallet/package.json`](wallet/nym-wallet/package.json).
 
 ## @noble/ciphers 2.5.0
 
@@ -175,11 +175,11 @@ THE SOFTWARE.
 
 ## jsqr 1.4.0
 
-Apache-2.0, https://github.com/cozmo/jsQR. Полный текст в конце файла / full text at the end of this file.
+Apache-2.0, https://github.com/cozmo/jsQR. Full text at the end of this file / полный текст в конце файла.
 
 ## @nymproject/sdk-full-fat 1.4.1
 
-Apache-2.0, https://github.com/nymtech/nym. Copyright Nym Technologies SA. Полный текст в конце файла / full text at the end of this file.
+Apache-2.0, https://github.com/nymtech/nym. Copyright Nym Technologies SA. Full text at the end of this file / полный текст в конце файла.
 
 ## Apache License 2.0
 
