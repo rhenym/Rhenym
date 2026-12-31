@@ -16,8 +16,14 @@ at=$(awk '/^__FILES__$/{print NR+1; exit}' "$0"); tail -n "+$at" "$0" | base64 -
 command -v python3 >/dev/null || { apt-get update -q; apt-get install -yq python3; }
 if [ ! -x /usr/bin/google-chrome-stable ]; then
   echo "Ставим Google Chrome с сайта Google (около 150 МБ)…"; command -v curl >/dev/null || { apt-get update -q; apt-get install -yq curl; }
-  curl -fSL --proto '=https' -o "$tmp/chrome.deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb || die "Chrome не скачался"
-  chmod 755 "$tmp"; chmod 644 "$tmp/chrome.deb"; apt-get update -q; DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends "$tmp/chrome.deb" || die "Chrome не установился"
+  command -v gpg >/dev/null || { apt-get update -q; apt-get install -yq gpg; }
+  # Берём из хранилища Google: пакет apt сверяет с подписью, а ключ подписи мы сверяем с отпечатком, который Google опубликовала
+  curl -fsSL --proto '=https' -o "$tmp/google.asc" https://dl.google.com/linux/linux_signing_key.pub || die "ключ Google не скачался"
+  want=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796; mkdir -m 700 "$tmp/gpg"; g() { gpg --homedir "$tmp/gpg" --batch --quiet "$@"; }
+  g --import "$tmp/google.asc" && g --export "$want" >"$tmp/google.gpg" && [ -s "$tmp/google.gpg" ] || die "ключ Google не тот, что ожидался. Chrome не ставим"
+  list=/etc/apt/sources.list.d/rhenym-chrome.list; key=/etc/apt/keyrings/rhenym-chrome.gpg; mkdir -p -m 755 /etc/apt/keyrings; install -m 644 "$tmp/google.gpg" "$key"; echo "deb [arch=amd64 signed-by=$key] https://dl.google.com/linux/chrome/deb/ stable main" >"$list"
+  ok=1; { apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends google-chrome-stable; } || ok=
+  rm -f "$list" "$key"; [ -n "$ok" ] && [ -x /usr/bin/google-chrome-stable ] || die "Chrome не установился" # дальше его обновляет собственная запись Chrome
 fi
 id rhenym >/dev/null 2>&1 || useradd --system --user-group --home-dir /var/lib/rhenym-anchor --no-create-home --shell /usr/sbin/nologin rhenym
 systemctl stop rhenym-anchor 2>/dev/null || true

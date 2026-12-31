@@ -6,6 +6,11 @@ import { sha256 } from '@noble/hashes/sha2.js';
 export const FILE_MAX = 3000000, PART = 48000, WINDOW = 6;
 const text = (s, n) => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, n) : '';
 export const cleanName = s => text(s, 200).replace(/[\\/:*?"<>|]/g, '_').replace(/^\.+/, '').slice(-90) || 'файл';
+// Тип, который назвал отправитель, ни на что не влияет: судим по окончанию имени. Незнакомое отдаём как просто файл.
+const TYPES = { pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv', zip: 'application/zip', '7z': 'application/x-7z-compressed', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm', epub: 'application/epub+zip', doc: 'application/msword', xls: 'application/vnd.ms-excel', ppt: 'application/vnd.ms-powerpoint', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', odt: 'application/vnd.oasis.opendocument.text', ods: 'application/vnd.oasis.opendocument.spreadsheet' };
+const RUNS = new Set('apk apks apkm xapk aab exe msi msix appx bat cmd com scr pif cpl dll lnk url reg vbs vbe js jse mjs wsf wsh hta ps1 psm1 jar jnlp sh bash run elf deb rpm appimage dmg pkg app command iso img vhd html htm xhtml mht svg docm dotm xlsm xlsb xltm pptm ppsm py rb pl php'.split(' '));
+const ext = n => (/\.([^.]+)$/.exec(String(n).replace(/[.\s]+$/, ''))?.[1] || '').toLowerCase();
+export const fileType = n => TYPES[ext(n)] || 'application/octet-stream', runs = n => RUNS.has(ext(n));
 export function cleanFile(f) {
   if (!f || !Number.isInteger(f.s) || f.s < 1 || f.s > FILE_MAX || f.n !== Math.ceil(f.s / PART) || !/^[0-9a-f]{64}$/.test(f.h)) return null;
   return { name: cleanName(f.a), mime: /^[\w.+-]{1,60}\/[\w.+-]{1,90}$/.test(f.m) ? f.m : 'application/octet-stream', size: f.s, n: f.n, h: f.h, have: {} };

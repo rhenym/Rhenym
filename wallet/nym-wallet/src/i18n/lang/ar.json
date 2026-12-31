@@ -880,6 +880,9 @@
   "What this app adds": "ما الذي يضيفه هذا التطبيق",
   "What to keep in mind": "ما ينبغي تذكّره",
   "If the app stays minimised or closed longer than this, it asks for your password or recovery phrase again. Messages keep arriving.": "إذا بقي التطبيق مصغّرًا أو مغلقًا مدة أطول، فسيطلب كلمة المرور أو عبارة الاسترداد من جديد. تستمر الرسائل في الوصول.",
+  "Fingerprint when coming back": "بصمة الإصبع عند العودة",
+  "Set up a screen lock in the settings of your phone first.": "فعّل أولاً قفل الشاشة في إعدادات الهاتف.",
+  "If the app was out of sight for more than a minute, the wallet opens with your fingerprint or the screen lock of your phone. The chat opens without it.": "إذا غاب التطبيق عن الشاشة أكثر من دقيقة، تُفتح المحفظة ببصمة إصبعك أو بقفل شاشة الهاتف. تُفتح الدردشة من دون ذلك.",
   "Whoever has your recovery phrase or your unlocked phone sees everything.": "من يملك عبارة الاسترداد أو هاتفك غير المقفل يرى كل شيء.",
   "Whoever has your recovery phrase or your unlocked phone sees everything. The app has not been audited independently.": "من يملك عبارة الاسترداد أو هاتفك غير المقفل يرى كل شيء. لم يخضع التطبيق لتدقيق أمني مستقل.",
   "Why encryption alone is not enough": "لماذا لا يكفي التشفير وحده",
@@ -1006,5 +1009,15 @@
   "Copy the command": "نسخ الأمر",
   "More about bonding and installing a node": "المزيد عن الربط وتثبيت العقدة",
   "You have {0} NYM delegated, and a delegation can only be withdrawn as a whole. If it all sits on one node, all of it stays in place for 30 days. To keep the rest free, first make a separate delegation of {1} NYM to another node.": "لديك {0} NYM مفوّضة، ولا يمكن سحب التفويض إلا كاملًا. إذا كانت كلها على عقدة واحدة فستبقى كلها 30 يومًا. لتبقى البقية متاحة، أنشئ أولًا تفويضًا منفصلًا بقيمة {1} NYM إلى عقدة أخرى.",
-  "The blockchain knows this key as another node. Do not delegate to it from the list": "هذا المفتاح يعود لعقدة أخرى في البلوكتشين. لا تفوّض إليها من القائمة"
+  "The blockchain knows this key as another node. Do not delegate to it from the list": "هذا المفتاح يعود لعقدة أخرى في البلوكتشين. لا تفوّض إليها من القائمة",
+  "Checking the node…": "جارٍ التحقق من العقدة…",
+  "The Nym directory describes this key differently. Do not delegate to it from the list.": "بيانات هذا المفتاح مختلفة في دليل Nym. لا تفوّض إلى هذه العقدة من القائمة.",
+  "Name in the directory: {0}": "الاسم في الدليل: {0}",
+  "The name could not be checked with the Nym directory. Compare the key with the one the operator publishes.": "تعذّر التحقق من الاسم في دليل Nym. قارن المفتاح بالمفتاح الذي ينشره المشغّل.",
+  "Other nodes with this name: {0}. Anyone can choose any name, so compare the key.": "عقد أخرى بهذا الاسم: {0}. يمكن لأي شخص اختيار أي اسم، لذا قارن المفتاح.",
+  "The chat is erased, the wallet is not. Delete the profile once more.": "مُسحت الدردشة، أما المحفظة فلم تُمسح. احذف الملف الشخصي مرة أخرى.",
+  "Some chats are still on the phone. To erase them, clear the data of the app in the Android settings.": "بقيت بعض الدردشات على الهاتف. لمسحها، امسح بيانات التطبيق من إعدادات Android.",
+  "Not all directory servers answered: your chat name may still be found on some of them.": "لم تُجب كل خوادم الدليل: قد يظل العثور على اسمك في الدردشة ممكنًا في بعضها.",
+  "The wallet is deleted": "حُذفت المحفظة",
+  "The transfer is recorded on the public blockchain: anyone can see that your address paid for the chat.": "يُسجَّل التحويل في سلسلة الكتل العامة: يمكن لأي شخص أن يرى أن عنوانك دفع مقابل الدردشة."
 }

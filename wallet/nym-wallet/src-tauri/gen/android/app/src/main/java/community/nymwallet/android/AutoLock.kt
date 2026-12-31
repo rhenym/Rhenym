@@ -25,6 +25,12 @@ object AutoLock {
 
   /** Left by the chat when it came back on screen too late, see `Page.late` there. */
   private const val LATE = "wallet-late"
+
+  /** Exists from the time the app came back from the background until `Gate` lets the person into the wallet. */
+  private const val ASK = "wallet-ask"
+
+  /** Shorter absences do not count: the person may only have looked something up. */
+  private const val GRACE_MS = 60_000L
   private const val DEFAULT = 15
   private val ALLOWED = setOf(0, 1, 5, 15, 30, 60)
 
@@ -50,6 +56,7 @@ object AutoLock {
   fun shown(context: Context): Boolean {
     val late = expired(context)
     if (late) Session.drop(context)
+    returned(context, away(context))
     seenNow(context)
     File(context.dataDir, LATE).delete()
     alarms(context).cancel(signal(context))
@@ -57,10 +64,32 @@ object AutoLock {
     return (late && used).also { used = true }
   }
 
+  /** Either window is on screen again after this long. The chat calls it too: being there does not open the wallet. */
+  fun returned(context: Context, awayMs: Long) {
+    if (awayMs > GRACE_MS && Gate.on(context)) runCatching { File(context.dataDir, ASK).createNewFile() }
+  }
+
+  /** How long neither window has been on screen. */
+  fun away(context: Context): Long {
+    val now = SystemClock.elapsedRealtime()
+    return now - maxOf(time(context, SEEN, now), time(context, CHAT, now))
+  }
+
+  fun asks(context: Context) = Gate.on(context) && File(context.dataDir, ASK).exists()
+
+  fun passed(context: Context) {
+    File(context.dataDir, ASK).delete()
+  }
+
   /** What to sign in with instead of asking the person, or nothing. */
   fun session(context: Context): String {
-    if (!onScreen && expired(context)) Session.drop(context)
+    tidy(context)
     return Session.read(context)
+  }
+
+  /** Erases the session if its time is up. */
+  fun tidy(context: Context) {
+    if (!onScreen && expired(context)) Session.drop(context)
   }
 
   private fun expired(context: Context) = left(context)?.let { it <= 0 } ?: false
@@ -77,8 +106,7 @@ object AutoLock {
     val minutes = minutes(context)
     if (minutes == 0 || onScreen) return null
     if (File(context.dataDir, LATE).exists()) return 0
-    val now = SystemClock.elapsedRealtime()
-    return maxOf(time(context, SEEN, now), time(context, CHAT, now)) + minutes * 60_000L - now
+    return minutes * 60_000L - away(context)
   }
 
   private fun alarms(context: Context) = context.getSystemService(AlarmManager::class.java)

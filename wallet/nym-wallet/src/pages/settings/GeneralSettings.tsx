@@ -2,8 +2,8 @@ import React, { useContext } from 'react';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import { Logout } from '@mui/icons-material';
 import { AppContext } from 'src/context';
-import { canAutoLock } from 'src/utils/androidBridge';
-import { AppVersion, AutoLock, DeleteProfile } from '../../components/Settings';
+import { canAutoLock, canGate } from 'src/utils/androidBridge';
+import { AppVersion, AutoLock, DeleteProfile, ReturnGate, useGate } from '../../components/Settings';
 
 type RowProps = { title: string; note: string; children: React.ReactNode };
 
@@ -35,6 +35,22 @@ const LogOutButton = () => {
   );
 };
 
+const GateRow = () => {
+  const state = useGate();
+  return (
+    <Row
+      title="Fingerprint when coming back"
+      note={
+        state === 'no-screen-lock'
+          ? 'Set up a screen lock in the settings of your phone first.'
+          : 'If the app was out of sight for more than a minute, the wallet opens with your fingerprint or the screen lock of your phone. The chat opens without it.'
+      }
+    >
+      <ReturnGate state={state} />
+    </Row>
+  );
+};
+
 const GeneralSettings = () => (
   <Box pb={3}>
     <Row title="Session" note="Signs you out of the app">
@@ -49,6 +65,12 @@ const GeneralSettings = () => (
         >
           <AutoLock />
         </Row>
+        <Divider />
+      </>
+    )}
+    {canGate() && (
+      <>
+        <GateRow />
         <Divider />
       </>
     )}

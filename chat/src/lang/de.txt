@@ -687,3 +687,20 @@ lädt dich in eine Gruppe ein. Die Mitglieder sehen deinen Namen und deine Signa
 empfangen {0}
 Zitat nicht bestätigt
 und {0} weitere
+Die neue Adresse wird im Verzeichnis gesucht. Es sieht Ihre IP und wen Sie suchen.
+Mitglieder suchen
+Gefunden, wird verbunden
+Niemand gefunden. Versuchen Sie es später
+Die Gruppe antwortet nicht: Vielleicht haben die Mitglieder ihre Nodes gewechselt. Adressen werden im Verzeichnis gesucht. Es sieht Ihre IP und wen Sie suchen.
+Ihre Nachricht wurde vom Gegenüber gelöscht
+Der Gruppengründer hat Ihre Nachricht gelöscht
+Ein Administrator hat Ihre Nachricht gelöscht
+Jetzt Ankermitglied: {0}
+Ankermitglieder: {0}
+Verzeichnisserver ohne Antwort: {0} von {1}. Der Eintrag ist dort vielleicht noch vorhanden, die App versucht es selbst erneut.
+Das ist ein Programm
+Programm
+Eine solche Datei kann auf Ihrem Gerät beliebige Aktionen ausführen. Speichern Sie sie nur, wenn Sie sie von dieser Person erwartet haben.
+Trotzdem speichern
+Diese Nachricht ist anders bei: {0}
+Andere Mitglieder haben diese Nachricht noch nicht. Vielleicht wurde sie nur Ihnen gesendet.

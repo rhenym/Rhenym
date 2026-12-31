@@ -882,6 +882,9 @@
   "What this app adds": "Что добавляет это приложение",
   "What to keep in mind": "О чём помнить",
   "If the app stays minimised or closed longer than this, it asks for your password or recovery phrase again. Messages keep arriving.": "Если приложение свёрнуто или закрыто дольше этого срока, оно снова попросит пароль или сид-фразу. Сообщения продолжают приходить.",
+  "Fingerprint when coming back": "Отпечаток при возвращении",
+  "If the app was out of sight for more than a minute, the wallet opens with your fingerprint or the screen lock of your phone. The chat opens without it.": "Если приложения не было на экране дольше минуты, кошелёк откроется по отпечатку пальца или по блокировке экрана телефона. Чат открывается без этого.",
+  "Set up a screen lock in the settings of your phone first.": "Сначала включите блокировку экрана в настройках телефона.",
   "Whoever has your recovery phrase or your unlocked phone sees everything.": "Тот, у кого есть ваша сид-фраза или разблокированный телефон, увидит всё.",
   "Whoever has your recovery phrase or your unlocked phone sees everything. The app has not been audited independently.": "Тот, у кого есть ваша сид-фраза или разблокированный телефон, увидит всё. Независимого аудита безопасности у приложения не было.",
   "Why encryption alone is not enough": "Почему одного шифрования мало",
@@ -1008,5 +1011,15 @@
   "Copy the command": "Скопировать команду",
   "More about bonding and installing a node": "Подробнее о бондинге и установке ноды",
   "You have {0} NYM delegated, and a delegation can only be withdrawn as a whole. If it all sits on one node, all of it stays in place for 30 days. To keep the rest free, first make a separate delegation of {1} NYM to another node.": "Вы делегировали {0} NYM, а делегация выводится только целиком. Если всё лежит на одной ноде, все эти NYM останутся там на 30 дней. Чтобы остальные можно было вывести, сначала сделайте отдельную делегацию на {1} NYM в другую ноду.",
-  "The blockchain knows this key as another node. Do not delegate to it from the list": "В блокчейне этот ключ принадлежит другой ноде. Не делегируйте на неё из списка"
+  "The blockchain knows this key as another node. Do not delegate to it from the list": "В блокчейне этот ключ принадлежит другой ноде. Не делегируйте на неё из списка",
+  "Checking the node…": "Проверяем ноду…",
+  "The Nym directory describes this key differently. Do not delegate to it from the list.": "В каталоге Nym у этого ключа другие данные. Не делегируйте на эту ноду из списка.",
+  "Name in the directory: {0}": "Название в каталоге: {0}",
+  "The name could not be checked with the Nym directory. Compare the key with the one the operator publishes.": "Не удалось сверить название с каталогом Nym. Сравните ключ с тем, который публикует владелец ноды.",
+  "Other nodes with this name: {0}. Anyone can choose any name, so compare the key.": "Других нод с таким названием: {0}. Название может взять кто угодно, поэтому сверьте ключ.",
+  "The chat is erased, the wallet is not. Delete the profile once more.": "Чат стёрт, а кошелёк нет. Удалите профиль ещё раз.",
+  "Some chats are still on the phone. To erase them, clear the data of the app in the Android settings.": "Часть чатов осталась на телефоне. Чтобы стереть их, очистите данные приложения в настройках Android.",
+  "Not all directory servers answered: your chat name may still be found on some of them.": "Ответили не все серверы каталога: на некоторых ваше имя в чате ещё можно найти.",
+  "The wallet is deleted": "Кошелёк удалён",
+  "The transfer is recorded on the public blockchain: anyone can see that your address paid for the chat.": "Перевод остаётся в открытом блокчейне: любой увидит, что с вашего адреса заплатили за чат."
 }

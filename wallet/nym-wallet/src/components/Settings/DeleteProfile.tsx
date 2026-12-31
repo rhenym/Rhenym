@@ -5,29 +5,64 @@ import { SimpleModal } from 'src/components/Modals/SimpleModal';
 import { AppContext } from 'src/context';
 import { useOpenChat } from 'src/hooks/useOpenChat';
 import { confirmProfileRemoval, isPasswordCreated, removeProfile } from 'src/requests';
-import { canOpenChat, forgetProfile } from 'src/utils/androidBridge';
+import { canOpenChat, forgetProfile, takeErased } from 'src/utils/androidBridge';
 import { erasedRequest } from 'src/utils/chatRequests';
 
 /** Waits for the chat to erase its part of the profile, then deletes the wallet's part and signs out. */
 export const ProfileRemoval = () => {
   const { logOut } = useContext(AppContext);
   const { enqueueSnackbar } = useSnackbar();
+  const [failed, setFailed] = useState<string[]>([]);
   useEffect(
     () =>
       erasedRequest.listen(async () => {
+        const report = takeErased();
+        if (!report) return;
         try {
-          if (!(await removeProfile())) return;
+          if (!(await removeProfile())) {
+            // too much time has passed since the phrase was typed, or the app was closed in between
+            enqueueSnackbar('The chat is erased, the wallet is not. Delete the profile once more.', {
+              variant: 'warning',
+              autoHideDuration: 15000,
+            });
+            return;
+          }
         } catch (e) {
           enqueueSnackbar('The saved accounts could not be deleted. Try again.', { variant: 'error' });
           return;
         }
         forgetProfile();
         window.localStorage.clear();
-        await logOut();
+        const problems = [
+          report.left &&
+            'Some chats are still on the phone. To erase them, clear the data of the app in the Android settings.',
+          report.listed && 'Not all directory servers answered: your chat name may still be found on some of them.',
+        ].filter((problem): problem is string => Boolean(problem));
+        // signing out loads another page, so what went wrong has to be read before that
+        if (problems.length) setFailed(problems);
+        else await logOut();
       }),
     [logOut],
   );
-  return null;
+  if (!failed.length) return null;
+  return (
+    <SimpleModal
+      open
+      hideCloseIcon
+      header="The wallet is deleted"
+      okLabel="Log out"
+      onOk={async () => logOut()}
+      sx={{ maxWidth: 440, width: 'calc(100vw - 24px)', p: { xs: 2, sm: 3 } }}
+    >
+      <Stack spacing={1.5} sx={{ width: '100%', pt: 1 }}>
+        {failed.map((problem) => (
+          <Alert key={problem} severity="warning">
+            {problem}
+          </Alert>
+        ))}
+      </Stack>
+    </SimpleModal>
+  );
 };
 
 /** The saved wallet can hold accounts whose phrases nobody has typed here: those must not disappear silently. */

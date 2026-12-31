@@ -7,6 +7,7 @@ import { setDictionary, translate } from './translate';
 /**
  * Translates the interface where React elements are created. Text reaches the screen either as a
  * child or as one of the props below, also inside libraries, so no component has to know about it.
+ * What must stay as it is, such as the words of a recovery phrase, goes into an element with translate="no".
  * Has to be imported before anything renders.
  */
 const TEXT_PROPS = new Set([
@@ -38,7 +39,7 @@ type Factory = (...args: any[]) => unknown;
 const translateChild = (child: unknown) => (typeof child === 'string' ? translate(child) : child);
 
 const translateProps = (props: Props | null | undefined) => {
-  if (!props) return props;
+  if (!props || props.translate === 'no') return props;
   let result = props;
   const set = (name: string, value: unknown) => {
     if (result === props) result = { ...props };
@@ -63,7 +64,7 @@ const runtime = require('react/jsx-runtime') as Record<string, Factory>;
 
 const { createElement } = react;
 react.createElement = (type, props, ...children) =>
-  createElement(type, translateProps(props), ...children.map(translateChild));
+  createElement(type, translateProps(props), ...(props?.translate === 'no' ? children : children.map(translateChild)));
 ['jsx', 'jsxs'].forEach((name) => {
   const create = runtime[name];
   runtime[name] = (type, props, ...rest) => create(type, translateProps(props), ...rest);

@@ -27,7 +27,8 @@ export const big = {
       old: p => (this.me.vers[p] || 0) < 18,
       // карточку участника передал кто-то третий: имя сверяем с ключом, как у любого нового человека
       learn: async (s, mine) => { try { const c = C.unpackCard(C.unb64(s)); if (c.pub === this.id.pub || !mine(c.pub)) return null; const k = this.card(c.pub); if (k && k.at >= c.at) return c.pub; if (k && k.name === c.name && k.variant === c.variant) C.verifySig(c); else { const t = Date.now(), L = this.learns = (this.learns || []).filter(x => t - x < 60000); if (L.length >= 60) return null; L.push(t); await C.verifyCard(c); } if (k) await this.setCard(c); else this.me.people[c.pub] = c; return c.pub; } catch { return null; } },
-      seek: async p => { const c = await findMine(p, true); if (!c) return false; if (!this.card(p)) this.me.people[p] = c; else if (c.at > this.card(p).at) await this.setCard(c); return true; },
+      // hand: человек сам попросил; иначе спрашиваем только знакомых по группам, каталогу о составе группы не сообщаем
+      seek: async (p, hand) => { if (!hand) { const T_ = this.asked ||= {}; if (Date.now() - (T_[p] || 0) >= (TEST ? 1000 : 60000)) { T_[p] = Date.now(); await this.askAround(p); } if (!this.auto) return false; } const c = await findMine(p, true); if (!c) return false; if (!this.card(p)) this.me.people[p] = c; else if (c.at > this.card(p).at) await this.setCard(c); return true; },
       later: (ms, f) => setTimeout(() => { if (this.webs?.[id] && this.state === 'online') f(); }, ms), event: (e, b, from) => this.meshEvent(this.me.groups[id], e, b, from), state: (o, was) => this.meshState(this.me.groups[id], o, was), save: () => this.meshSave(id),
       sent: i => { const m = this.chats[id]?.find(m => m.id === i); if (m && m.st !== 2) { m.st = 2; this.saveChat(id, m); this.changed(); } },
       getEv: async i => { const b = await db.get(this.meshKey(id, i)); return b && C.unbox(this.id.store, b); }, putEv: e => db.put(this.meshKey(id, e.i), C.box(this.id.store, e)), delEv: i => db.del(this.meshKey(id, i)),
@@ -87,7 +88,7 @@ export const big = {
   },
   /** Приглашение в сетку: ключ, основные записи и адреса нескольких соседей. Остальной состав человек доберёт у них сам. */
   welcome(g, p) {
-    const w = this.web(g.id), kid = w.kid, own = this.card(g.owner) || (g.owner === this.id.pub && this.me.card); if (!own || !this.me.card || !kid) return false; const near = [...w.nb.keys(), ...w.pool].filter(q => q !== p && this.card(q)), some = [...new Set([...w.anchors.filter(q => q !== p && this.card(q)).slice(0, 2), ...near.sort(() => Math.random() - .5)])].slice(0, 6);
+    const w = this.web(g.id), kid = w.kid, own = this.card(g.owner) || (g.owner === this.id.pub && this.me.card); if (!own || !this.me.card || !kid) return false; const near = [...w.nb.keys(), ...w.pool].filter(q => q !== p && this.card(q)), some = [...new Set([...w.anchors.filter(q => q !== p && this.card(q)).sort((a, b) => w.admin(b) - w.admin(a)).slice(0, 2), ...near.sort(() => Math.random() - .5)])].slice(0, 6);
     const o = ['i', 'k:' + kid, 'm:' + p, ...w.admins.map(q => 'a:' + q), ...w.admins.map(q => 'm:' + q)].map(k => w.ops.get(k)).filter(Boolean), one = some.map(q => w.ops.get('m:' + q)).filter(Boolean);
     this.post(p, { t: 'mj', g: g.id, own: pack(own), k: { [kid]: w.keys[kid] }, o: [...new Set([...o, ...one])], c: some.map(q => pack(this.card(q))), n: g.members.length }, 'g' + g.id, 40); this.me.outbox.at(-1).need = this.me.vers[p] ? 17 : 0; return true;
   },
@@ -96,7 +97,7 @@ export const big = {
     const g = this.me.groups[msg.g], me = this.id.pub, pal = p => this.me.contacts[p]?.state === 'ok' || !!this.trusted?.(p), joined = [].concat(this.me.joins[msg.g] || []).includes(from);
     if (g ? g.owner !== own.pub || (!g.mesh && from !== g.owner) : !this.roomForGroup(pal, from, joined) || !C.groupIdOk(msg.g, own.pub, msg.o.find(o => o?.o === 'i' && o.by === own.pub)?.v?.gs)) return false; if (own.pub === me) return true;
     if (g?.mesh && g.state === 'ok' && this.web(g.id)?.has(me)) { await this.web(g.id).on(from, { z: 'e', o: msg.o, k: msg.k, s: 1 }); return true; }
-    const o = msg.o.find(o => o?.o === 'm:' + me), w = new Mesh(this.meshEnv({ id: msg.g }), { id: msg.g, owner: own.pub }, { since: o?.at || Date.now(), ...(g?.mesh && this.web(g.id) && { ...this.web(g.id).dump(), since: o?.at || Date.now() }) });
+    const o = msg.o.find(o => o?.o === 'm:' + me), w = new Mesh(this.meshEnv({ id: msg.g }), { id: msg.g, owner: own.pub }, { since: Math.min(o?.at || Infinity, Date.now()), ...(g?.mesh && this.web(g.id) && { ...this.web(g.id).dump(), since: Math.min(o?.at || Infinity, Date.now()) }) });
     const st = w.env.state; w.env.state = () => {}; w.env.save = () => {}; await w.take(msg.o, from === own.pub); w.env.state = st; w.env.save = () => this.meshSave(msg.g); if (!w.has(me) || !w.admin(from)) return false; (this.webs ||= {})[msg.g] = w; await w.learnKeys(msg.k); if (!w.kid) return false;
     if (!this.card(own.pub)) this.me.people[own.pub] = own; if (!this.card(from)) this.me.people[from] = card; w.pool.add(from); w.pool.add(own.pub); const near = (Array.isArray(msg.c) ? msg.c : []).slice(0, 8).filter(s => typeof s === 'string' && s.length < 1000), far = !g && !pal(from) && !joined; if (!far) for (const c of near) { const p = await w.env.learn(c, q => w.has(q)); if (p) w.pool.add(p); }
     const i = cleanInfo(w.val('i') || {}), was = g?.state; delete this.me.joins[msg.g]; if (i.gname && !C.NAME_RE.test(i.gname)) delete i.gname;
@@ -122,15 +123,19 @@ export const big = {
   },
   async meshBan(g, p, till) { const w = this.web(g.id); if (!w.admin(this.id.pub) || p === g.owner || (w.admin(p) && g.owner !== this.id.pub)) throw Error('Администратора может заблокировать только создатель группы'); await this.meshApply(g, [...(w.val('a:' + p)?.adm ? [['a:' + p, { adm: 0, r: 1 }]] : []), ['b:' + p, { till: Number.isFinite(till) ? till : 0, ...(w.has(p) && { back: 1 }) }], ['m:' + p, { ...this.nameIn(w, p), st: 0, ban: Number.isFinite(till) ? till : 0, ...(w.has(p) && { back: 1 }) }], w.newKeyOp()]); },
   async meshUnban(g, p) {
-    const w = this.web(g.id), v = w.val('m:' + p), back = w.jail(p)?.back; if (!v || v.st) return; if (!this.card(p) && back) await w.env.seek(p).catch(() => {});
+    const w = this.web(g.id), v = w.val('m:' + p), back = w.jail(p)?.back; if (!v || v.st) return; if (!this.card(p) && back) await w.env.seek(p, true).catch(() => {});
     if (back && this.card(p)) { await this.meshApply(g, [['m:' + p, cardOf(this.card(p))], ['b:' + p, { off: 1 }]]); this.welcome(g, p); }
     else await this.meshApply(g, [['m:' + p, { ...this.nameIn(w, p), st: 0, ...(back && { back: 1 }) }], ['b:' + p, back ? { till: 1, back: 1 } : { off: 1 }]]); // адреса нет: вернётся сам, когда попросится
     await this.saveMe(); this.flush();
   },
   /** Кто заблокирован: одинаково для обычной группы и для сетки. */
   jail(g) { if (!g.mesh) return Object.entries(g.bans || {}); const w = this.web(g.id); return [...new Set([...w?.ops.keys() || []].filter(k => k[0] === 'm' || k[0] === 'b').map(k => k.slice(2)))].filter(p => w.banned(p)).map(p => [p, { till: w.jail(p).till }]); },
-  async setAdmin(g, p, on) { const w = this.web(g.id); if (g.owner !== this.id.pub) throw Error('Администраторов назначает создатель группы'); if (on && !w.has(p)) return; await this.meshApply(g, [on ? ['a:' + p, { adm: 1 }] : ['a:' + p, { adm: 0, r: 1 }]]); if (on) { if (!this.card(p)) await w.env.seek(p).catch(() => {}); if (this.card(p) && g.key) this.post(p, { t: 'mk', g: g.id, key: g.key, ...(g.gs && { ka: this.keyed(g).ka }) }, 'mk' + g.id, 40); await this.saveMe(); this.flush(); } },
+  async setAdmin(g, p, on) { const w = this.web(g.id); if (g.owner !== this.id.pub) throw Error('Администраторов назначает создатель группы'); if (on && !w.has(p)) return; await this.meshApply(g, [on ? ['a:' + p, { adm: 1 }] : ['a:' + p, { adm: 0, r: 1 }]]); if (on) { if (!this.card(p)) await w.env.seek(p, true).catch(() => {}); if (this.card(p) && g.key) this.post(p, { t: 'mk', g: g.id, key: g.key, ...(g.gs && { ka: this.keyed(g).ka }) }, 'mk' + g.id, 40); await this.saveMe(); this.flush(); } },
   async setAnchor(g, on) { const w = this.web(g.id); w.anchor = !!on; await this.meshApplyOwn(g, [['h:' + this.id.pub, { on: on ? 1 : 0, ...(w.val('h:' + this.id.pub)?.pb && { pb: 1 }) }]]); if (on) for (const m of this.chats[g.id]) this.meshPull(g.id, m, null); },
+  /** Растеряли всех соседей и сами их не находим. */
+  meshAlone(g) { const w = g?.mesh && g.state === 'ok' && this.state === 'online' && this.web(g.id); return !!w && w.members.length > 1 && w.aloneFor() > (TEST ? 3000 : 180000); },
+  /** По нажатию: ищем в каталоге опорных участников, администраторов и нескольких случайных людей. */
+  async meshFind(g) { const w = this.web(g.id), l = w.scouts().slice(0, 8), r = await Promise.all(l.map(p => w.env.seek(p, true).then(ok => { if (ok) this.back(p); return ok; }, () => false))); await this.saveMe(); if (this.webs?.[g.id] === w) await w.tick(); return r.filter(Boolean).length; },
   async setThrifty(g, on) { const w = this.web(g.id); w.thrifty = !!on; w.beat = 0; await this.meshSave(g.id, true); },
   async meshApplyOwn(g, ops) { await this.web(g.id).set(ops); await this.meshSave(g.id, true); this.changed(); },
   async meshLeave(g) {
@@ -147,7 +152,8 @@ export const big = {
     else if (o.o === 'm:' + me && g.owner !== me) { if (o.v.st === 0 && o.by !== me) { this.note(g.id, o.v.ban === undefined ? 'Вы больше не участник этой группы' : banText(o.v.ban)); g.was = o.v.ban !== undefined && g.state === 'ok'; g.till = o.v.ban || 0; delete g.back; g.state = 'closed'; } }
     else if (o.o === 'a:' + me && !!o.v.adm !== !!was?.adm) this.note(g.id, o.v.adm ? 'Вы теперь администратор группы' : 'Вы больше не администратор группы');
     else if (o.o[0] === 'm' && was && (o.v.st === 1) !== (was.st === 1) && o.at > w.since && Date.now() - o.at < 86400000) { const x = o.v.st ? o.v : was, n = C.nickOf(this.card(o.o.slice(2))) || C.nickOf(x) || x.name; this.note(g.id, o.v.st ? `Добавлены: ${n}` : `Больше не в группе: ${n}`); }
-    else if (o.o[0] === 'h' && g.owner === me && g.open && w.admin(o.o.slice(2)) && (o.v.pb === 1) !== (was?.pb === 1)) g.said = 0; // администратор разрешил показывать себя в записи группы или передумал
+    else if (o.o[0] === 'h' && o.v.on === 1 && !was && o.o !== 'h:' + me && o.at > w.since && Date.now() - o.at < 86400000) this.note(g.id, `Стал опорным участником: ${this.who(o.o.slice(2))}`);
+    if (o.o[0] === 'h' && g.owner === me && g.open && w.admin(o.o.slice(2)) && (o.v.pb === 1) !== (was?.pb === 1)) g.said = 0; // администратор разрешил показывать себя в записи группы или передумал
     if (this.chats[g.id].length !== had) await this.saveChat(g.id); this.changed();
   },
   async onMesh(from, card, msg, ack) {

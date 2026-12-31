@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- no other app may draw over the wallet and trick a tap out of its owner -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <!-- the fingerprint when coming back to the wallet, if it is turned on in the settings -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- lets the wallet lock the chat, and nobody else -->
     <permission android:name="app.rhenym.wallet.INSIDE" android:protectionLevel="signature" />
     <uses-permission android:name="app.rhenym.wallet.INSIDE" />
@@ -68,6 +70,9 @@
         <receiver
             android:exported="false"
             android:name=".AutoLock$Receiver" />
+        <receiver
+            android:exported="false"
+            android:name=".Secret$Receiver" />
 
         <provider
           android:name="androidx.core.content.FileProvider"

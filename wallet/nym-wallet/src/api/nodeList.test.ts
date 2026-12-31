@@ -1,4 +1,7 @@
-import { findNodes, readNode, shortKey, sortNodes } from './nodeList';
+import { checkNodeName, findNodes, namesakes, readNode, shortKey, sortNodes } from './nodeList';
+import { findExplorerNymNodeByIdentity } from './nodeStatus';
+
+jest.mock('./nodeStatus', () => ({ getNodeStatusBaseUrl: () => '', findExplorerNymNodeByIdentity: jest.fn() }));
 
 const raw = (over: object = {}) => ({
   node_id: 14,
@@ -62,5 +65,44 @@ describe('node list', () => {
     expect(findNodes([a, b, c], '2hiy')).toHaveLength(3);
     expect(findNodes([a, b, c], 'gr')).toHaveLength(3);
     expect(shortKey(a.key)).toBe('2HiY…CTM5');
+  });
+});
+
+describe('a name put on another node', () => {
+  const directory = findExplorerNymNodeByIdentity as jest.Mock;
+  const shown = readNode(raw())!;
+
+  it('is noticed when the directory knows the key under another name or number', async () => {
+    directory.mockResolvedValueOnce({ node_id: 14, description: { moniker: 'Mallory' } });
+    expect(await checkNodeName(shown)).toStrictEqual({ is: 'other', name: 'Mallory' });
+    directory.mockResolvedValueOnce({ node_id: 15, description: { moniker: 'NYMers.com' } });
+    expect(await checkNodeName(shown)).toMatchObject({ is: 'other' });
+    directory.mockResolvedValueOnce({ node_id: 14, description: { moniker: ' NYMers.com ' } });
+    expect(await checkNodeName(shown)).toStrictEqual({ is: 'same' });
+  });
+
+  it('does not matter for a node shown by its number', async () => {
+    const bare = readNode(raw({ self_description: { moniker: 'N/A' } }))!;
+    expect(bare.name).toBe('');
+    directory.mockResolvedValueOnce({ node_id: 14, description: { moniker: 'put act make' } });
+    expect(await checkNodeName(bare)).toStrictEqual({ is: 'same' });
+  });
+
+  it('is never reported as checked without an answer', async () => {
+    directory.mockResolvedValueOnce(null);
+    expect(await checkNodeName(shown)).toStrictEqual({ is: 'unknown' });
+    directory.mockResolvedValueOnce({ node_id: 14, description: null });
+    expect(await checkNodeName(shown)).toStrictEqual({ is: 'unknown' });
+    directory.mockRejectedValueOnce(new Error('offline'));
+    expect(await checkNodeName(shown)).toStrictEqual({ is: 'unknown' });
+  });
+
+  it('counts nodes whose names look the same', () => {
+    const key = (c: string) => shown.key.slice(0, -1) + c;
+    const twin = readNode(raw({ node_id: 2, identity_key: key('A'), self_description: { moniker: 'NYМеrs com' } }))!;
+    const far = readNode(raw({ node_id: 3, identity_key: key('B'), self_description: { moniker: 'Other' } }))!;
+    const bare = readNode(raw({ node_id: 4, identity_key: key('C'), self_description: null }))!;
+    expect(namesakes([shown, twin, far, bare], shown)).toStrictEqual([twin]);
+    expect(namesakes([shown, twin, far, bare], bare)).toStrictEqual([]);
   });
 });

@@ -11,8 +11,15 @@ public class ChatActivity extends Activity {
   private Page page;
   @Override protected void onCreate(Bundle b) { super.onCreate(b); fit(); String[] k = b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0 ? took(getIntent()) : null;
     if (!Pass.ok(this) && !(k != null && settings(k))) { closed(); return; }
-    if (b == null && isTaskRoot()) { startActivities(new Intent[] { Intent.makeRestartActivityTask(new android.content.ComponentName(this, community.nymwallet.android.MainActivity.class)).putExtra("behind", true), new Intent(this, ChatActivity.class) }); finish(); return; }
+    if (b == null && isTaskRoot()) { startActivities(new Intent[] { Intent.makeRestartActivityTask(new android.content.ComponentName(this, community.nymwallet.android.MainActivity.class)).putExtra("behind", behind()), new Intent(this, ChatActivity.class) }); finish(); return; }
+    if (android.os.Build.VERSION.SDK_INT >= 31) getWindow().setHideOverlayWindows(true); // чужие окна поверх чата, как и поверх кошелька
     if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false); page = Page.get(this); if (k != null) page.key(k); page.attach(this); getSystemService(android.app.NotificationManager.class).cancel(3); }
+  /** Случайная метка в закрытом файле: кошелёк верит только ей, а не самому слову в команде, которую может прислать любое приложение. */
+  private String behind() {
+    String s = java.util.UUID.randomUUID().toString();
+    try (java.io.FileOutputStream f = new java.io.FileOutputStream(new java.io.File(getDataDir(), "behind"))) { f.write(s.getBytes()); } catch (java.io.IOException e) { return ""; }
+    return s;
+  }
   void wallet(String route) { startActivity(new Intent(this, community.nymwallet.android.MainActivity.class).putExtra("route", route).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); overridePendingTransition(community.nymwallet.android.R.anim.tab_in, community.nymwallet.android.R.anim.tab_out); }
   /** Настройки доступны и без пропуска: имя, QR-код и копия истории принадлежат человеку, а не подписке. */
   static boolean settings(String[] k) { return k[3] != null && k[3].startsWith("settings"); }

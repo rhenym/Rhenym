@@ -32,7 +32,7 @@ export const polls = {
     const P = m.poll, o = newOption(t); if (!P.f.a || Date.now() >= this.pollEnd(m)) throw Error('Добавлять варианты нельзя'); if (!o.t) return; if (P.o.length >= OPTIONS) throw Error(`Вариантов может быть не больше ${OPTIONS}`); if (P.o.some(x => x.t.toLowerCase() === o.t.toLowerCase())) throw Error('Такой вариант уже есть');
     P.o.push(o); this.toAll(p, { t: 'po', m: m.id, o }, 'po' + o.i); await this.saveChat(p); await this.saveMe(); this.changed(); this.flush();
   },
-  async closePoll(p, m) { m.poll.x = Date.now(); this.toAll(p, { t: 'px', m: m.id, at: m.poll.x }, 'px' + m.id); await this.saveChat(p); await this.saveMe(); this.changed(); this.flush(); },
+  async closePoll(p, m) { m.poll.x = Date.now(); this.toAll(p, { t: 'px', m: m.id, at: m.poll.x, o: m.poll.o.map(o => o.i) }, 'px' + m.id); await this.saveChat(p); await this.saveMe(); this.changed(); this.flush(); },
   async onPoll(from, msg, ack) {
     const p = msg.g === undefined ? from : msg.g; if (typeof p !== 'string' || !Object.hasOwn(this.chats, p)) return; const k = this.thread(p); if (k.members ? !k.members.includes(from) : msg.g !== undefined) return;
     const m = this.chats[p].find(x => x.id === msg.m); if (!m) return this.me.gone.some(x => x.endsWith(':' + msg.m)) ? ack() : undefined; // опрос ещё не дошёл: пусть пришлют позже
@@ -42,7 +42,10 @@ export const polls = {
       if (!had || (P.f.c && at > had.at)) { P.v[from] = { v, at }; if (!P.f.n) this.tally(p, m); }
     } else if (msg.t === 'pt' && from === own && !P.f.n && at > (P.t?.at || 0) && msg.c && typeof msg.c === 'object') { const c = {}; for (const o of P.o) { const n = msg.c[o.i]; if (Number.isInteger(n) && n > 0) c[o.i] = n; } P.t = { c, n: Number.isInteger(msg.n) ? msg.n : 0, at }; }
     else if (msg.t === 'po' && P.f.a) { const [o] = opts([msg.o]); if (o && P.o.length < OPTIONS * 2 && Date.now() < end && !P.o.some(x => x.i === o.i)) P.o.push(o); }
-    else if (msg.t === 'px' && from === own && at > 0 && !P.x) P.x = Math.min(at, Date.now());
+    else if (msg.t === 'px' && from === own && at > 0 && !P.x) {
+      P.x = Math.min(at, Date.now()); const l = Array.isArray(msg.o) && P.o.filter(o => msg.o.includes(o.i)); // вариант, добавленный после закрытия, у создателя не значится: убираем и его, и голоса за него
+      if (l && l.length > 1 && l.length < P.o.length) { P.o = l; for (const x of Object.values(P.v)) x.v = x.v.filter(i => l.some(o => o.i === i)); }
+    }
     await this.saveChat(p); await this.saveMe(); this.changed(); if (k.state === 'ok') ack(); if (own === me) this.flush();
   },
 };

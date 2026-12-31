@@ -880,6 +880,9 @@
   "What this app adds": "本应用还提供什么",
   "What to keep in mind": "注意事项",
   "If the app stays minimised or closed longer than this, it asks for your password or recovery phrase again. Messages keep arriving.": "如果应用最小化或关闭超过此时长，会再次要求输入密码或助记词。消息会继续接收。",
+  "Fingerprint when coming back": "返回时验证指纹",
+  "Set up a screen lock in the settings of your phone first.": "请先在手机设置中启用屏幕锁定。",
+  "If the app was out of sight for more than a minute, the wallet opens with your fingerprint or the screen lock of your phone. The chat opens without it.": "如果应用离开屏幕超过一分钟，需要用指纹或手机的屏幕锁定打开钱包。聊天无需验证即可打开。",
   "Whoever has your recovery phrase or your unlocked phone sees everything.": "拥有您助记词或已解锁手机的人能看到一切。",
   "Whoever has your recovery phrase or your unlocked phone sees everything. The app has not been audited independently.": "拥有您助记词或已解锁手机的人能看到一切。本应用未经独立安全审计。",
   "Why encryption alone is not enough": "为什么仅靠加密还不够",
@@ -1006,5 +1009,15 @@
   "Copy the command": "复制命令",
   "More about bonding and installing a node": "了解绑定和节点安装",
   "You have {0} NYM delegated, and a delegation can only be withdrawn as a whole. If it all sits on one node, all of it stays in place for 30 days. To keep the rest free, first make a separate delegation of {1} NYM to another node.": "您已委托 {0} NYM，而一笔委托只能整笔取出。如果全部在同一个节点上，它们都会锁定 30 天。若想让其余部分可随时取出，请先向另一个节点单独委托 {1} NYM。",
-  "The blockchain knows this key as another node. Do not delegate to it from the list": "区块链上此密钥属于另一个节点。请勿从列表向其委托"
+  "The blockchain knows this key as another node. Do not delegate to it from the list": "区块链上此密钥属于另一个节点。请勿从列表向其委托",
+  "Checking the node…": "正在检查节点…",
+  "The Nym directory describes this key differently. Do not delegate to it from the list.": "Nym 目录中该密钥的信息不同。请勿从列表中向此节点委托。",
+  "Name in the directory: {0}": "目录中的名称：{0}",
+  "The name could not be checked with the Nym directory. Compare the key with the one the operator publishes.": "无法通过 Nym 目录核对名称。请将密钥与运营者公布的密钥进行比较。",
+  "Other nodes with this name: {0}. Anyone can choose any name, so compare the key.": "同名的其他节点：{0}。任何人都可以使用任何名称，因此请核对密钥。",
+  "The chat is erased, the wallet is not. Delete the profile once more.": "聊天已清除，但钱包没有。请再次删除个人资料。",
+  "Some chats are still on the phone. To erase them, clear the data of the app in the Android settings.": "部分聊天仍留在手机上。要清除它们，请在 Android 设置中清除应用数据。",
+  "Not all directory servers answered: your chat name may still be found on some of them.": "并非所有目录服务器都已响应：在其中一些上仍可能找到您的聊天名称。",
+  "The wallet is deleted": "钱包已删除",
+  "The transfer is recorded on the public blockchain: anyone can see that your address paid for the chat.": "转账记录在公开区块链上：任何人都能看到您的地址为聊天付过款。"
 }

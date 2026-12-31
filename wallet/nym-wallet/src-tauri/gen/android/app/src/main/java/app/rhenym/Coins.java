@@ -38,7 +38,8 @@ public final class Coins {
 
   private static long check(Context c) throws Exception {
     String[] was = store(c, null, null); if (was == null) return 0;
-    HttpURLConnection h = (HttpURLConnection) new URL(URL_ + was[0]).openConnection(); h.setConnectTimeout(15000); h.setReadTimeout(15000); h.setInstanceFollowRedirects(false); h.setRequestProperty("Accept", "application/json"); h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Rhenym");
+    // называемся обычным браузером: имя приложения серверу ни к чему
+    HttpURLConnection h = (HttpURLConnection) new URL(URL_ + was[0]).openConnection(); h.setConnectTimeout(15000); h.setReadTimeout(15000); h.setInstanceFollowRedirects(false); h.setRequestProperty("Accept", "application/json"); h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36");
     String text;
     try (InputStream in = h.getInputStream()) {
       if (h.getResponseCode() != 200) return 0; ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[4096];

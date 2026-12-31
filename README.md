@@ -21,7 +21,7 @@ Free for the first 7 days. After that, any one of these: at least 100 NYM delega
 
 ## Installation
 
-Version 1.10.1 (chat 0.32). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one.
+Version 1.10.2 (chat 0.33). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one.
 
 The files are in the [`download/`](download) folder.
 
@@ -34,6 +34,14 @@ The files are in the [`download/`](download) folder.
 Check the SHA-256 of the file against [`SHA256SUMS`](download/SHA256SUMS). The APK is signed with a certificate whose SHA-256 is:
 
 `66d6713b37ba5c689c98b8ae4591329cdb3fc4e7690961100ee8eca4da23f1bd`
+
+Every file also comes with a signature, `<file>.minisig`. It shows that the file was released by the author of Rhenym and has not been replaced since. Install [minisign](https://jedisct1.github.io/minisign/), put the file and its signature in one folder and run, for example:
+
+```
+minisign -Vm rhenym-anchor.sh -P RWSj3hsPQ92e8nkeF/SdE/GUJ20MJQvMOG1I+dvpSYtEGC4CuWUrthLu
+```
+
+“Signature and comment signature verified” means that the file is genuine. If the check fails, do not open the file. Keep the key above: it stays the same for all releases, and a different key next time is a warning sign. The check is only as good as the key, so take it from a copy you saved earlier rather than from the page you download from.
 
 Write your seed phrase down on paper. Nobody can recover it for you.
 
@@ -77,7 +85,7 @@ Then follow the “Build” section of [`wallet/nym-wallet/ANDROID.md`](wallet/n
 
 ## Установка
 
-Версия 1.10.1 (чат 0.32). В ней исправления безопасности, обновиться рекомендуется всем: ставьте поверх, старое приложение не удаляйте.
+Версия 1.10.2 (чат 0.33). В ней исправления безопасности, обновиться рекомендуется всем: ставьте поверх, старое приложение не удаляйте.
 
 Готовые файлы лежат в папке [`download/`](download).
 
@@ -90,6 +98,14 @@ Then follow the “Build” section of [`wallet/nym-wallet/ANDROID.md`](wallet/n
 Сверьте SHA-256 файла с [`SHA256SUMS`](download/SHA256SUMS). APK подписан сертификатом, его SHA-256:
 
 `66d6713b37ba5c689c98b8ae4591329cdb3fc4e7690961100ee8eca4da23f1bd`
+
+К каждому файлу приложена и подпись, `<файл>.minisig`. Она показывает, что файл выпустил автор Rhenym и его с тех пор не подменили. Установите [minisign](https://jedisct1.github.io/minisign/), положите файл и подпись в одну папку и выполните, например:
+
+```
+minisign -Vm rhenym-anchor.sh -P RWSj3hsPQ92e8nkeF/SdE/GUJ20MJQvMOG1I+dvpSYtEGC4CuWUrthLu
+```
+
+Ответ «Signature and comment signature verified» значит, что файл настоящий. Если проверка не прошла, не открывайте файл. Сохраните ключ из команды: он один для всех выпусков, и другой ключ в следующий раз должен насторожить. Проверка надёжна, только если надёжен сам ключ: берите его из сохранённой раньше копии, а не со страницы, с которой качаете файл.
 
 Сид-фразу запишите на бумаге. Восстановить её никто не сможет.
 

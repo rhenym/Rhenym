@@ -38,7 +38,7 @@ const hole = new Set(), wrong = {}; let holeFirst; const PW = 'пароль-1234
   // оба меняют ноду одновременно: карточки уходят на мёртвые адреса
   a.down(); b.down(); const x = a.addr, y = b.addr; await Promise.all([to(a, 'fam'), to(b, 'node')]); await a.waitForFunction(() => !document.querySelector('dialog')); await b.waitForFunction(() => !document.querySelector('dialog')); await a.waitForTimeout(700); assert(a.addr !== x && b.addr !== y);
   const t0 = Date.now(); await say(a, 'после смены нод');
-  if (process.env.MANUAL) { await B_(a, 'Отправить ещё раз').waitFor(); await a.screenshot({ path: 'test/r1.png' }); await B_(a, 'Отправить ещё раз').click(); }
+  await a.waitForTimeout(4000); assert.equal(await b.locator('.log').getByText('после смены нод').count(), 0); await a.getByText('Новый адрес спросим в каталоге').waitFor(); await a.screenshot({ path: 'test/r0.png' }); await B_(a, 'Отправить ещё раз').click(); // само приложение в каталог не ходит
   await b.locator('.log').getByText('после смены нод').waitFor({ timeout: +process.env.WAIT || 20000 }); console.log('delivered after', Date.now() - t0, 'ms'); await a.locator('.m.out', { hasText: 'после смены' }).getByText(/доставлено|просмотрено/).waitFor(); assert.equal(await b.locator('.log').getByText('после смены нод').count(), 1); assert.equal(await B_(a, 'Отправить ещё раз').count(), 0);
   await say(b, 'и обратно'); await a.locator('.log').getByText('и обратно').waitFor();
   if (!process.env.OLDCODE) {

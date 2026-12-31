@@ -101,17 +101,27 @@ export class Mixnet {
   }
 }
 
+// Браузер сам сообщает серверу адрес страницы, и по нему видно, что человек пользуется Rhenym. У потока из data: своего адреса нет, реле получает «null».
+const DEN = 'const S={};onmessage=e=>{const{i,u,d,x}=e.data;if(x){if(S[i])S[i].close();delete S[i];return}if(d){if(S[i])S[i].send(d);return}const p=(k,v)=>postMessage({i,k,v});let w;try{w=S[i]=new WebSocket(u)}catch(e){return p("onerror")}w.onopen=()=>p("onopen");w.onmessage=m=>p("onmessage",m.data);w.onerror=w.onclose=()=>{delete S[i];p("onclose")}}';
+let den, socks = new Map(), last = 0;
+/** То же, что WebSocket, но без адреса страницы. Если поток не запустился, соединяемся обычным способом: иначе каталог не работал бы вовсе. */
+function quiet(url) {
+  if (den === undefined) try { den = new Worker('data:text/javascript,' + encodeURIComponent(DEN)); den.onmessage = e => { const { i, k, v } = e.data; socks.get(i)?.[k]?.({ data: v }); }; den.onerror = () => { den = null; for (const s of [...socks.values()]) s.onerror?.({}); socks.clear(); }; } catch { den = null; }
+  if (!den) return new WebSocket(url); const i = ++last, s = { send: d => den?.postMessage({ i, d }), close: () => { if (socks.delete(i)) den?.postMessage({ i, x: 1 }); } }; socks.set(i, s); den.postMessage({ i, u: url }); return s;
+}
 function relay(url, first, onMsg, ms = 8000) {
   return new Promise(done => {
     let ws; const end = v => { clearTimeout(t); try { ws.close(); } catch {} done(v); };
     const t = setTimeout(() => end(false), ms);
-    try { ws = new WebSocket(url); } catch { return end(false); }
+    try { ws = quiet(url); } catch { return end(false); }
     ws.onopen = () => ws.send(JSON.stringify(first));
     ws.onerror = () => end(false); ws.onclose = () => end(false);
     ws.onmessage = m => { try { const r = onMsg(JSON.parse(m.data)); if (r !== undefined) end(r); } catch {} };
   });
 }
-export const publish = async e => (await Promise.all(RELAYS.map(u => relay(u, ['EVENT', e], m => m[0] === 'OK' && m[1] === e.id ? !!m[2] : undefined)))).filter(Boolean).length;
+/** Серверы, которые запись не приняли. */
+const refused = async (e, urls = RELAYS) => { const ok = await Promise.all(urls.map(u => relay(u, ['EVENT', e], m => m[0] === 'OK' && m[1] === e.id ? !!m[2] : undefined))); return urls.filter((_, i) => !ok[i]); };
+export const publish = async e => RELAYS.length - (await refused(e)).length;
 const mix = l => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /** one: спросить только одно случайное реле, чтобы не показывать всем пяти, кого мы ищем. */
 async function query(filter, read = eventToCard, one = false) {
@@ -132,4 +142,4 @@ export const findName = async name => (await query({ kinds: [KIND], '#d': [dtag(
 export const findGroup = async name => { const l = (await query({ kinds: [KIND], '#d': [groupTag(name)], limit: 200 }, eventToGroup)).filter(g => g.name === name).sort((a, b) => b.rank[0] - a.rank[0] || b.rank[1] - a.rank[1]), own = new Map(); for (const g of l) if (!own.has(g.id)) own.set(g.id, g); return [...own.values()].filter(g => !g.off); };
 export const findMine = async (pub, one) => (await query({ kinds: [KIND], authors: [pub], limit: 20 }, eventToCard, one)).filter(c => c.pub === pub).sort((a, b) => b.at - a.at)[0];
 export const publishCard = c => publish(cardEvent(c));
-export const hideCard = (id, name, at) => publish(sign(id, name, '', at));
+export const hideCard = (id, name, at, urls) => refused(sign(id, name, '', at), urls);

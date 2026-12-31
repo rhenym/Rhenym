@@ -687,3 +687,20 @@ te invita a un grupo. Los miembros verán tu nombre y tu firma.
 recibido {0}
 cita sin verificar
 y {0} más
+La nueva dirección se busca en el directorio, que verá su IP y a quién busca.
+Buscar miembros
+Encontrados, conectando
+No se encontró a nadie. Inténtelo más tarde
+El grupo no responde: puede que sus miembros hayan cambiado de nodo. Las direcciones se buscan en el directorio, que verá su IP y a quién busca.
+La otra persona eliminó tu mensaje
+El creador del grupo eliminó tu mensaje
+Un administrador eliminó tu mensaje
+Ahora es miembro de apoyo: {0}
+Miembros de apoyo: {0}
+Servidores del directorio sin respuesta: {0} de {1}. La entrada puede seguir allí; la aplicación lo intentará de nuevo.
+Esto es un programa
+programa
+Un archivo así puede ejecutar cualquier cosa en tu dispositivo. Guárdalo solo si lo esperabas de esta persona.
+Guardar de todos modos
+Este mensaje es distinto para: {0}
+Los demás miembros aún no tienen este mensaje. Es posible que solo te lo hayan enviado a ti.

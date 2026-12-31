@@ -39,7 +39,7 @@ export const WordTile = ({
     })}
   >
     <CardHeader
-      title={mnemonicWord}
+      title={<span translate="no">{mnemonicWord}</span>}
       titleTypographyProps={{
         sx: {
           fontWeight: 700,
@@ -139,7 +139,7 @@ const HiddenWord = ({ mnemonicWord }: { mnemonicWord: THiddenMnemonicWord }) => 
             ---
           </Typography>
         ) : (
-          <Typography fontWeight={700} variant="body2" sx={{ wordBreak: 'break-word', lineHeight: 1.3 }}>
+          <Typography translate="no" fontWeight={700} variant="body2" sx={{ wordBreak: 'break-word', lineHeight: 1.3 }}>
             {mnemonicWord.name}
           </Typography>
         )}

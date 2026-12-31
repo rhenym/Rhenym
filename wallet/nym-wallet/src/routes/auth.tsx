@@ -22,8 +22,7 @@ export const AuthRoutes = () => {
 
   // back before the time ran out: no need to sign in
   React.useEffect(() => {
-    const saved = readSession();
-    if (saved) logIn(saved, true);
+    readSession((saved) => logIn(saved, true));
   }, []);
 
   const switchWindows = async () => {

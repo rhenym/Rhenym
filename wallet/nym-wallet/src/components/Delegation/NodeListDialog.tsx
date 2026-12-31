@@ -3,14 +3,17 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, ButtonBase, CircularProgress, Dialog, InputBase, Stack, Typography } from '@mui/material';
 import { ArrowBack, Search } from '@mui/icons-material';
 import {
+  checkNodeName,
   fetchNodeList,
   findNodes,
   type ListedNode,
+  namesakes,
   type NodeSort,
   type NodeSortKey,
   shortKey,
   sortNodes,
 } from 'src/api/nodeList';
+import type { Network } from 'src/types';
 import { TauriLink as Link } from 'src/components/TauriLinkWrapper';
 import { SimpleModal } from '../Modals/SimpleModal';
 import { NodeStats } from './NodeStats';
@@ -125,18 +128,27 @@ const Rows = ({ nodes, onPick }: { nodes: ListedNode[]; onPick: (node: ListedNod
 
 type NodeCardProps = {
   node: ListedNode;
+  network?: Network;
+  /** How many other nodes have a name that looks the same. */
+  twins: number;
   explorerUrl: string;
   onClose: () => void;
   onSelect: (node: ListedNode) => void;
 };
 
-const NodeCard = ({ node, explorerUrl, onClose, onSelect }: NodeCardProps) => {
+const NodeCard = ({ node, network, twins, explorerUrl, onClose, onSelect }: NodeCardProps) => {
+  const { data: check } = useQuery({
+    queryKey: ['node-name', network, node.key, node.id, node.name],
+    queryFn: () => checkNodeName(node, network),
+    staleTime: 60000,
+  });
   const place = [flag(node.country), node.city || node.country].filter(Boolean).join(' ');
   return (
     <SimpleModal
       open
       header="Select this node?"
-      okLabel="Select node"
+      okLabel={check ? 'Select node' : 'Checking the node…'}
+      okDisabled={!check || check.is === 'other'}
       onOk={async () => onSelect(node)}
       onClose={onClose}
       buttonFullWidth
@@ -152,6 +164,22 @@ const NodeCard = ({ node, explorerUrl, onClose, onSelect }: NodeCardProps) => {
         >
           {node.key}
         </Typography>
+        {check?.is === 'other' && (
+          <Alert severity="error" sx={{ mb: 1 }}>
+            <span>The Nym directory describes this key differently. Do not delegate to it from the list.</span>{' '}
+            <span>{`Name in the directory: ${check.name || '-'}`}</span>
+          </Alert>
+        )}
+        {check?.is === 'unknown' && (
+          <Alert severity="warning" sx={{ mb: 1 }}>
+            The name could not be checked with the Nym directory. Compare the key with the one the operator publishes.
+          </Alert>
+        )}
+        {check?.is !== 'other' && twins > 0 && (
+          <Alert severity="info" sx={{ mb: 1 }}>
+            {`Other nodes with this name: ${twins}. Anyone can choose any name, so compare the key.`}
+          </Alert>
+        )}
         {node.saturation > 1 && (
           <Alert severity="warning" sx={{ mb: 1 }}>
             This node is over saturated: the reward for each delegator is lower.
@@ -184,10 +212,15 @@ const NodeCard = ({ node, explorerUrl, onClose, onSelect }: NodeCardProps) => {
   );
 };
 
-type NodeListDialogProps = { explorerUrl: string; onClose: () => void; onSelect: (node: ListedNode) => void };
+type NodeListDialogProps = {
+  network?: Network;
+  explorerUrl: string;
+  onClose: () => void;
+  onSelect: (node: ListedNode) => void;
+};
 
 /** Nodes with their numbers, one line each. Only the bar with "Go back", the search and the headings stays put. */
-export const NodeListDialog = ({ explorerUrl, onClose, onSelect }: NodeListDialogProps) => {
+export const NodeListDialog = ({ network, explorerUrl, onClose, onSelect }: NodeListDialogProps) => {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<NodeSort>({ by: 'performance', down: true });
   const [picked, setPicked] = useState<ListedNode>();
@@ -298,7 +331,14 @@ export const NodeListDialog = ({ explorerUrl, onClose, onSelect }: NodeListDialo
       )}
       {!!nodes.length && <Rows nodes={nodes} onPick={setPicked} />}
       {picked && (
-        <NodeCard node={picked} explorerUrl={explorerUrl} onClose={() => setPicked(undefined)} onSelect={onSelect} />
+        <NodeCard
+          node={picked}
+          network={network}
+          twins={data ? namesakes(data, picked).length : 0}
+          explorerUrl={explorerUrl}
+          onClose={() => setPicked(undefined)}
+          onSelect={onSelect}
+        />
       )}
     </Dialog>
   );

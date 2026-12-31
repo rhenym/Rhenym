@@ -4,7 +4,7 @@
 export const D = 7, D_MAX = 12, D_ANCHOR = 60, EAGER = 3; // соседей держим, принимаем, у опорного; скольким шлём целиком сразу
 const MIN = 60000, DAY = 1440 * MIN;
 export const KEEP = 7 * DAY, KEEP_ANCHOR = 30 * DAY, LOG = 1500, LOG_ANCHOR = 6000, EV_MAX = 24000;
-const FULL = 10000, FUTURE = 2 * MIN, PART = 48000, KEYS = 100, HOLD = 40, WANT = 800;
+const FULL = 10000, FUTURE = 2 * MIN, AHEAD = 15 * MIN, PART = 48000, KEYS = 100, HOLD = 40, WANT = 800;
 const HEX = n => new RegExp(`^[0-9a-f]{${n}}$`), ID = HEX(24), PUB = HEX(64), KID = HEX(16), SIG = HEX(128);
 // Какие поля бывают в записях о составе. Лишнее поле, вложенный объект или слишком длинная строка — запись не берём.
 const str = n => s => typeof s === 'string' && s.length <= n, bit = x => x === 0 || x === 1, one = x => x === 1, nat = x => Number.isSafeInteger(x) && x >= 0;
@@ -18,7 +18,7 @@ const text = (s, n) => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}]/gu, '')
 
 /**
  * env: me, now(), rnd(), hash(строка) -> hex, sign(hex) -> sig, verify(pub, hex, sig), seal(key, obj) -> строка, open(key, строка) -> obj, newKey(),
- *      send(pub, msg) -> Promise, card(pub) -> строка | null, old(pub) -> true, если там версия без записей b, learn(строка, свой?) -> Promise<pub | null>, seek(pub) -> Promise<bool>, later(мс, f),
+ *      send(pub, msg) -> Promise, card(pub) -> строка | null, old(pub) -> true, если там версия без записей b, learn(строка, свой?) -> Promise<pub | null>, seek(pub, сам ли человек попросил) -> Promise<bool>, later(мс, f),
  *      event(ev, body) -> Promise, state(что изменилось), save(), getEv(id), putEv(ev), delEv(id), blob(id) -> Promise<Uint8Array | null>, gotBlob(id, bytes) -> Promise<bool>, parts(id) -> число частей, b64, unb64, sent(id), pause()
  */
 export class Mesh {
@@ -36,7 +36,7 @@ export class Mesh {
   admin(p) { return p === this.owner || (this.has(p) && this.val('a:' + p)?.adm === 1); }
   get members() { return this.cache ||= [this.owner, ...[...this.ops.values()].filter(o => o.o[0] === 'm' && o.v.st === 1 && o.o.slice(2) !== this.owner).map(o => o.o.slice(2))]; }
   get admins() { return this.members.filter(p => this.admin(p)); }
-  /** Опорные участники: их устройства почти всегда в сети, поэтому они ещё и место встречи. */
+  /** Опорные участники: их устройства почти всегда в сети, поэтому они ещё и место встречи. Назначает себя каждый сам, поэтому особого доверия к ним нет: см. calm. */
   get anchors() { return this.posts ||= [...this.ops.values()].filter(o => o.o[0] === 'h' && o.v.on === 1 && this.has(o.o.slice(2))).map(o => o.o.slice(2)); }
   // подпись человек меняет сам, а уникальное имя вписал тот, кто его принял: из записи самого человека его не берём
   name(p) { const n = this.val('n:' + p), m = this.val('m:' + p); return m && p !== this.owner ? { name: m.name, nick: n ? n.nick : m.nick } : n || m || null; }
@@ -47,7 +47,7 @@ export class Mesh {
   }
   banned(p) { const j = this.jail(p); return !!j && (!j.till || j.till > this.env.now()); }
   /** С какого времени человек в группе: более старое ему не отдаём, что бы он ни просил. */
-  floor(p) { const m = this.ops.get('m:' + p); return p !== this.owner && m?.v.st === 1 ? m.at - FUTURE : 0; }
+  floor(p) { const m = this.ops.get('m:' + p); return p !== this.owner && m?.v.st === 1 ? Math.min(m.at, this.env.now()) - FUTURE : 0; }
   get kid() { let best; for (const o of this.ops.values()) if (o.o[0] === 'k' && this.keys[o.o.slice(2)] && (!best || o.at > best.at || (o.at === best.at && o.o > best.o))) best = o; return best?.o.slice(2); }
 
   /* ---------- записи о составе и правах ---------- */
@@ -59,7 +59,8 @@ export class Mesh {
     if (t === 'm') return own || (k !== this.owner && (o.by !== k || (v.st === 0 && v.back === undefined && v.ban === undefined))); // о себе можно сказать только «я вышел»
     if (t === 'b') return k !== this.owner && o.by !== k; if (t === 'n' || t === 'h') return o.by === k; return t === 'k' || own;
   }
-  shape(o) { return this.form(o) && o.at <= this.env.now() + FUTURE; }
+  // часы у людей спешат: из-за нескольких минут состав от создателя и сообщения терять нельзя
+  shape(o) { return this.form(o) && o.at <= this.env.now() + AHEAD; }
   // право подписавшего: создатель может всё, администратор меняет состав и ключ, но не трогает других администраторов; участник может только выйти.
   // Смотрим на права сейчас: время в записи ставит сам подписавший, поэтому бывшему администратору не верим и задним числом
   right(o) {
@@ -121,7 +122,7 @@ export class Mesh {
   /** Новое событие: проверить, сохранить, показать, передать дальше. */
   async accept(e, from) {
     if (!e || !ID.test(e.i) || !PUB.test(e.a) || !Number.isInteger(e.ts) || !KID.test(e.k) || typeof e.c !== 'string' || e.c.length > EV_MAX || !SIG.test(e.s)) return false;
-    const w = this.want.get(e.i); if (w) this.want.delete(e.i); if (this.log.has(e.i)) return false; if (e.ts < this.cutoff() || e.ts > this.env.now() + FUTURE) return false;
+    const w = this.want.get(e.i); if (w) this.want.delete(e.i); if (this.log.has(e.i)) return false; if (e.ts < this.cutoff() || e.ts > this.env.now() + AHEAD) return false;
     const m = this.ops.get('m:' + e.a); if (!this.has(e.a) && !(m && e.ts < m.at && this.env.now() - m.at < DAY)) { if (!m) this.keep(e, from); return false; } // состав ещё не догрузился: подождём
     if (!this.env.verify(e.a, this.evHash(e), e.s)) return false; const key = this.keys[e.k]; if (!key) { this.keep(e, from); return false; }
     const t = this.env.now(), r = (this.rate.get(e.a) || []).filter(x => t - x < MIN); if (r.length >= 60) return false; r.push(t); this.rate.set(e.a, r); // один участник не завалит всех
@@ -176,6 +177,9 @@ export class Mesh {
     return this.tell(p, { z: 'i', hi: 1, d: this.digest(Math.max(this.since, n?.s || 0)), q: this.opsDigest(p), s: this.since, n: this.nb.size, ...(this.anchor && { a: 1 }), ...(this.thrifty && { f: 1 }), c: some(live, 4, this.env.rnd).map(q => this.env.card(q)), ...(m && { p: m }), ...x });
   }
   beatSoon(p) { if (this.beating) return; this.beating = 1; this.env.later(4000, () => { this.beating = 0; const q = p && this.nb.has(p) ? p : some(this.nb.keys(), 1, this.env.rnd)[0]; if (q) this.hello(q); }); }
+  scouts() { const e = this.env; return [...new Set([...some(this.anchors, 2, e.rnd), ...some(this.admins, 2, e.rnd), ...some(this.members, 4, e.rnd)])].filter(p => p !== e.me && !this.nb.has(p)); }
+  /** Сколько времени рядом нет ни одного отвечающего соседа. */
+  aloneFor() { return this.lost && ![...this.nb.values()].some(n => !n.miss || n.miss < 2) ? this.env.now() - this.lost : 0; }
   /** Раз в несколько секунд: найти соседей, проверить живых, добить своё неотправленное. */
   async tick() {
     const t = this.env.now(), e = this.env; if (this.val('x') || !this.has(e.me)) { this.nb.clear(); return; }
@@ -183,6 +187,7 @@ export class Mesh {
     if (this.last && t - this.last > 90000) this.wake(); this.last = t; // телефон спал
     for (const [p, n] of this.nb) if (n.miss >= 4) { this.nb.delete(p); (this.tired ||= new Map()).set(p, t); }
     for (const [p, at] of this.tired || []) if (t - at > 30 * MIN) this.tired.delete(p);
+    if ([...this.nb.values()].some(n => !(n.miss > 1))) this.lost = 0; else this.lost ||= t;
     const strong = [...this.nb.values()].filter(n => !n.leaf && !(n.miss > 1)).length, goal = Math.min(D, this.members.length - 1);
     const posts = this.anchors.filter(p => p !== e.me), lone = posts.length && !posts.some(p => this.nb.has(p)); // хотя бы один опорный среди соседей
     if ((strong < goal || lone) && t >= (this.seekAt || 0)) {
@@ -191,8 +196,8 @@ export class Mesh {
       if (strong < goal) { add(some(pool.slice(-12), goal - strong + 1, e.rnd)); if (pick.length < goal - strong + 2) add(some([...pool, ...this.members.filter(fit)], goal - strong + 2 - pick.length, e.rnd)); } // сначала те, кого соседи недавно видели в сети
       if (!pick.length && !strong && t > (this.againAt || 0)) { this.againAt = t + 30000; this.tired?.clear(); this.seekAt = t + 1000; } // остались одни: обходим всех заново
       for (const p of pick) { (this.trying ||= new Map()).set(p, t); this.hello(p, { r: 1 }); (this.tired ||= new Map()).set(p, t - (posts.includes(p) ? 29 : 26) * MIN); }
-      // знакомых адресов мало: ищем в каталоге имён опорных участников, администраторов и нескольких случайных людей
-      if ((pick.length < 2 || (lone && !posts.some(p => e.card(p)))) && t >= (this.findAt || 0)) { this.findAt = t + 2 * MIN; for (const p of new Set([...some(posts, 2, e.rnd), ...some(this.admins, 2, e.rnd), ...some(this.members, 4, e.rnd)])) if (p !== e.me && !this.nb.has(p)) e.seek(p).then(ok => { if (ok) { this.tired?.delete(p); this.pool.add(p); this.seekAt = 0; } }).catch(() => {}); }
+      // знакомых адресов мало: спрашиваем, где теперь опорные участники, администраторы и несколько случайных людей
+      if ((pick.length < 2 || (lone && !posts.some(p => e.card(p)))) && t >= (this.findAt || 0)) { this.findAt = t + 2 * MIN; for (const p of this.scouts()) e.seek(p).then(ok => { if (ok) { this.tired?.delete(p); this.pool.add(p); this.seekAt = 0; } }).catch(() => {}); }
     }
     if (t >= this.beat && this.nb.size) { this.beat = t + (1 + e.rnd() / 4) * (e.beat || 4 * MIN); for (const p of this.nb.keys()) this.hello(p); }
     for (const [p, n] of this.nb) if (n.miss && n.miss < 4 && t - n.asked > (n.miss > 1 ? 60000 : 25000)) this.hello(p);
@@ -202,7 +207,7 @@ export class Mesh {
   }
   async trim() { const c = this.env.now() - (this.anchor ? KEEP_ANCHOR : KEEP), max = this.anchor ? LOG_ANCHOR : LOG, ids = [...this.log].sort((a, b) => a[1] - b[1]); let over = ids.length - max, n = 0; for (const [i, ts] of ids) if (ts < c || over-- > 0) { this.log.delete(i); await this.env.delEv(i); n++; } if (n) { this.dig = null; this.env.save(); } }
   /** Связь появилась снова: соседей и их сведения проверяем сразу. */
-  wake() { this.beat = this.seekAt = this.findAt = 0; this.tired?.clear(); for (const n of this.nb.values()) { n.miss = 0; n.k = null; } }
+  wake() { this.beat = this.seekAt = this.findAt = this.lost = 0; this.tired?.clear(); for (const n of this.nb.values()) { n.miss = 0; n.k = null; } }
   isLate(p) { const n = this.nb.get(p); if (n) { n.miss = 0; n.at = this.env.now(); } }
 
   /** Письмо от участника. Оно пришло лично от from: это уже проверено снаружи. */
@@ -227,6 +232,8 @@ export class Mesh {
     else if (m.z === 'b') await this.onWantBlob(from, m);
     else if (m.z === 'p') await this.onPart(from, m);
   }
+  /** Кого из соседей не отпускаем: не больше трёх опорных, сначала администраторов. Иначе самозваные опорные заняли бы все места и отрезали бы телефон от остальных. */
+  calm() { return new Set([...this.nb].filter(([, x]) => x.anchor).map(([q]) => q).sort((a, b) => this.admin(b) - this.admin(a)).slice(0, 3)); }
   async onHello(from, m) {
     for (const c of (Array.isArray(m.c) ? m.c : []).slice(0, 5)) { const p = await this.env.learn(c, q => this.has(q)); if (p && p !== this.env.me) { this.pool.delete(p); this.pool.add(p); this.tired?.delete(p); } } if (this.pool.size > 80) for (const p of [...this.pool].slice(0, this.pool.size - 80)) this.pool.delete(p);
     let n = this.nb.get(from); const mine = this.trying?.has(from);
@@ -236,13 +243,13 @@ export class Mesh {
       if (busy && !((m.n || 0) < 2 && this.nb.size < max + 4)) { this.tell(from, { z: 'i', no: 1, c: some([...this.nb.keys()].filter(q => this.env.card(q)), 5, this.env.rnd).map(q => this.env.card(q)) }); return; }
       if (!m.r && !mine) { this.tell(from, { z: 'd' }); return; } n = { at: this.env.now(), miss: 0, lazy: [...this.nb.values()].filter(x => !x.lazy).length >= EAGER }; this.nb.set(from, n); this.trying?.delete(from); this.pool.add(from); this.tired?.delete(from);
     }
-    n.leaf = !!m.f; n.anchor = !!m.a; n.s = Number(m.s) || 0;
+    n.leaf = !!m.f; n.anchor = !!m.a && this.anchors.includes(from); n.s = Number(m.s) || 0;
     if (m.q !== undefined && m.q !== this.opsDigest(from)) n.k = null; // отстал от нас: прошлая отправка ключа могла пропасть, пока его не было в сети
     if (m.r || !m.re) this.hello(from, { re: 1 }).then(() => { n.miss = 0; });
     const d = m.d !== undefined && m.d !== this.digest(Math.max(n.s, this.since)), q = m.q !== undefined && m.q !== this.opsDigest(from);
     if ((d || q) && this.env.now() - (n.listed || 0) > 8000) { n.listed = this.env.now(); const os = q ? this.listOps(from) : [{}]; this.tell(from, { z: 'l', ...(d && this.listLog(Math.max(n.s, this.floor(from)))), ...os[0], s: this.since }); for (const x of os.slice(1)) this.tell(from, { z: 'l', ...x }); }
     // лишних соседей отпускаем, начиная с тех, у кого их и так много
-    if (this.nb.size > (this.anchor ? D_ANCHOR : D_MAX) + 3) { const [p] = [...this.nb].filter(([q, x]) => q !== from && !x.anchor).sort((a, b) => b[1].at - a[1].at)[0] || []; if (p) { this.tell(p, { z: 'd' }); this.nb.delete(p); } }
+    if (this.nb.size > (this.anchor ? D_ANCHOR : D_MAX) + 3) { const kept = this.calm(), [p] = [...this.nb].filter(([q]) => q !== from && !kept.has(q)).sort((a, b) => b[1].at - a[1].at)[0] || []; if (p) { this.tell(p, { z: 'd' }); this.nb.delete(p); } }
   }
   async onList(from, m) {
     if (typeof m.l === 'string' && m.l.length <= LOG_ANCHOR * 10) {

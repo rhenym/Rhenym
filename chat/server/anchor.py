@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Опорный участник Rhenym: держит страницу чата в браузере без экрана и принимает команды программы rhenym-anchor.
 Портов наружу не открывает: браузер управляется через канал, команды приходят через файл-сокет на этой же машине."""
-import json, os, queue, re, signal, socket, subprocess, sys, threading, time
+import json, os, queue, re, shutil, signal, socket, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get('RHENYM_DATA', '/var/lib/rhenym-anchor')
@@ -12,9 +12,13 @@ NAME = re.compile(r'^[a-z]{5}-[a-z]{5}-\d\d$')
 FLAGS = ('--headless=new --no-first-run --no-default-browser-check --disable-gpu --disable-extensions --disable-sync --disable-component-update '
          '--disable-background-networking --disable-default-apps --disable-breakpad --mute-audio --password-store=basic --disable-dev-shm-usage '
          '--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows '
-         '--js-flags=--max-old-space-size=512 --remote-debugging-pipe').split()
+         '--js-flags=--max-old-space-size=512 --disk-cache-size=50000000 --remote-debugging-pipe').split()
 # браузеру незачем разговаривать с Google
 FLAGS.append('--host-resolver-rules=' + ', '.join(f'MAP {d} ~NOTFOUND' for d in ('*.google.com', '*.googleapis.com', '*.gstatic.com', '*.gvt1.com')))
+
+
+# место на диске нужнее ноде: сверх этих пределов опорный участник останавливается
+LIMIT, SPARE = 4_000_000_000, 1_000_000_000
 
 
 def log(*a):
@@ -99,6 +103,20 @@ class Browser:
         return self.js(f'anchor.{name}({", ".join(json.dumps(x) for x in a)})', timeout)
 
 
+def crowded():
+    """Почему сейчас нельзя работать, или пустая строка."""
+    if shutil.disk_usage(DATA).free < SPARE:
+        return 'на диске меньше 1 ГБ свободного места'
+    size = 0
+    for d, _, fs in os.walk(DATA):
+        for f in fs:
+            try:
+                size += os.lstat(os.path.join(d, f)).st_blocks * 512
+            except OSError:
+                pass
+    return 'данные заняли больше 4 ГБ' if size > LIMIT else ''
+
+
 def secret(name, make):
     path = os.path.join(DATA, name)
     if not os.path.exists(path):
@@ -174,6 +192,10 @@ def serve(b):
 
 def main():
     os.umask(0o077)
+    why = crowded()
+    if why:
+        time.sleep(600)  # служба запустит нас снова: не чаще раза в десять минут
+        raise RuntimeError(why)
     b = Browser()
 
     def stop(*_):
@@ -185,9 +207,14 @@ def main():
         b.fn('start', secret('phrase.txt', lambda: b.fn('phrase')), trusted(), timeout=180)
         threading.Thread(target=serve, args=(b,), daemon=True).start()
         log('Запущено, имя', b.fn('status')['name'])
-        was, bad = None, 0
+        was, bad, seen = None, 0, time.monotonic()
         while True:
             time.sleep(30)
+            if time.monotonic() - seen > 600:
+                seen = time.monotonic()
+                why = crowded()
+                if why:
+                    raise RuntimeError(why)
             if b.p.poll() is not None:
                 raise RuntimeError('браузер закрылся')
             try:

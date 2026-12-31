@@ -52,6 +52,7 @@ export const text = {
   months: 'Months',
   opensUntil: (date: string) => `The chat will be open until ${date}.`,
   afterTrial: 'The paid time starts when the trial ends.',
+  payPublic: 'The transfer is recorded on the public blockchain: anyone can see that your address paid for the chat.',
   pay: (amount: string) => `Pay ${amount} NYM`,
   purpose: (days: number) => `Payment to the developer: the chat for ${days} days.`,
   unknown: 'no answer',

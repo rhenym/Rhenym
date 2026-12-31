@@ -1,4 +1,5 @@
 import type { Network } from 'src/types';
+import { findExplorerNymNodeByIdentity, getNodeStatusBaseUrl } from './nodeStatus';
 
 const NODES_URL = 'https://api.nym.spectredao.net/api/v1/nodes';
 const PAGE_SIZE = 200;
@@ -45,6 +46,11 @@ const clean = (value: unknown, max: number) =>
         .slice(0, max)
     : '';
 
+const nameOf = (value: unknown) => {
+  const name = clean(value, 60);
+  return name === 'N/A' ? '' : name; // so the servers mark a node without a name
+};
+
 /** The answer comes from outside, so nothing in it is trusted to have the right shape. */
 export const readNode = (raw: any): ListedNode | undefined => {
   const key = raw?.identity_key;
@@ -56,7 +62,7 @@ export const readNode = (raw: any): ListedNode | undefined => {
   return {
     id: raw.node_id,
     key,
-    name: clean(raw.self_description?.moniker, 60),
+    name: nameOf(raw.self_description?.moniker),
     country: /^[A-Z]{2}$/.test(country) ? country : '',
     city: clean(raw.geoip?.city, 40),
     gateway: Boolean(role?.entry || role?.exit_nr || role?.exit_ipr),
@@ -116,6 +122,56 @@ export const fetchNodeList = async (fresh = false): Promise<ListedNode[]> => {
 };
 
 export const hasNodeList = (network?: Network) => network === 'MAINNET';
+
+// letters of other alphabets that look like Latin ones
+const TWINS: Record<string, string> = Object.fromEntries(
+  [...'аa вb еe кk мm нh оo рp сc тt уy хx іi јj ѕs αa εe ιi κk νv οo ρp τt υu χx'.split(' ')].map((p) => [
+    p.slice(0, -1),
+    p.slice(-1),
+  ]),
+);
+/** What a name looks like at a glance: without case, spaces and signs. */
+export const nameLook = (name: string) =>
+  [...name.normalize('NFKC').toLowerCase()]
+    .map((c) => TWINS[c] ?? c)
+    .join('')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+
+/** Other nodes whose name looks the same. Anyone can give a node any name, so only the key tells them apart. */
+export const namesakes = (nodes: ListedNode[], node: ListedNode): ListedNode[] => {
+  const look = nameLook(node.name);
+  return look ? nodes.filter((other) => other.key !== node.key && nameLook(other.name) === look) : [];
+};
+
+export type NodeNameCheck = { is: 'same' } | { is: 'other'; name: string } | { is: 'unknown' };
+
+/**
+ * The list comes from one third-party server, which could put a well-known name on another node.
+ * Nym's own directory is asked about the same key: to fool the user both would have to lie.
+ */
+export const checkNodeName = async (node: ListedNode, network?: Network): Promise<NodeNameCheck> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((done) => {
+    timer = setTimeout(done, 20000, null);
+  });
+  try {
+    const row = await Promise.race([
+      findExplorerNymNodeByIdentity(network, getNodeStatusBaseUrl(network), node.key),
+      timeout,
+    ]);
+    if (!row) return { is: 'unknown' };
+    const name = nameOf(row.description?.moniker);
+    if (Number(row.node_id) !== node.id) return { is: 'other', name };
+    // without a name the list shows the number, and that has just been checked; the directory makes up names for such nodes
+    if (!node.name || name === node.name) return { is: 'same' };
+    // the directory may simply have no description of the node yet
+    return name ? { is: 'other', name } : { is: 'unknown' };
+  } catch {
+    return { is: 'unknown' };
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 export const shortKey = (key: string) => `${key.slice(0, 4)}…${key.slice(-4)}`;
 

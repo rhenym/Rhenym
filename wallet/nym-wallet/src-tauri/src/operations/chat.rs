@@ -35,8 +35,8 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
 use std::str::FromStr;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use zeroize::Zeroizing;
 
 /// Where people can send NYM to open the chat. If it is not a valid address, that option is not offered.
@@ -438,9 +438,31 @@ pub(crate) async fn stake_withdrawn(state: &tauri::State<'_, WalletState>) {
     }
 }
 
-/// Set once the owner of the account has typed its phrase to delete the profile. A request to go on
-/// comes back through the chat, and other apps could imitate that one.
-static REMOVAL_CONFIRMED: AtomicBool = AtomicBool::new(false);
+/// When the owner of the account typed its phrase to delete the profile. A request to go on comes back
+/// through the chat, and other apps could imitate that one.
+static REMOVAL_CONFIRMED: Mutex<Option<Confirmed>> = Mutex::new(None);
+
+/// How long the chat has to erase its part. After that the phrase has to be typed again.
+const REMOVAL_TIME: Duration = Duration::from_secs(10 * 60);
+
+/// Both clocks are watched: the first one stands still while the phone sleeps, the second can be moved.
+struct Confirmed(Instant, SystemTime);
+
+impl Confirmed {
+    fn now() -> Self {
+        Self(Instant::now(), SystemTime::now())
+    }
+
+    fn holds(&self) -> bool {
+        self.0.elapsed() < REMOVAL_TIME && self.1.elapsed().is_ok_and(|time| time < REMOVAL_TIME)
+    }
+}
+
+fn removal() -> MutexGuard<'static, Option<Confirmed>> {
+    REMOVAL_CONFIRMED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+}
 
 /// Whether this is the phrase of the account that is signed in. If so, the profile may be deleted.
 #[tauri::command]
@@ -453,7 +475,7 @@ pub async fn confirm_profile_removal(
         Some(typed) => typed.phrase() == state.read().await.chat_keys()?.phrase(),
         None => false,
     };
-    REMOVAL_CONFIRMED.store(same, Ordering::SeqCst);
+    *removal() = same.then(Confirmed::now);
     Ok(same)
 }
 
@@ -461,7 +483,7 @@ pub async fn confirm_profile_removal(
 /// signing in again with the same phrase must not reset them.
 #[tauri::command]
 pub async fn remove_profile() -> Result<bool, BackendError> {
-    if !REMOVAL_CONFIRMED.swap(false, Ordering::SeqCst) {
+    if !removal().take().is_some_and(|confirmed| confirmed.holds()) {
         return Ok(false);
     }
     remove_pass();
@@ -738,6 +760,23 @@ mod tests {
             bonded: MIN_UNYM - 1
         }
         .enough());
+    }
+
+    #[test]
+    fn a_confirmed_removal_does_not_hold_forever() {
+        let ago = |secs| Duration::from_secs(secs);
+        let confirmed = |real, wall| {
+            Confirmed(
+                Instant::now().checked_sub(ago(real)).unwrap(),
+                SystemTime::now() - ago(wall),
+            )
+            .holds()
+        };
+        assert!(Confirmed::now().holds());
+        assert!(confirmed(60, 60));
+        // the phone slept: only the wall clock went on
+        assert!(!confirmed(5, 3_600));
+        assert!(!Confirmed(Instant::now(), SystemTime::now() + ago(3_600)).holds());
     }
 
     #[test]

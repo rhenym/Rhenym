@@ -485,6 +485,7 @@ export const Delegation: FC = () => {
       {search === '?help' && <DelegationHelp onClose={() => navigate(-1)} />}
       {search === '?nodes' && hasNodeList(network) && (
         <NodeListDialog
+          network={network}
           explorerUrl={urls(network).networkExplorer}
           onClose={() => navigate(-1)}
           onSelect={({ key, id }) => {

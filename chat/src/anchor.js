@@ -33,7 +33,7 @@ window.anchor = {
   phrase: () => C.newPhrase(),
   async start(phrase, names, o = {}) {
     if (core) return true; setLang('ru'); trust = names || []; C.checkPhrase(phrase); const id = C.identity(phrase); db.use('anchor-' + id.pub.slice(0, 16)); const old = await findMine(id.pub).catch(() => null);
-    core = new Core(phrase, () => {}); core.trusted = p => mine(p); await core.load({ name: await C.nameOf(id.pub, 0), variant: 0, nick: 'Опорный сервер', findable: true, lastAt: old?.at || 0 }); core.start(!o.full); setInterval(care, TEST ? 1000 : 15000); return true;
+    core = new Core(phrase, () => {}); core.trusted = p => mine(p); core.auto = true; await core.load({ name: await C.nameOf(id.pub, 0), variant: 0, nick: 'Опорный сервер', findable: true, lastAt: old?.at || 0 }); core.start(!o.full); setInterval(care, TEST ? 1000 : 15000); return true;
   },
   trust(names) { trust = names.map(nameOk); for (const n in core?.me.pins || {}) if (!trust.includes(n)) delete core.me.pins[n]; care(); return trust; },
   join(n) { n = nameOk(n); if (find(n)?.state === 'ok') return 'Уже в этой группе'; wish[n] = 0; setTimeout(care, 100); return 'Просьба отправлена'; },

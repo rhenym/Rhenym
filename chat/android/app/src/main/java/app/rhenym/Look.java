@@ -28,7 +28,7 @@ public final class Look {
     l = Locale.getDefault().getLanguage(); return LANGS.contains(l) ? l : l.equals("uk") || l.equals("be") ? "ru" : "en";
   }
   /** Перевод строки, которую показывает сам Android. Порядок: английский, испанский, немецкий, французский, арабский, китайский. */
-  static String t(Context c, String ru) { int i = LANGS.indexOf(lang(c)); String[] all = WORDS.get(ru); return i < 1 || all == null ? ru : all[i - 1]; }
+  public static String t(Context c, String ru) { int i = LANGS.indexOf(lang(c)); String[] all = WORDS.get(ru); return i < 1 || all == null ? ru : all[i - 1]; }
   private static final Map<String, String[]> WORDS = new HashMap<>();
   private static void add(String ru, String... all) { WORDS.put(ru, all); }
   static {
@@ -43,6 +43,11 @@ public final class Look {
     add("Сообщения", "Messages", "Mensajes", "Nachrichten", "Messages", "الرسائل", "消息");
     add("Rhenym на связи", "Rhenym is connected", "Rhenym está conectado", "Rhenym ist verbunden", "Rhenym est connecté", "Rhenym متصل", "Rhenym 已连接");
     add("Сообщения приходят через Nym", "Messages arrive through Nym", "Los mensajes llegan por Nym", "Nachrichten kommen über Nym an", "Les messages arrivent par Nym", "تصل الرسائل عبر Nym", "消息通过 Nym 送达");
+    add("Вход в Rhenym", "Sign in to Rhenym", "Entrar en Rhenym", "Bei Rhenym anmelden", "Connexion à Rhenym", "الدخول إلى Rhenym", "登录 Rhenym");
+    add("Кошелёк закрыт", "The wallet is locked", "La cartera está bloqueada", "Die Wallet ist gesperrt", "Le portefeuille est verrouillé", "المحفظة مقفلة", "钱包已锁定");
+    add("Подтвердите, что это вы", "Confirm that it is you", "Confirma que eres tú", "Bestätige, dass du es bist", "Confirmez que c'est bien vous", "أكّد أنك أنت", "请确认是您本人");
+    add("Открыть", "Unlock", "Desbloquear", "Entsperren", "Déverrouiller", "فتح", "解锁");
+    add("Войти по паролю или фразе", "Use the password or recovery phrase", "Usar la contraseña o la frase", "Passwort oder Phrase verwenden", "Utiliser le mot de passe ou la phrase", "استخدام كلمة المرور أو العبارة", "使用密码或助记词");
     add("Чат закрыт. Откройте приложение и проверьте доступ", "The chat is closed. Open the app and check your access", "El chat está cerrado. Abre la aplicación y comprueba el acceso", "Der Chat ist geschlossen. Öffne die App und prüfe den Zugang", "Le chat est fermé. Ouvrez l'application et vérifiez l'accès", "الدردشة مغلقة. افتح التطبيق وتحقق من الوصول", "聊天已关闭。请打开应用检查访问权限");
   }
 }

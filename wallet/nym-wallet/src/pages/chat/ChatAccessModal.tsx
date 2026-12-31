@@ -125,6 +125,9 @@ const Payment = ({ access, onPay }: { access: ChatAccess; onPay: (months: number
           {text.afterTrial}
         </Typography>
       )}
+      <Typography variant="body2" color="text.secondary">
+        {text.payPublic}
+      </Typography>
       <Button variant="contained" fullWidth onClick={() => onPay(months)} sx={{ mt: 1.5 }}>
         {text.pay(formatNym(months * access.minimum))}
       </Button>

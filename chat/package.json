@@ -1,6 +1,6 @@
 {
   "name": "rhenym",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "description": "Rhenym: чат через микснет Nym",
   "main": "index.js",
   "scripts": {

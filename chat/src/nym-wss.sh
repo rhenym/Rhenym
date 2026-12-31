@@ -37,13 +37,18 @@ say "Домен: $name" "Domain: $name"
 
 # 3. certificate and nginx in front of the node; whatever already works stays as it is
 works() { up --resolve "$name:$port:127.0.0.1" "https://$name:$port/"; }
-if ufw status 2>/dev/null | grep -q '^Status: active'; then for p in 80 "$port"; do ufw allow "$p/tcp" >/dev/null; done; fi
+# порты открываем только теперь, когда нода и домен проверены; если дальше что-то не выйдет, те, что открыли мы, закрываем
+opened=()
+gate() { ufw status 2>/dev/null | grep -q '^Status: active' || return 0; for p in 80 "$port"; do ufw status | grep -qE "^$p(/tcp)? +ALLOW" || { ufw allow "$p/tcp" >/dev/null && opened+=("$p"); }; done; }
+shut() { for p in "${opened[@]}"; do ufw delete allow "$p/tcp" >/dev/null; done; opened=(); }
+trap shut EXIT; gate
 if ! works; then
   say "Ставим nginx и сертификат…" "Installing nginx and the certificate…"
   { apt-get update -q && apt-get install -yq nginx certbot python3-certbot-nginx; } </dev/null >/dev/null 2>&1 || stop "nginx или certbot не установились" "nginx or certbot did not install"
   site=/etc/nginx/conf.d/rhenym-wss.conf; live=/etc/letsencrypt/live/$name
   nginx -t 2>/dev/null || stop "в настройках nginx уже есть ошибка, её покажет команда: nginx -t" "nginx already has an error in its config, see: nginx -t"
   systemctl enable -q --now nginx || stop "nginx не запустился, возможно, порт 80 занят другой программой" "nginx did not start, port 80 may be in use"
+  say "Сертификат выдаёт Let's Encrypt. Продолжая, вы принимаете его условия: https://letsencrypt.org/repository/ . Отменить: Ctrl+C в течение 10 секунд" "The certificate comes from Let's Encrypt. By going on you accept its terms: https://letsencrypt.org/repository/ . To cancel, press Ctrl+C within 10 seconds"; sleep "${PAUSE:-10}"
   { [ -s "$live/fullchain.pem" ] && openssl x509 -checkend 86400 -noout -in "$live/fullchain.pem" >/dev/null 2>&1; } || certbot certonly --nginx -n --keep-until-expiring --agree-tos --register-unsafely-without-email -d "$name" </dev/null || stop "сертификат не выдан. Откройте порт 80 в панели хостинга и повторите" "no certificate. Open port 80 at your hosting provider and try again"
   mkdir -p /etc/letsencrypt/renewal-hooks/deploy; printf '#!/bin/sh\nsystemctl reload nginx\n' >/etc/letsencrypt/renewal-hooks/deploy/rhenym-wss; chmod 755 /etc/letsencrypt/renewal-hooks/deploy/rhenym-wss
   if [ ! -e "$site" ] && nginx -T 2>/dev/null | grep -qE "^\s*listen\s+(\S*:)?$port\b"; then
@@ -55,6 +60,8 @@ if ! works; then
 server {
     listen $port ssl; $v6
     server_name $name;
+    access_log off;
+    error_log /dev/null crit;
     ssl_certificate $live/fullchain.pem;
     ssl_certificate_key $live/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -87,4 +94,5 @@ if ! told; then
   if ! systemctl is-active -q "$svc"; then back; systemctl restart "$svc"; stop "нода не запустилась, прежние настройки возвращены" "the node did not start, its config is restored"; fi
   told || stop "нода работает, но не объявила домен или порт. Уберите --hostname и --announce-wss-port из $unit" "the node runs but does not announce the domain or port. Remove --hostname and --announce-wss-port from $unit"
 fi
+trap - EXIT
 echo; say "ГОТОВО: wss://$name:$port. Порты 80 и $port должны быть открыты и в панели хостинга" "DONE: wss://$name:$port. Ports 80 and $port must be open at your hosting provider too"

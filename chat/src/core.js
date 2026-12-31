@@ -9,6 +9,7 @@ import { Mesh } from './mesh.js';
 import { store } from './store.js';
 import { isSticker, stickerName, REACTIONS } from './stickers.js';
 import { loc } from './i18n.js';
+import { same, print } from './same.js';
 import { loadNames, Mixnet, publish, publishCard, hideCard, findName, findMine, pickNode, loadNodes } from './net.js';
 
 const now = () => Math.floor(Date.now() / 1000), RETRY = [TEST ? 3 : 45, 300, 1800, 10800, 43200], RETRY_PART = TEST ? [3, 3, 3, 3, 3] : [90, 300, 900, 3600, 10800], RETRY_IMG = [300, 900, 3600, 10800, 43200];
@@ -16,7 +17,7 @@ const PING = TEST ? [0, 300, 600] : [0, 7000, 14000, 21000], PING_WAIT = TEST ? 
 export const away = () => document.hidden || !!globalThis.__away;
 export const MAX = 4000, MAX_GROUP = MAX_MESH, IMG_MAX = 120000, IMG_MAX_GROUP = 60000, FACE_MAX = 9000;
 const banText = till => Number.isFinite(till) && till > 0 ? `Вас заблокировали в этой группе до ${new Date(till).toLocaleString(loc(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}` : 'Вас заблокировали в этой группе';
-const VER = 18; // версия протокола: по ней видно, что собеседник обновился
+const VER = 20; // версия протокола: по ней видно, что собеседник обновился
 const HOPS = 4;
 const ID = /^[0-9a-f]{24}$/, GID = /^[0-9a-f]{32}$/, REQS = 50, ROAM = 12, nap = () => new Promise(r => setTimeout(r));
 const line = (s, n) => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, n) : '';
@@ -104,7 +105,7 @@ export class Core {
       }
       this.state = s; if (s === 'online') { this.wake(); this.renew(); this.flush(); this.check(); this.meshTick(); } this.changed();
     });
-    this.net.eco = !!eco; if (still) { this.net.start = () => {}; return; } this.net.start(); this.tick = setInterval(() => { this.trace(); this.flush(); this.rove(); this.unban(); this.announce(); this.meshTick(); if ((this.health === 'ok' && (Date.now() - Math.max(this.lastIn || 0, this.checked || 0) > 120000 || this.silent())) || (this.health === 'bad' && Date.now() - this.checked > 300000)) this.check(); }, TEST ? 1000 : 15000);
+    this.net.eco = !!eco; if (still) { this.net.start = () => {}; return; } this.net.start(); this.tick = setInterval(() => { this.trace(); this.flush(); this.rove(); this.unban(); this.announce(); this.meshTick(); this.compare().catch(() => {}); if ((this.health === 'ok' && (Date.now() - Math.max(this.lastIn || 0, this.checked || 0) > 120000 || this.silent())) || (this.health === 'bad' && Date.now() - this.checked > 300000)) this.check(); }, TEST ? 1000 : 15000);
   }
   // Проверка связи: письмо самому себе через весь микснет. «Подключено» ещё не значит, что нода пропускает сообщения.
   async check() {
@@ -234,15 +235,21 @@ export class Core {
     else if (!d && this.me.findable) { this.me.published = false; this.publish(); } // время в открытой карточке не трогаем: по нему было видно, когда мы запускали приложение
   }
   async publish() {
+    const H = this.me.hide; if (H && !this.me.findable && Date.now() >= H.next && !this.hiding) { this.hiding = 1; this.hide(H.left).catch(() => {}).finally(() => { this.hiding = 0; }); }
     if (!this.me.card || !this.me.findable || this.me.published || this.busyPub) return;
     this.busyPub = true; const at = this.me.card.at;
     try { const n = await publishCard(this.me.card); if (n && this.me.findable && this.me.card.at === at) { this.me.published = true; await this.saveMe(); } } catch {} finally { this.busyPub = false; this.changed(); }
   }
   async setFindable(on) {
     this.me.findable = on; this.me.published = false;
-    if (on) { await this.saveMe(); if (this.me.card) await this.refreshCard(this.me.card.addr, true); return true; }
+    delete this.me.hide; if (on) { await this.saveMe(); if (this.me.card) await this.refreshCard(this.me.card.addr, true); return []; }
     this.me.lastAt = Math.max(now(), (this.me.lastAt || 0) + 1); await this.saveMe();
-    return (await hideCard(this.id, this.me.name, this.me.lastAt)) > 0;
+    return this.hide();
+  }
+  /** Убираем запись со всех серверов каталога. Возвращает те, что не подтвердили: им повторяем сами, неделю, не чаще раза в десять минут. */
+  async hide(urls) {
+    const at = this.me.lastAt, till = this.me.hide?.till || Date.now() + 7 * 86400000, left = await hideCard(this.id, this.me.name, at, urls); if (this.me.findable || this.me.lastAt !== at) return left;
+    if (left.length && Date.now() < till) this.me.hide = { left, till, next: Date.now() + (TEST ? 3000 : 600000) }; else delete this.me.hide; await this.saveMe(); this.changed(); return left;
   }
 
   /* ---------- контакты ---------- */
@@ -384,16 +391,17 @@ export class Core {
     await this.drop(p, m); this.flush();
   }
   bury(x) { this.me.gone.push(x); if (this.me.gone.length > 4000) this.me.gone.splice(0, 1000); }
-  async drop(p, m) {
+  /** mark: чужая рука стёрла ваши слова. Само сообщение уходит, но на его месте остаётся пометка. */
+  async drop(p, m, mark) {
     const k = this.thread(p), inc = this.chats[p].filter(x => !x.out && !x.sys), i = inc.indexOf(m); if (k.unread && i >= 0 && i >= inc.length - k.unread) k.unread--;
-    m.dead = 1; this.chats[p] = this.chats[p].filter(x => x !== m); this.bury('*:' + m.id); await this.wipe(m);
+    m.dead = 1; this.chats[p] = this.chats[p].flatMap(x => x !== m ? [x] : mark ? [{ id: C.hex(C.rnd(12)), sys: 1, ts: m.ts, body: mark }] : []); this.bury('*:' + m.id); await this.wipe(m);
     await this.saveChat(p); await this.saveMe(); this.changed();
   }
   async onDel(from, msg, ack) {
     if (!ID.test(msg.m)) return; const p = msg.g === undefined ? from : msg.g, g = msg.g !== undefined && Object.hasOwn(this.me.groups, p) && this.me.groups[p]; if (msg.g !== undefined && !g) return;
     const k = this.thread(p); if (!k) return ack();
     const l = this.chats[p].filter(x => x.id === msg.m && !x.sys), m = l.find(x => this.author(p, x) === from) || l[0];
-    if (m) { if (!g || this.boss(g, from) || from === (m.out ? this.id.pub : m.from)) await this.drop(p, m); }
+    if (m) { if (!g || this.boss(g, from) || from === (m.out ? this.id.pub : m.from)) await this.drop(p, m, m.out && from !== this.id.pub && (!g ? 'Собеседник удалил ваше сообщение' : from === g.owner ? 'Создатель группы удалил ваше сообщение' : 'Администратор удалил ваше сообщение')); }
     else if (!g || g.members.includes(from)) { this.bury(`${from}:${p}:${msg.m}`); await this.saveMe(); } // удаление обогнало само сообщение
     if (k.state !== 'req') ack();
   }
@@ -416,8 +424,35 @@ export class Core {
   tag(from, id) { return from.slice(0, 16) + ':' + id; }
   picKey(m) { return 'i' + C.label(this.id, m.ik || m.id); }
   async image(m) { const b = await db.get(this.picKey(m)); return b && C.unbox(this.id.store, b); }
-  async freshAddress(p, lazy) { // lazy: не чаще раза в минуту на человека, чтобы медленный каталог не держал очередь
-    const k = this.card(p), at = this.asked ||= {}; if (lazy && Date.now() - (at[p] || 0) < (TEST ? 1000 : 60000)) return 'same'; at[p] = Date.now(); if (lazy && !this.me.findable) return 'same'; try { const f = await findMine(p, lazy); /* само приложение спрашивает одно случайное реле, и только если мы сами есть в каталоге */ if (!f) return 'hidden'; if (f.at > k.at) { await this.setCard(f); return 'new'; } return 'same'; } catch { return 'error'; } }
+  /** Собеседник сменил ноду, а мы об этом не узнали. Само приложение спрашивает только через Nym и только тех, кто состоит с ним и с нами в одной группе:
+   *  они и так знают, что мы знакомы. Каталог видит наш IP и кого мы ищем, поэтому туда обращаемся лишь по нажатию (auto — опорный сервер, нажимать там некому). */
+  async freshAddress(p, lazy) {
+    const at = this.asked ||= {}; if (lazy && Date.now() - (at[p] || 0) < (TEST ? 1000 : 60000)) return 'same'; at[p] = Date.now();
+    const was = this.card(p)?.at || 0, n = await this.askAround(p); if (lazy && !this.auto) return 'same';
+    if (!lazy && n) for (let i = 0; i < 16; i++) { await new Promise(r => setTimeout(r, TEST ? 100 : 500)); if ((this.card(p)?.at || 0) > was) return 'new'; } // знакомые ответили: каталог не нужен
+    try { const f = await findMine(p, true); if (!f) return 'hidden'; if (f.at > (this.card(p)?.at || 0)) { await this.setCard(f); this.back(p); return 'new'; } return 'same'; } catch { return 'error'; }
+  }
+  /** Общие группы с этим человеком: только в них о нём можно спрашивать и отвечать. */
+  shared(p, q) { return this.groups.some(g => g.state === 'ok' && [p, q].every(x => g.mesh ? this.web(g.id)?.has(x) : g.members.includes(x))); }
+  async askAround(p) {
+    const near = new Set(Object.values(this.webs || {}).flatMap(w => [...w.nb.keys()])), all = new Set(this.groups.filter(g => g.state === 'ok').flatMap(g => g.members)), t = Date.now();
+    const fit = [...all].filter(q => q !== p && q !== this.id.pub && (this.me.vers[q] || 0) >= 19 && this.card(q) && this.me.contacts[q]?.state !== 'blocked' && this.shared(p, q));
+    const rank = q => (near.has(q) ? 2 : 0) + (t - (this.heard?.get(q) || 0) < 600000 ? 2 : 0) + Math.random(), who = fit.map(q => [rank(q), q]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]); if (!who.length) return 0;
+    const A = this.quests ||= new Map(); for (const [q, x] of A) if (t - x.t > 600000) A.delete(q); A.set(p, { t, who: new Set([...(A.get(p)?.who || []), ...who]) });
+    for (const q of who) await this.push(q, { t: 'wa', id: C.hex(C.rnd(12)), p, at: this.card(p)?.at || 0 }).catch(() => {}); return who.length;
+  }
+  async onAsk(from, msg) {
+    if (!/^[0-9a-f]{64}$/.test(msg.p) || msg.p === from || msg.p === this.id.pub || !this.shared(from, msg.p)) return; const c = this.card(msg.p); if (!c || !(c.at > msg.at)) return; // молчим и тогда, когда знаем не больше
+    const t = Date.now(), R = this.told ||= new Map(), l = (R.get(from) || []).filter(x => t - x < 60000); if (l.length >= 20) return; l.push(t); R.set(from, l); if (R.size > 500) R.delete(R.keys().next().value);
+    await this.push(from, { t: 'wb', id: C.hex(C.rnd(12)), c: C.b64(C.packCard(c)) }).catch(() => {});
+  }
+  async onTold(from, msg) {
+    let c; try { c = C.unpackCard(C.unb64(msg.c)); } catch { return; } const q = this.quests?.get(c.pub), k = this.card(c.pub); if (!q || Date.now() - q.t > 600000 || !q.who.has(from) || (k && c.at <= k.at)) return;
+    try { if (k && k.name === c.name && k.variant === c.variant) C.verifySig(c); else { if (q.slow) return; q.slow = 1; await C.verifyCard(c); } } catch { return; }
+    if (k) await this.setCard(c); else this.me.people[c.pub] = c; this.quests.delete(c.pub); this.back(c.pub); this.changed(); this.flush();
+  }
+  // адрес нашёлся: сетки могут снова позвать этого человека в соседи
+  back(p) { for (const w of Object.values(this.webs || {})) if (w.has(p)) { w.tired?.delete(p); w.pool.add(p); w.seekAt = 0; } }
   // ручная повторная отправка: сначала узнаём свежий адрес, потом отправляем то же сообщение (дубля у получателя не будет)
   async resend(p, m) {
     if (this.state !== 'online') throw Error('Сначала дождитесь подключения к Nym');
@@ -502,7 +537,7 @@ export class Core {
       card = c0; if (known) { await this.setCard(card); this.changed(); this.flush(); } else if (near) this.me.people[card.pub] = known = card;
     } catch {}
     if (!card || card.pub === this.id.pub) return;
-    if (known) this.from = card.pub;
+    if (known) { this.from = card.pub; const H = this.heard ||= new Map(); H.delete(card.pub); H.set(card.pub, Date.now()); if (H.size > 2000) H.delete(H.keys().next().value); }
     let up; const from = card.pub, id = String(msg.id || '');
     // человека ещё не приняли: молчим, иначе по ответу видно, что мы в сети
     const hush = this.me.contacts[from]?.state === 'req' && !['g', 'gj', 'gx', 'mj', 'mz'].includes(msg.t) && !this.groups.some(g => g.state === 'ok' && g.members.includes(from)), ack = async () => hush ? undefined : this.push(from, { t: 'ack', id, ...(up && { up }) }).catch(() => {});
@@ -517,6 +552,10 @@ export class Core {
     if (msg.t === 'mj') { if (await this.onWelcome(from, card, msg)) { await this.saveMe(); ack(); } return; }
     if (msg.t === 'mk') { const g = known && Object.hasOwn(this.me.groups, msg.g) && this.me.groups[msg.g]; if (g && g.owner === from && (g.gs ? C.groupKeyOk(g, msg.key, msg.ka) && msg.ka.at >= (g.ka?.at || 0) : /^[0-9a-f]{64}$/.test(msg.key))) { g.key = msg.key; if (g.gs) g.ka = { at: msg.ka.at, s: msg.ka.s }; g.said = g.open && this.me.findable ? 0 : 1; /* согласие могло прийти раньше ключа: свою карточку в запись группы вносим сами */ await this.saveMe(); } return ack(); }
     if (msg.t === 'card') return known && ack();
+    if (msg.t === 'gq') return known && this.onSame(from, msg);
+    if (msg.t === 'ga') return known && this.onSameTold(from, msg);
+    if (msg.t === 'wa') return known && this.onAsk(from, msg);
+    if (msg.t === 'wb') return known && this.onTold(from, msg);
     if (msg.t === 'av') { if (!known) return; await this.onFace(from, msg.img); return ack(); }
     if (msg.t === 'g') { if (!known) this.me.people[from] = card; if (await this.onGroup(from, msg)) { await this.saveMe(); this.changed(); ack(); } else if (!known) delete this.me.people[from]; return; }
     if (msg.t === 'gj') { if (await this.onJoin(from, card, msg)) ack(); return; }
@@ -545,7 +584,7 @@ export class Core {
       const file = cleanFile(msg.file), poll = !file && cleanPoll(msg.poll); if (file && !card && file.size > this.fileLimit(p)) return; if (file) { m.file = file; m.ik = C.hex(C.rnd(8)); } if (poll) m.poll = poll; if (file || poll) m.body = ''; else if (m.img ? msg.sk === 1 : isSticker(msg.sk)) { m.sk = msg.sk; m.body = ''; }
       const pay = !file && !poll && !m.img && !m.sk && cleanPay(msg.pay); if (pay) { m.pay = pay; m.body = ''; if (pay.k === 'req' && p === from) this.me.contacts[p].pay = { to: pay.to, at: Date.now() }; }
       if (msg.re && ID.test(msg.re.i) && /^[0-9a-f]{64}$/.test(msg.re.w) && typeof msg.re.x === 'string') { const o = chat.find(y => y.id === msg.re.i && !y.sys && this.author(p, y) === msg.re.w); m.re = { i: msg.re.i, w: msg.re.w, x: o ? this.preview(o).trim().slice(0, 140) : line(msg.re.x, 140), ...(!o && { u: 1 }) }; } // чужие слова берём из своей переписки; если их там нет, помечаем цитату
-      if (msg.fw) m.fw = 1;
+      if (msg.fw) m.fw = 1; if (m.from && card && !k.mesh) m.hx = print(msg);
       if (!m.img && !m.body && !file && !poll && !m.sk && !m.pay) return; if (!m.out) this.onNew?.();
       chat.push(m); chat.sort((a, b) => a.ts - b.ts); this.payDone(p, m);
       if (!m.out && (this.open !== p || away())) k.unread++;
@@ -645,4 +684,4 @@ export class Core {
 // pw === null: вход без пароля, ключ лежит рядом с фразой и защищает только от случайного взгляда в файлы
 export async function saveVault(phrase, pw) { if (pw === null) { const auto = C.rnd(32); return db.put('vault', { auto, data: C.box(auto, phrase) }); } const salt = C.rnd(16); await db.put('vault', { salt, data: C.box(await C.passKey(pw, salt), phrase) }); }
 export async function openVault(pw) { const v = await db.get('vault'); return C.unbox(v.auto || await C.passKey(pw, v.salt), v.data); }
-Object.assign(Core.prototype, store, files, polls, pays, big, { findCard: findName, payId: () => C.hex(C.rnd(12)) });
+Object.assign(Core.prototype, store, files, polls, pays, big, same, { findCard: findName, payId: () => C.hex(C.rnd(12)) });

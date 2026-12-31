@@ -687,3 +687,20 @@ invites you to a group. Its members will see your name and signature.
 received {0}
 quote not verified
 and {0} more
+The new address is looked up in the directory, which will see your IP and who you are looking for.
+Find members
+Found, connecting
+Nobody found. Try again later
+The group is not responding: its members may have changed nodes. Addresses are looked up in the directory, which will see your IP and who you are looking for.
+The other person deleted your message
+The group creator deleted your message
+An administrator deleted your message
+Became an anchor member: {0}
+Anchor members: {0}
+Directory servers that did not answer: {0} of {1}. The entry may still be there; the app will try again by itself.
+This is a program
+program
+A file like this can run anything on your device. Save it only if you were expecting it from this person.
+Save anyway
+This message is different for: {0}
+Other members do not have this message yet. It may have been sent only to you.

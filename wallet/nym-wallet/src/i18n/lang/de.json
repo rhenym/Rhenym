@@ -862,6 +862,9 @@
   "What this app adds": "Was diese App dazugibt",
   "What to keep in mind": "Was zu beachten ist",
   "If the app stays minimised or closed longer than this, it asks for your password or recovery phrase again. Messages keep arriving.": "Bleibt die App länger minimiert oder geschlossen, fragt sie erneut nach Passwort oder Wiederherstellungsphrase. Nachrichten kommen weiter an.",
+  "Fingerprint when coming back": "Fingerabdruck beim Zurückkehren",
+  "Set up a screen lock in the settings of your phone first.": "Richte zuerst eine Displaysperre in den Einstellungen des Telefons ein.",
+  "If the app was out of sight for more than a minute, the wallet opens with your fingerprint or the screen lock of your phone. The chat opens without it.": "War die App länger als eine Minute nicht auf dem Bildschirm, öffnet sich die Wallet mit deinem Fingerabdruck oder der Displaysperre des Telefons. Der Chat öffnet sich ohne.",
   "Whoever has your recovery phrase or your unlocked phone sees everything.": "Wer deine Wiederherstellungsphrase oder dein entsperrtes Telefon hat, sieht alles.",
   "Whoever has your recovery phrase or your unlocked phone sees everything. The app has not been audited independently.": "Wer deine Wiederherstellungsphrase oder dein entsperrtes Telefon hat, sieht alles. Die App wurde nicht unabhängig geprüft.",
   "Why encryption alone is not enough": "Warum Verschlüsselung allein nicht reicht",
@@ -988,5 +991,15 @@
   "Copy the command": "Befehl kopieren",
   "More about bonding and installing a node": "Mehr über Bonding und die Installation einer Node",
   "You have {0} NYM delegated, and a delegation can only be withdrawn as a whole. If it all sits on one node, all of it stays in place for 30 days. To keep the rest free, first make a separate delegation of {1} NYM to another node.": "Du hast {0} NYM delegiert, und eine Delegation lässt sich nur als Ganzes abziehen. Liegt alles auf einer Node, bleibt alles 30 Tage dort. Damit der Rest frei bleibt, delegiere zuerst {1} NYM gesondert an eine andere Node.",
-  "The blockchain knows this key as another node. Do not delegate to it from the list": "In der Blockchain gehört dieser Schlüssel zu einer anderen Node. Delegiere nicht aus der Liste an sie"
+  "The blockchain knows this key as another node. Do not delegate to it from the list": "In der Blockchain gehört dieser Schlüssel zu einer anderen Node. Delegiere nicht aus der Liste an sie",
+  "Checking the node…": "Node wird geprüft…",
+  "The Nym directory describes this key differently. Do not delegate to it from the list.": "Im Nym-Verzeichnis stehen zu diesem Schlüssel andere Angaben. Delegieren Sie nicht aus der Liste an diese Node.",
+  "Name in the directory: {0}": "Name im Verzeichnis: {0}",
+  "The name could not be checked with the Nym directory. Compare the key with the one the operator publishes.": "Der Name konnte nicht mit dem Nym-Verzeichnis abgeglichen werden. Vergleichen Sie den Schlüssel mit dem, den der Betreiber veröffentlicht.",
+  "Other nodes with this name: {0}. Anyone can choose any name, so compare the key.": "Andere Nodes mit diesem Namen: {0}. Jeder kann jeden Namen wählen, vergleichen Sie daher den Schlüssel.",
+  "The chat is erased, the wallet is not. Delete the profile once more.": "Der Chat ist gelöscht, die Wallet nicht. Löschen Sie das Profil noch einmal.",
+  "Some chats are still on the phone. To erase them, clear the data of the app in the Android settings.": "Einige Chats sind noch auf dem Telefon. Um sie zu löschen, leeren Sie die App-Daten in den Android-Einstellungen.",
+  "Not all directory servers answered: your chat name may still be found on some of them.": "Nicht alle Verzeichnisserver haben geantwortet: Auf einigen ist Ihr Chat-Name vielleicht noch zu finden.",
+  "The wallet is deleted": "Die Wallet ist gelöscht",
+  "The transfer is recorded on the public blockchain: anyone can see that your address paid for the chat.": "Die Überweisung steht in der öffentlichen Blockchain: Jeder kann sehen, dass Ihre Adresse für den Chat bezahlt hat."
 }

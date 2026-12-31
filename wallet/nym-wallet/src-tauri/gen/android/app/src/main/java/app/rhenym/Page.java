@@ -55,16 +55,20 @@ final class Page {
     if (a == null || a != act) return; if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
     if (pick != null) { pick.onReceiveValue(null); pick = null; } cam = null; toSave = null; act = null; ctx.setBaseContext(app);
   }
-  void key(String[] k) { key = k[0]; if (k[1] != null) address = k[1]; if (k[2] != null && !k[2].isEmpty()) paid = k[2]; if (k[3] != null) screen = k[3]; only = ChatActivity.settings(k); fresh = true; last = android.os.SystemClock.elapsedRealtime(); web.evaluateJavascript("window.__key&&window.__key()", null); }
+  void key(String[] k) { key = k[0]; if (k[1] != null) address = k[1]; if (k[2] != null && !k[2].isEmpty()) paid = k[2]; if (k[3] != null) screen = k[3]; only = ChatActivity.settings(k); fresh = met = true; last = android.os.SystemClock.elapsedRealtime(); web.evaluateJavascript("window.__key&&window.__key()", null); }
   /** Пока чат на экране, приложение не в фоне: по этой отметке кошелёк решает, пора ли закрыться (AutoLock.kt). */
   private final Runnable seen = new Runnable() { public void run() {
-    ui.removeCallbacks(this); last = android.os.SystemClock.elapsedRealtime(); try (FileOutputStream f = new FileOutputStream(new File(app.getDataDir(), "chat-seen"))) { f.write(String.valueOf(android.os.SystemClock.elapsedRealtime()).getBytes()); } catch (IOException e) { }
+    ui.removeCallbacks(this); met = true; last = android.os.SystemClock.elapsedRealtime(); try (FileOutputStream f = new FileOutputStream(new File(app.getDataDir(), "chat-seen"))) { f.write(String.valueOf(android.os.SystemClock.elapsedRealtime()).getBytes()); } catch (IOException e) { }
     if (shown) ui.postDelayed(this, 20000);
   } };
   /** Когда чат последний раз был на экране или его открыл кошелёк. */
   private volatile long last = android.os.SystemClock.elapsedRealtime();
+  /** Отметка выше настоящая. До этого процесс только запустился, и о прошлом знают лишь файлы. */
+  private volatile boolean met;
   /** Приложение вернулось позже срока, выбранного в кошельке: переписку не показываем, пока страница не спросит вход. */
   private void late() {
+    community.nymwallet.android.AutoLock lock = community.nymwallet.android.AutoLock.INSTANCE;
+    lock.returned(app, met ? Math.min(android.os.SystemClock.elapsedRealtime() - last, lock.away(app)) : lock.away(app));
     int m = community.nymwallet.android.AutoLock.INSTANCE.minutes(app); if (m == 0 || android.os.SystemClock.elapsedRealtime() - last < m * 60000L) return;
     // кошелёк за чатом тоже должен закрыться: само возвращение в чат не продлевает ему срок
     try { new File(app.getDataDir(), "wallet-late").createNewFile(); } catch (IOException e) { }
@@ -98,6 +102,7 @@ final class Page {
     // своё хранилище, отдельное от страницы кошелька; задаётся один раз на процесс
     if (Build.VERSION.SDK_INT >= 28 && !split) { WebView.setDataDirectorySuffix("chat"); split = true; }
     app = c; ctx = new MutableContextWrapper(c); web = new StayWebView(ctx); web.keep = prefs(c).getBoolean("stay", true);
+    web.setFilterTouchesWhenObscured(true); // нажатие сквозь чужое окно не засчитываем
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMediaPlaybackRequiresUserGesture(false);
     web.addJavascriptInterface(new Object() {
@@ -120,11 +125,7 @@ final class Page {
       @JavascriptInterface public void askFree() { ui.post(() -> { if (act != null) try { act.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + app.getPackageName()))); } catch (RuntimeException e) { toast("Откройте настройки батареи в телефоне"); } }); }
       @JavascriptInterface public void seen() { app.getSystemService(NotificationManager.class).cancel(2); }
       /** Сид-фраза в буфере: помечена секретной и стирается через минуту, если её не заменили другим текстом. */
-      @JavascriptInterface public void secret(String text) { ui.post(() -> {
-        ClipboardManager m = app.getSystemService(ClipboardManager.class); ClipData d = ClipData.newPlainText("", text); PersistableBundle b = new PersistableBundle(); b.putBoolean("android.content.extra.IS_SENSITIVE", true); d.getDescription().setExtras(b); m.setPrimaryClip(d);
-        boolean[] mine = { true }; ClipboardManager.OnPrimaryClipChangedListener l = () -> mine[0] = false; ui.postDelayed(() -> m.addPrimaryClipChangedListener(l), 500);
-        ui.postDelayed(() -> { m.removePrimaryClipChangedListener(l); if (mine[0]) try { if (Build.VERSION.SDK_INT >= 28) m.clearPrimaryClip(); else m.setPrimaryClip(ClipData.newPlainText("", "")); } catch (RuntimeException ignored) {} }, 60000);
-      }); }
+      @JavascriptInterface public void secret(String text) { ui.post(() -> community.nymwallet.android.Secret.INSTANCE.copy(app, text)); }
     }, "RhenymAndroid");
     web.addJavascriptInterface(new Object() {
       private long last;
@@ -164,6 +165,12 @@ final class Page {
       @JavascriptInterface public boolean unlocked() { boolean f = fresh; fresh = false; return f; }
       /** Есть ли пропуск. Без него открываются только настройки. */
       @JavascriptInterface public boolean allowed() { return Pass.ok(app); }
+      /** Чат стёр свою часть профиля. Итог лежит в файле: его увидит и кошелёк, который открыли позже, если экран успел погаснуть. */
+      @JavascriptInterface public void erased(String json) {
+        if (json.length() > 1000) return; File t = new File(app.getDataDir(), "erased.tmp");
+        try (FileOutputStream o = new FileOutputStream(t)) { o.write(json.getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { return; }
+        t.renameTo(new File(app.getDataDir(), "erased.json"));
+      }
       /** Закрыть чат: дальше только через вход в кошелёк. */
       @JavascriptInterface public void quit(String route) { ui.post(() -> { key = address = ""; StayService.stop(app); ChatActivity a = act; if (a != null) { if (shown && !route.isEmpty()) a.wallet(route); a.finish(); } destroy(); }); }
     }, "RhenymWallet");

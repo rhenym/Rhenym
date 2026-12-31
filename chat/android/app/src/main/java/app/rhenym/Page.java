@@ -80,6 +80,7 @@ final class Page {
 
   private Page(Context c) {
     app = c; ctx = new MutableContextWrapper(c); web = new StayWebView(ctx); web.keep = prefs(c).getBoolean("stay", true);
+    web.setFilterTouchesWhenObscured(true); // нажатие сквозь чужое окно не засчитываем
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMediaPlaybackRequiresUserGesture(false);
     web.addJavascriptInterface(new Object() {
