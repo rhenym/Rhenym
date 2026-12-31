@@ -17,7 +17,7 @@
 
 ## Доступ к чату в полной версии
 
-Первые 7 дней бесплатно. Дальше подходит любое из условий: делегировано от 100 NYM, своя нода в бондинге от 100 NYM или перевод 100 NYM разработчику за каждые 30 дней. Кошелёк работает и без этого. В отдельном чате без кошелька оплаты нет.
+Первые 7 дней бесплатно. Дальше подходит любое из условий: делегировано от 100 NYM, своя нода в бондинге от 100 NYM или перевод 100 NYM разработчику за каждые 30 дней. Кошелёк работает и без этого. В чате для браузера оплаты нет.
 
 ## Установка
 
@@ -28,11 +28,10 @@
 | Файл | Для чего |
 |---|---|
 | [`Rhenym-Wallet.apk`](download/Rhenym-Wallet.apk?raw=true) | Полная версия: чат и кошелёк. Android 8.0+, 64-битный ARM |
-| [`Rhenym.apk`](download/Rhenym.apk?raw=true) | Только чат, пока прежняя версия 0.31 |
 | [`Rhenym.html`](download/Rhenym.html?raw=true) | Чат в браузере на компьютере |
 | [`rhenym-anchor.sh`](download/rhenym-anchor.sh?raw=true) | Опорный участник для сервера Ubuntu |
 
-Сверьте SHA-256 файла с [`SHA256SUMS`](download/SHA256SUMS). Обе версии подписаны одним сертификатом, его SHA-256:
+Сверьте SHA-256 файла с [`SHA256SUMS`](download/SHA256SUMS). APK подписан сертификатом, его SHA-256:
 
 `66d6713b37ba5c689c98b8ae4591329cdb3fc4e7690961100ee8eca4da23f1bd`
 
@@ -75,9 +74,9 @@ A messenger over the [Nym](https://nym.com) mixnet and a NYM wallet in one Andro
 - Large groups work as a mesh, and your own server can be an anchor member.
 - Wallet: balance, transfers, delegation, bonding. Keys stay on the phone.
 
-**Chat access in the full version:** free for 7 days, then any one of these: 100 NYM delegated, 100 NYM bonded, or 100 NYM sent to the developer per 30 days. The standalone chat has no payment.
+**Chat access in the full version:** free for 7 days, then any one of these: 100 NYM delegated, 100 NYM bonded, or 100 NYM sent to the developer per 30 days. The browser chat has no payment.
 
-**Install:** version 1.10.1 (chat 0.32). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one. Get the files from [`download/`](download) and check them against [`SHA256SUMS`](download/SHA256SUMS). `Rhenym.apk` is the chat only and is still the previous version, 0.31.
+**Install:** version 1.10.1 (chat 0.32). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one. Get the files from [`download/`](download) and check them against [`SHA256SUMS`](download/SHA256SUMS).
 
 **Build:** `chat/` is the messenger; `wallet/apply.sh` fetches the public base, applies the changes from `wallet/` and adds the chat. Then follow [`ANDROID.md`](wallet/nym-wallet/ANDROID.md).
 

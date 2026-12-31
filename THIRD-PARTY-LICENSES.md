@@ -1,8 +1,8 @@
 # Чужие библиотеки в составе чата Rhenym / Third-party libraries in the chat
 
-Чат собирается вместе с этими библиотеками, они входят в `Rhenym.html`, `rhenym-anchor.sh` и оба APK. Каждая остаётся под своей лицензией. Зависимости кошелька перечислены в [`wallet/nym-wallet/Cargo.lock`](wallet/nym-wallet/Cargo.lock) и [`wallet/nym-wallet/package.json`](wallet/nym-wallet/package.json).
+Чат собирается вместе с этими библиотеками, они входят в `Rhenym.html`, `rhenym-anchor.sh` и APK. Каждая остаётся под своей лицензией. Зависимости кошелька перечислены в [`wallet/nym-wallet/Cargo.lock`](wallet/nym-wallet/Cargo.lock) и [`wallet/nym-wallet/package.json`](wallet/nym-wallet/package.json).
 
-The chat is bundled with the libraries below; they are included in `Rhenym.html`, `rhenym-anchor.sh` and both APKs. Each part stays under its own licence. The wallet's dependencies are listed in [`wallet/nym-wallet/Cargo.lock`](wallet/nym-wallet/Cargo.lock) and [`wallet/nym-wallet/package.json`](wallet/nym-wallet/package.json).
+The chat is bundled with the libraries below; they are included in `Rhenym.html`, `rhenym-anchor.sh` and the APK. Each part stays under its own licence. The wallet's dependencies are listed in [`wallet/nym-wallet/Cargo.lock`](wallet/nym-wallet/Cargo.lock) and [`wallet/nym-wallet/package.json`](wallet/nym-wallet/package.json).
 
 ## @noble/ciphers 2.5.0
 
