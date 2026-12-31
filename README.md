@@ -27,10 +27,10 @@
 
 | Файл | Для чего |
 |---|---|
-| [`Rhenym-Wallet.apk`](download/Rhenym-Wallet.apk) | Полная версия: чат и кошелёк. Android 8.0+, 64-битный ARM |
-| [`Rhenym.apk`](download/Rhenym.apk) | Только чат, пока прежняя версия 0.31 |
-| [`Rhenym.html`](download/Rhenym.html) | Чат в браузере на компьютере |
-| [`rhenym-anchor.sh`](download/rhenym-anchor.sh) | Опорный участник для сервера Ubuntu |
+| [`Rhenym-Wallet.apk`](download/Rhenym-Wallet.apk?raw=true) | Полная версия: чат и кошелёк. Android 8.0+, 64-битный ARM |
+| [`Rhenym.apk`](download/Rhenym.apk?raw=true) | Только чат, пока прежняя версия 0.31 |
+| [`Rhenym.html`](download/Rhenym.html?raw=true) | Чат в браузере на компьютере |
+| [`rhenym-anchor.sh`](download/rhenym-anchor.sh?raw=true) | Опорный участник для сервера Ubuntu |
 
 Сверьте SHA-256 файла с [`SHA256SUMS`](download/SHA256SUMS). Обе версии подписаны одним сертификатом, его SHA-256:
 
@@ -50,25 +50,17 @@
 Только чат:
 
     cd chat && npm ci && node build.mjs      # dist/Rhenym.html
-    ANDROID_HOME=... RHENYM_KS=пароль ./build-apk.sh
+    ANDROID_HOME=... RHENYM_KS=пароль bash build-apk.sh
 
 Полная версия:
 
-    ./wallet/apply.sh                        # полный код появится в wallet/work
+    bash wallet/apply.sh                     # полный код появится в wallet/work
 
 Дальше по разделу «Сборка» в [`wallet/nym-wallet/ANDROID.md`](wallet/nym-wallet/ANDROID.md). Ключ подписи у каждого свой, в репозитории его нет.
 
-## Что важно знать о приватности
-
-- Каталог имён и список нод запрашиваются напрямую, эти серверы видят ваш IP. Входная нода Nym тоже его видит.
-- Кошелёк обращается к блокчейну напрямую, не через микснет.
-- Полной прямой секретности нет: если сид-фраза утекла, перехваченные раньше сообщения можно расшифровать.
-
-Подробнее в [`chat/README.md`](chat/README.md#известные-ограничения).
-
 ## Лицензия
 
-[GPL-3.0](LICENSE). Кошелёк основан на [nymtech/nym](https://github.com/nymtech/nym), отдельные файлы сохраняют свою лицензию (Apache-2.0, GPL-3.0), она указана в их начале. Название и логотип: [TRADEMARK.md](TRADEMARK.md).
+[GPL-3.0](LICENSE). Кошелёк основан на [nymtech/nym](https://github.com/nymtech/nym), отдельные файлы сохраняют свою лицензию (Apache-2.0, GPL-3.0), она указана в их начале. Библиотеки чата: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md). Название и логотип: [TRADEMARK.md](TRADEMARK.md).
 
 ---
 
@@ -88,7 +80,5 @@ A messenger over the [Nym](https://nym.com) mixnet and a NYM wallet in one Andro
 **Install:** version 1.10.1 (chat 0.32). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one. Get the files from [`download/`](download) and check them against [`SHA256SUMS`](download/SHA256SUMS). `Rhenym.apk` is the chat only and is still the previous version, 0.31.
 
 **Build:** `chat/` is the messenger; `wallet/apply.sh` fetches the public base, applies the changes from `wallet/` and adds the chat. Then follow [`ANDROID.md`](wallet/nym-wallet/ANDROID.md).
-
-**Privacy limits:** the name directory, node list and blockchain are contacted directly and see your IP; the entry node does too. There is no full forward secrecy.
 
 **Licence:** [GPL-3.0](LICENSE); individual files keep the licence stated in their headers. Name and logo: [TRADEMARK.md](TRADEMARK.md).
