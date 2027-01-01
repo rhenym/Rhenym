@@ -8,5 +8,5 @@ git -c core.autocrlf=false clone --depth 1 --branch "$tag" "$base" "$out"
 [ "$(git -C "$out" rev-parse HEAD)" = "$commit" ] || { echo "Основа не та, ожидался коммит $commit"; exit 1; }
 while read -r f; do [ -z "$f" ] || rm -f "$out/$f"; done < "$here/deleted.txt"
 cp -R "$here/nym-wallet/." "$out/nym-wallet/"
-cd "$here/../chat"; [ -d node_modules ] || npm ci; node build.mjs; node tools/to-wallet.mjs "$out/nym-wallet"
+cd "$here/../chat"; npm ci; node tools/models.mjs; node build.mjs; node tools/to-wallet.mjs "$out/nym-wallet"
 echo "Готово: $out/nym-wallet. Дальше по разделу «Сборка» в ANDROID.md"

@@ -47,7 +47,8 @@ final class Page {
     if (room != null) try { room.dismiss(); } catch (RuntimeException ignored) {} room = null; if (den != null) den.release(); den = null;
   }
   void attach(MainActivity a) {
-    detach(act); unhide(); act = a; ctx.setBaseContext(a); a.setContentView(web); shield(); paint();
+    MainActivity was = act; detach(act); unhide(); act = a; if (was != null && was != a) was.finish(); // уведомление открыло второе окно: прежнее уже пустое
+    ctx.setBaseContext(a); a.setContentView(web); shield(); paint();
     if (wasShown) web.evaluateJavascript("window.__reopen&&window.__reopen()", null); wasShown = true; // окно открыли заново: с паролем спросим его ещё раз
   }
   void detach(MainActivity a) {
@@ -89,6 +90,8 @@ final class Page {
       @JavascriptInterface public String look() { return Look.read(app); }
       @JavascriptInterface public void setLook(String json) { Look.write(app, json); ui.post(() -> { paint(); if (StayService.on) StayService.start(app); }); } // уведомление о связи тоже меняет язык
       @JavascriptInterface public boolean hidden() { return !shown; }
+      /** Модели речи, вложенные в приложение: их не нужно скачивать. */
+      @JavascriptInterface public String speech() { try { return String.join(" ", app.getAssets().list("speech")); } catch (IOException e) { return ""; } }
       /** На экране сид-фраза: снимки экрана и показ в списке недавних запрещены. */
       @JavascriptInterface public void guard(boolean on) { ui.post(() -> { guarded = on; shield(); }); }
       /** Связь в фоне: служба с постоянным уведомлением. Выбор помним, чтобы поднять связь после перезагрузки. */
@@ -126,6 +129,7 @@ final class Page {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!HOST.equals(r.getUrl().getHost())) return null;
         String p = r.getUrl().getPath();
+        if (p != null && p.matches("/speech/[a-z_-]+\\.(tzf|onnx)\\.gz")) try { return new WebResourceResponse("application/octet-stream", null, app.getAssets().open("speech/" + p.substring(8) + ".bin")); } catch (IOException e) { return none(); }
         if (!"/index.html".equals(p) && !"/app.js".equals(p)) return none();
         try { return new WebResourceResponse(p.endsWith(".js") ? "text/javascript" : "text/html", "utf-8", app.getAssets().open(p.substring(1))); } catch (IOException e) { return none(); }
       }
@@ -134,10 +138,11 @@ final class Page {
     });
     web.setWebChromeClient(new WebChromeClient() {
       @Override public void onPermissionRequest(PermissionRequest r) {
-        boolean video = r.getResources().length == 1 && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r.getResources()[0]);
-        if (!video || act == null || !HOST.equals(r.getOrigin().getHost())) { r.deny(); return; }
-        if (app.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) r.grant(r.getResources());
-        else { cam = r; act.requestPermissions(new String[] { Manifest.permission.CAMERA }, CAM); }
+        // камера нужна для QR-кодов, микрофон для голосовых; одно разрешение за раз и только пока окно открыто
+        String one = r.getResources().length == 1 ? r.getResources()[0] : "", need = PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(one) ? Manifest.permission.CAMERA : PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(one) ? Manifest.permission.RECORD_AUDIO : null;
+        if (need == null || act == null || !shown || !HOST.equals(r.getOrigin().getHost())) { r.deny(); return; }
+        if (app.checkSelfPermission(need) == PackageManager.PERMISSION_GRANTED) r.grant(r.getResources());
+        else { if (cam != null) cam.deny(); cam = r; act.requestPermissions(new String[] { need }, CAM); }
       }
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
         if (act == null) return false; if (pick != null) pick.onReceiveValue(null);

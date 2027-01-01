@@ -71,6 +71,10 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    // speech models are gzip files already: stored as they are, they open faster
+    androidResources {
+        noCompress += "bin"
+    }
 }
 
 rust {

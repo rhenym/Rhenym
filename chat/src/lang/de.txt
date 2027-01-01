@@ -458,6 +458,14 @@ Ich sehe dich
 Gute Nacht
 Feuer
 Verstanden
+Es steigt
+Es fällt
+Zum Mond
+Ich halte
+Kaufe am Tiefpunkt
+Liquidiert
+Bockspringen
+Hüpfend unterwegs
 Sticker: {0}
 Gefällt mir
 Einverstanden
@@ -559,7 +567,7 @@ Konten
 Profil wird gelöscht…
 Dein Name wird aus dem Verzeichnis und die Nachrichten werden von diesem Telefon entfernt.
 Name einer Person oder Gruppe, Kontaktcode
-Eine offene Gruppe kann jeder über diesen Namen finden und ihr beitreten. Eine geschlossene ist nicht auffindbar: Hinein kommt man nur auf Einladung.
+Eine offene Gruppe findet jeder unter diesem Namen und kann beitreten. Ihr Name und Ihre Nym-Adresse sind dann im Verzeichnis sichtbar. Eine geschlossene Gruppe ist nicht auffindbar: Man kommt nur auf Einladung hinein.
 Name für die Suche
 Offene Gruppe
 Noch keine Kontakte. Nach dem Erstellen der Gruppe kannst du Personen über ihren Namen hinzufügen.
@@ -707,3 +715,91 @@ Andere Mitglieder haben diese Nachricht noch nicht. Vielleicht wurde sie nur Ihn
 Der Name wird zuerst in der allgemeinen Liste des Verzeichnisses gesucht. Fehlt er dort, fragen wir direkt: Das Verzeichnis sieht dann Ihre IP und diesen Namen.
 Nach Ablauf eingegangen: {0}
 Ihre Stimme kam nach dem Ende an und zählt nicht
+Sprachnachricht
+Sprachnachricht aufnehmen
+Sprachnachricht senden
+Aufnahme löschen
+Aufnahme beenden
+Aufnehmen
+Anhören
+Pause
+Spulen
+Die Aufnahme wird noch geladen
+Eine Stimme ist erkennbar: Wer Sie kennt oder andere Aufnahmen von Ihnen findet, kann Sie daran erkennen. Die Aufnahme wird verschlüsselt gesendet, aber der Empfänger kann sie speichern.
+Kein Mikrofon gefunden
+Kein Zugriff auf das Mikrofon. Erlauben Sie ihn in den Einstellungen
+Die Aufnahme ist zu lang für diese Gruppe
+Die Aufnahme ist fehlgeschlagen. Versuchen Sie es erneut
+Die Aufnahme konnte nicht geöffnet werden
+Als Text
+Erneut in Text umwandeln
+In Text umwandeln
+Wird erkannt…
+Spracherkennung
+Gesprochene Sprache
+Sprache wird auf diesem Gerät in Text umgewandelt, der Ton wird nirgendwohin gesendet. Die Erkennung kann Fehler machen.
+Ein Modell wird benötigt, {0}. Es wird einmal von huggingface.co geladen: Der Server sieht Ihre IP.
+Das Modell für diese Sprache ist bereits auf dem Gerät.
+Herunterladen
+Auswählen
+Modelle löschen, {0}
+Modelle gelöscht
+Nicht genug Speicherplatz auf dem Gerät
+Download fehlgeschlagen. Prüfen Sie das Internet und versuchen Sie es erneut
+Die heruntergeladene Datei ist nicht die erwartete. Versuchen Sie es später
+Das Modell ist beschädigt. Laden Sie es erneut herunter
+Die Sprache konnte nicht erkannt werden
+Keine Sprache erkannt. Prüfen Sie die Sprache
+Die Aufnahme ist zu lang für die Umwandlung in Text
+Der Text passte nicht vollständig
+Eine Sprachnachricht lässt sich in Text umwandeln und eine Nachricht diktieren. Die Sprache wird auf diesem Gerät erkannt.
+Name nicht bestätigt
+Überweisung aus der Gruppe
+Die ganze Gruppe sieht die Nachricht über die Überweisung. Über die Transaktionsnummer ist in der öffentlichen Blockchain Ihre NYM-Adresse sichtbar und damit Guthaben und alle Überweisungen.
+Überweisen und der Gruppe mitteilen
+Überweisen, ohne es mitzuteilen
+Noch einmal überweisen?
+Noch einmal überweisen
+Die vorige Überweisung zu dieser Bitte ist möglicherweise schon angekommen. Prüfen Sie zuerst die Transaktionsnummer in der Blockchain, sonst zahlen Sie vielleicht doppelt.
+Möglicherweise gesendet. Das Netz hat die Überweisung noch nicht bestätigt.
+Das Netz hat die Überweisung noch nicht bestätigt
+Die Überweisung von {0} NYM wurde möglicherweise gesendet. Prüfen Sie vor dem Wiederholen die Transaktionsnummer: {1}
+Kein Speicherplatz auf dem Gerät: Neue Nachrichten werden nicht gespeichert. Geben Sie Speicher frei.
+Der alte Suchname bleibt beim früheren Administrator. Geben Sie ihn nicht an neue Leute weiter: {0}
+Diese Person ist gerade nicht zu finden. Sie kommt zurück, wenn sie selbst um Aufnahme bittet.
+Bitten Sie zuerst um ein Update von Rhenym: {0}
+Diese Person hat eine alte Rhenym-Version. Sie soll die App zuerst aktualisieren.
+Die App-Version dieser Person ist noch unbekannt. Wir haben nachgefragt: Versuchen Sie es noch einmal, wenn sie online ist.
+Sie wurden von einem Administrator aufgenommen, der später abgesetzt wurde, und der Gründer hat das nicht bestätigt. Bitten Sie erneut um Aufnahme.
+Diese Gruppe ist schon auf das Netz umgestellt. Wir holen die Mitgliederliste von den Mitgliedern
+Die Gruppe wurde aus einer Kopie wiederhergestellt. Bestätigen Sie zuerst die Mitglieder.
+Sie haben diese Person blockiert. Aufheben können Sie das in den Chat-Einstellungen.
+Der Gründer hat Ihre Aufnahme nicht bestätigt. Der Verlauf bleibt auf dem Gerät.
+Erneut um Aufnahme bitten
+Die Gruppe wurde aus einer Kopie wiederhergestellt, die Mitglieder können sich geändert haben. Bis Sie entscheiden, werden Nachrichten gesendet, aber die Liste bleibt unverändert.
+Mitglieder abgleichen
+Ein abgesetzter Administrator hat Leute aufgenommen. Entscheiden Sie, ob sie bleiben.
+Ansehen
+Der Gründer hat eine alte Rhenym-Version. Bis er sie aktualisiert, ändern sich Mitglieder und Einstellungen nicht.
+Der Gründer hat Ihnen noch nicht geantwortet. Bis er bestätigt, dass Sie in der Gruppe sind, teilen Sie hier nichts Wichtiges: Ein früherer Administrator könnte Sie eingeladen haben.
+Nicht alle in der Gruppe haben Rhenym aktualisiert. Bis dahin erhalten sie keine neuen Nachrichten.
+Wer nicht aktualisiert hat
+Mitglieder der Gruppe
+Wir warten auf Antworten. Antworten können nur Mitglieder, die online sind und Rhenym aktualisiert haben.
+Die neueste Liste kam von:
+Sie stimmt mit der Kopie überein.
+Nicht in der Kopie:
+Nicht mehr in der Gruppe:
+Das ist die Aussage eines Mitglieds, kein Beweis. Vergleichen Sie im Zweifel mit anderen und entfernen Sie Überzählige von Hand.
+Liste des Mitglieds übernehmen
+Liste aus der Kopie behalten
+Alte Rhenym-Version, erhalten keine Nachrichten: {0}
+Von einem abgesetzten Administrator aufgenommen
+Ablehnen
+Die Mitglieder sehen die Antworten nicht, aber der Ersteller der Umfrage kann erfahren, wer wie geantwortet hat
+Die Uhrzeit des Telefons ist falsch. Stellen Sie sie richtig, sonst kommen Nachrichten und Gruppenänderungen womöglich nicht an.
+Nachricht gelöscht
+Bitte gesendet
+Halten Sie die Taste gedrückt, um eine Sprachnachricht aufzunehmen
+Loslassen zum Senden. Nach links: löschen, nach oben: freihändig weiter aufnehmen oder in Text umwandeln
+Loslassen zum Löschen

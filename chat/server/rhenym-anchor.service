@@ -16,6 +16,8 @@ RuntimeDirectoryMode=0700
 Restart=always
 RestartSec=20
 TimeoutStopSec=30
+# once a day it starts anew, so that an updated Chrome does not wait for a reboot
+RuntimeMaxSec=1d
 # the node on this server always comes first
 Nice=10
 CPUWeight=20

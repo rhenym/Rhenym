@@ -43,7 +43,7 @@ export const useOpenChat = () => {
   );
 
   const open = useCallback(
-    async (paid?: ChatPaymentResult, screen?: string) => openChat(await getChatPhrase(), address ?? '', paid, screen),
+    async (paid?: ChatPaymentResult[], screen?: string) => openChat(await getChatPhrase(), address ?? '', paid, screen),
     [address],
   );
 

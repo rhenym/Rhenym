@@ -42,7 +42,7 @@ export const isChatReady = () => Boolean(window.NymAndroid?.chatReady?.());
 
 /**
  * Opens the Rhenym chat with the phrase that `chat_phrase` computed for it. The chat checks the pass itself.
- * `address` is where others can send NYM, `paid` is the outcome of a transfer that the chat asked for,
+ * `address` is where others can send NYM, `paid` is a list with the outcomes of the transfers that the chat asked for,
  * `screen` is what to show in the chat first: its settings, as `settings:/page to return to`, or nothing special.
  */
 export const openChat = (phrase: string, address: string, paid?: object, screen = '') =>

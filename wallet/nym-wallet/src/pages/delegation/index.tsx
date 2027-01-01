@@ -304,7 +304,7 @@ export const Delegation: FC = () => {
       setConfirmationModalProps({
         status: 'error',
         action: 'undelegate',
-        message: (e as Error).message,
+        message: e instanceof Error ? e.message : String(e),
       });
     }
   };

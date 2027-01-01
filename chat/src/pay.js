@@ -20,9 +20,22 @@ export const pays = {
   } },
   payAddr(p) { return this.me.contacts[p]?.pay || null; },
   // перевод, за которым человек ушёл в кошелёк: ждём оттуда ответ, даже если чат тем временем закроют
-  async payStart(p, pay, r) { const id = this.payId(); this.me.pays = { [id]: { p, to: pay.to, r, at: Date.now() } }; await this.saveMe(); return id; },
+  /** quiet: группе о переводе не сообщаем, по номеру операции виден адрес плательщика. */
+  async payStart(p, pay, r, quiet) {
+    const id = this.payId(), l = Object.entries(this.me.pays || {}).filter(([, w]) => Date.now() - w.at < 7 * 86400000).slice(-19); this.me.pays = { ...Object.fromEntries(l), [id]: { p, to: pay.to, r, at: Date.now(), ...(quiet && { quiet: 1 }) } }; await this.saveMe(); return id;
+  },
+  /** Кошелёк вернул итог. Просьбу отмечаем сразу: сообщение о переводе может уйти позже, а «Перевести» второй раз предлагать нельзя. */
   async payEnd(x) {
-    const w = x && this.me.pays?.[x.id]; if (!w) return null; this.me.pays = {}; await this.saveMe();
-    if (!this.thread(w.p) || this.thread(w.p).state !== 'ok') return null; await this.send(w.p, '', { pay: { k: 'sent', a: x.amount, to: x.to, h: x.hash, r: w.r } }); return w.p;
+    const w = x && Object.hasOwn(this.me.pays || {}, x.id) && this.me.pays[x.id], pay = w && cleanPay({ k: 'sent', a: x.amount, to: x.to, h: x.hash, r: w.r }); if (!pay) return null; const k = this.thread(w.p);
+    const req = w.r && this.chats[w.p]?.find(m => m.id === w.r && m.pay); if (req) { req.pay.done = x.unknown ? 'maybe' : 'paid'; req.pay.tx = pay.h; await this.saveChat(w.p, req); }
+    // пока исход неизвестен, итог ещё может прийти: связку с просьбой не забываем
+    if (!x.unknown) delete this.me.pays[x.id]; if (!k || k.state !== 'ok') { await this.saveMe(); return null; }
+    if (x.unknown && !req) { this.note(w.p, `Перевод ${pay.a} NYM, возможно, отправлен. Проверьте номер операции, прежде чем повторять: ${pay.h}`); await this.saveChat(w.p); } else if (!x.unknown && !w.quiet) (this.me.payNews ||= []).push({ p: w.p, pay });
+    await this.saveMe(); this.changed(); await this.payTell(); return w.p;
+  },
+  /** Сообщения о переводах, которые ещё не ушли: в группе с ограничением частоты приходится ждать. */
+  async payTell() {
+    if (this.telling) return; this.telling = true;
+    try { for (const x of [...this.me.payNews || []]) { const k = this.thread(x.p); if (k?.state === 'ok' && this.wait(x.p)) continue; if (k?.state === 'ok') await this.send(x.p, '', { pay: x.pay }); this.me.payNews = this.me.payNews.filter(y => y !== x); await this.saveMe(); } } catch {} finally { this.telling = false; }
   },
 };

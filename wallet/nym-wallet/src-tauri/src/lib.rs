@@ -133,6 +133,7 @@ pub fn run() {
             mixnet::rewards::claim_locked_and_unlocked_delegator_reward,
             mixnet::rewards::get_current_rewarding_parameters,
             mixnet::send::send,
+            mixnet::send::send_outcome,
             mixnet::bond::get_mixnode_uptime,
             families::execute::create_family,
             families::execute::update_family,

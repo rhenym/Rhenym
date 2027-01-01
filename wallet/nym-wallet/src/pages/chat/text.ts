@@ -27,7 +27,7 @@ export const text = {
   trialOverThen: 'One of these opens the chat: a payment, a delegation or a bonded node.',
   trialNow: (date: string) => `If you start now, the chat is open until ${date}.`,
   trialThen: 'After that, one of these keeps it open: a payment, a delegation or a bonded node.',
-  trialUsed: 'The free trial has already been used with this recovery phrase.',
+  trialUsed: 'The free trial has already been used with this recovery phrase or on this phone.',
   trialFailed: 'Too few servers answered, so the trial has not started. Check the connection and try again.',
   trialStart: 'Start the trial',
   trialUntil: (date: string) => `Trial until ${date}. After that, one of the access options is needed.`,

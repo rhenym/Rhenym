@@ -5,7 +5,9 @@ import { Mesh } from "./mesh.js";
 import { Core, away, saveVault, openVault, MAX, MAX_GROUP, IMG_MAX, IMG_MAX_GROUP, FACE_MAX, imgType, PACE, paceText } from './core.js';
 import { OPTIONS, newOption } from './polls.js';
 import { fileType, runs } from './files.js';
-import { findMine, findNamed, findName, findGroup, hideCard, loadNodes, loadNames, RELAYS } from './net.js';
+import { record, player, canRecord, voiceRoom, voiceLength, cleanVoice, BARS } from './voice.js';
+import { SPEECH, canHear, ready, missing, taken, forget, fetchPack, transcribe } from './asr.js';
+import { findMine, findAll, findListed, findName, findGroup, hideCard, loadNodes, loadNames, RELAYS } from './net.js';
 import qrcode from 'qrcode-generator';
 import jsQR from 'jsqr';
 import { amount, nymAddr } from './pay.js';
@@ -22,7 +24,7 @@ function h(tag, a = {}, ...kids) {
   for (const [k, v] of Object.entries(a)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && typeof v !== 'string') e[k] = v; else if (v !== false && v != null) e.setAttribute(k, SAID.has(k) ? T(v) : v);
   e.append(...kids.flat(Infinity).filter(x => x != null && x !== false).map(x => typeof x === 'string' ? T(x) : x)); return e;
 }
-const I = { user: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 6.500a3.200 3.200 0 100 6.400 3.200 3.200 0 000-6.400M6.300 18.500c1-2.500 3-3.900 5.700-3.900s4.700 1.400 5.700 3.900', ask: 'M12 20V8M8 12l4-4 4 4M5 4h14', chat: 'M4 5h12v9H9l-3.500 3v-3H4zM19 9h1v9h-2v3l-3.500-3H10', stake: 'M12 3v11M8 10l4 4 4-4M4 15v4h16v-4', bond: 'M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9zM12 9v6M9 12h6', people: 'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7M3 20a6 6 0 0112 0M16 4.500a3.500 3.500 0 010 6.500M17.500 14.500A6 6 0 0121 20', coins: 'M3 7.500A2.500 2.500 0 015.500 5H18v3M3 7.500V17a3 3 0 003 3h13a2 2 0 002-2v-8a2 2 0 00-2-2H5.500M16.500 14v.01', smile: 'M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9zM9 10v.01M15 10v.01M8.500 13.500q3.500 3.500 7 0', down: 'M6 9l6 6 6-6', clip: 'M19 11.500l-7.500 7.500a5 5 0 01-7-7L12.500 4a3.400 3.400 0 014.800 4.800l-8 8a1.700 1.700 0 01-2.400-2.400L14 7.300', file: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6', poll: 'M5 20v-8M12 20V4M19 20v-11', swap: 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4', minus: 'M5 12h14', moon: 'M19 14.5A8 8 0 019.5 5a8 8 0 109.500 9.500z', half: 'M12 4a8 8 0 100 16 8 8 0 000-16M12 4v16M12 8h3.500M12 12h7M12 16h3.500', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400', pen: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3M20 14v3M14 20h3M20 20v.01', back: 'M15 5l-7 7 7 7', gear: 'M10.13 5.25L10.38 2.54L13.62 2.54L13.87 5.25L15.45 5.91L17.54 4.16L19.84 6.46L18.09 8.55L18.75 10.13L21.46 10.38L21.46 13.62L18.75 13.87L18.09 15.45L19.84 17.54L17.54 19.84L15.45 18.09L13.87 18.75L13.62 21.46L10.38 21.46L10.13 18.75L8.55 18.09L6.46 19.84L4.16 17.54L5.91 15.45L5.25 13.87L2.54 13.62L2.54 10.38L5.25 10.13L5.91 8.55L4.16 6.46L6.46 4.16L8.55 5.91zM12 9a3 3 0 100 6 3 3 0 000-6', send: 'M5 12h13M12 5l7 7-7 7', plus: 'M12 5v14M5 12h14', close: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 100 14 7 7 0 100-14M16 16l4 4', pic: 'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM4 16l5-5 5 5 2-2 4 4M15 8.5v.01', more: 'M12 6v.01M12 12v.01M12 18v.01' };
+const I = { text: 'M5 7V4.500h14V7M12 4.500v15M9 19.500h6', mic: 'M12 3.500a2.700 2.700 0 00-2.700 2.700v5.600a2.700 2.700 0 005.400 0V6.200A2.700 2.700 0 0012 3.500M6 11.500a6 6 0 0012 0M12 17.500V21M9 21h6', play: 'M8 5.500v13l10.500-6.500z', pause: 'M8.500 5.500v13M15.500 5.500v13', stop: 'M7 7h10v10H7z', bin: 'M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.500 10.500v6M13.500 10.500v6', user: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 6.500a3.200 3.200 0 100 6.400 3.200 3.200 0 000-6.400M6.300 18.500c1-2.500 3-3.900 5.700-3.900s4.700 1.400 5.700 3.900', ask: 'M12 20V8M8 12l4-4 4 4M5 4h14', chat: 'M4 5h12v9H9l-3.500 3v-3H4zM19 9h1v9h-2v3l-3.500-3H10', stake: 'M12 3v11M8 10l4 4 4-4M4 15v4h16v-4', bond: 'M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9zM12 9v6M9 12h6', people: 'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7M3 20a6 6 0 0112 0M16 4.500a3.500 3.500 0 010 6.500M17.500 14.500A6 6 0 0121 20', coins: 'M3 7.500A2.500 2.500 0 015.500 5H18v3M3 7.500V17a3 3 0 003 3h13a2 2 0 002-2v-8a2 2 0 00-2-2H5.500M16.500 14v.01', smile: 'M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9zM9 10v.01M15 10v.01M8.500 13.500q3.500 3.500 7 0', down: 'M6 9l6 6 6-6', clip: 'M19 11.500l-7.500 7.500a5 5 0 01-7-7L12.500 4a3.400 3.400 0 014.800 4.800l-8 8a1.700 1.700 0 01-2.400-2.400L14 7.300', file: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6', poll: 'M5 20v-8M12 20V4M19 20v-11', swap: 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4', minus: 'M5 12h14', moon: 'M19 14.5A8 8 0 019.5 5a8 8 0 109.500 9.500z', half: 'M12 4a8 8 0 100 16 8 8 0 000-16M12 4v16M12 8h3.500M12 12h7M12 16h3.500', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400', pen: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3M20 14v3M14 20h3M20 20v.01', back: 'M15 5l-7 7 7 7', gear: 'M10.13 5.25L10.38 2.54L13.62 2.54L13.87 5.25L15.45 5.91L17.54 4.16L19.84 6.46L18.09 8.55L18.75 10.13L21.46 10.38L21.46 13.62L18.75 13.87L18.09 15.45L19.84 17.54L17.54 19.84L15.45 18.09L13.87 18.75L13.62 21.46L10.38 21.46L10.13 18.75L8.55 18.09L6.46 19.84L4.16 17.54L5.91 15.45L5.25 13.87L2.54 13.62L2.54 10.38L5.25 10.13L5.91 8.55L4.16 6.46L6.46 4.16L8.55 5.91zM12 9a3 3 0 100 6 3 3 0 000-6', send: 'M5 12h13M12 5l7 7-7 7', plus: 'M12 5v14M5 12h14', close: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 100 14 7 7 0 100-14M16 16l4 4', pic: 'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM4 16l5-5 5 5 2-2 4 4M15 8.5v.01', more: 'M12 6v.01M12 12v.01M12 18v.01' };
 const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', I[n]); s.append(p); return s; };
 const ib = (n, label, onclick) => h('button', { class: 'ib', type: 'button', 'aria-label': label, title: label, onclick }, icon(n));
 const btn = (t, onclick, cls = '') => h('button', { class: 'btn ' + cls, type: 'button', onclick }, t);
@@ -60,7 +62,7 @@ function choice(name, items, value, change) {
   const set = v => { b.dataset.v = v; b.replaceChildren(h('span', {}, items.find(x => x[0] === v)?.[1] || ''), icon('down')); }; set(value); return b;
 }
 const field = (label, input, hint) => h('label', { class: 'field' }, h('span', {}, label), input, hint && h('small', {}, hint));
-const PAY = /^(Перевод|Просьба о переводе|Хочет перевести): [\d.]* ?NYM$/, said = x => /^(Фото|Стикер|Опрос: |Документ: )/.test(x) || STICK.has(x) || PAY.test(x) ? x : raw(x), prev = m => !m.sys && m.body && !m.img && !m.file && !m.poll && !m.sk && !m.pay ? raw(m.body) : core.preview(m), STICK = new Set(Object.keys(STICKERS).map(stickerName));
+const PAY = /^(Перевод|Просьба о переводе|Хочет перевести): [\d.]* ?NYM$/, said = x => /^(Фото|Стикер|Голосовое сообщение$|Опрос: |Документ: )/.test(x) || STICK.has(x) || PAY.test(x) ? x : raw(x), prev = m => !m.sys && m.body && !m.img && !m.file && !m.poll && !m.sk && !m.pay ? raw(m.body) : core.preview(m), STICK = new Set(Object.keys(STICKERS).map(stickerName));
 const title = k => k.members ? k.name : C.nickOf(k.card) || k.card.name, FILE = location.protocol === 'file:', // страницы с диска делят одно хранилище: ключ без пароля прочитал бы любой открытый html-файл
   whoEl = p => { const s = core.who(p); return p === core.id.pub || s === 'Участник' ? s : raw(s); }, idOf = k => k.members ? k.id : k.card.pub;
 const num = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c}`, people = n => num(n, 'участник', 'участника', 'участников'), crew = k => people(Math.max(k.members.length, k.count || 0));
@@ -117,17 +119,17 @@ function quiz(phrase) {
 async function profile(phrase, restored, b) {
   again_ = () => profile(phrase, restored);
   const id = C.identity(phrase); let old = null, variant = 0, name = '', missed = false;
-  await busy(b || h('button'), restored ? 'Ищем ваш аккаунт…' : 'Создаём имя…', async () => { if (restored) { try { old = await findMine(id.pub); } catch { missed = true; } } variant = old?.variant || 0; name = await C.nameOf(id.pub, variant); });
+  await busy(b || h('button'), restored ? 'Ищем ваш аккаунт…' : 'Создаём имя…', async () => { if (restored) { try { old = await findListed(id.pub).catch(() => null) || await findMine(id.pub); } catch { missed = true; } } variant = old?.variant || 0; name = await C.nameOf(id.pub, variant); });
   const nm = h('output', { class: 'name' }, name), nick = h('input', { maxlength: '32', autocomplete: 'off', placeholder: 'Например, Марина' }); nick.value = old?.nick || '';
   const find = h('input', { type: 'checkbox', checked: true }), p1 = h('input', { type: 'password', autocomplete: 'new-password' }), p2 = h('input', { type: 'password', autocomplete: 'new-password' }), err = h('p', { class: 'err', role: 'alert' });
   const step = d => async e => busy(e.currentTarget, '…', async () => { variant = (variant + d + 65536) % 65536; name = await C.nameOf(id.pub, variant); nm.textContent = name; no.textContent = T('Вариант ' + (variant + 1)); });
   const pws = h('div', { class: 'sheet', style: 'padding:0;background:none' }, field('Пароль на этом устройстве', p1, 'Не короче 8 символов. Защищает фразу и переписку.'), field('Повторите пароль', p2)), none = h('input', { type: 'checkbox', onchange: () => { pws.hidden = none.checked; err.textContent = ''; } });
   const no = h('small', {}, 'Вариант ' + (variant + 1));
   const done = btn(W ? 'Готово' : restored ? 'Войти' : 'Создать аккаунт', async () => {
-    if (W) return busy(done, 'Шифруем…', async () => { await run(phrase, { name, variant, nick: nick.value.trim(), findable: find.checked, lastAt: old?.at || 0 }); first(); });
+    if (W) return busy(done, 'Шифруем…', async () => { await run(phrase, { name, variant, nick: nick.value.trim(), findable: find.checked, lastAt: old?.at || 0, was: old && old.name !== name ? old.name : '' }); first(); });
     if (!none.checked && p1.value.length < 8) return err.textContent = T('Пароль должен быть не короче 8 символов.');
     if (!none.checked && p1.value !== p2.value) return err.textContent = T('Пароли не совпадают.');
-    await busy(done, 'Шифруем…', async () => { noPass = none.checked; await saveVault(phrase, noPass ? null : p1.value); await run(phrase, { name, variant, nick: nick.value.trim(), findable: find.checked, lastAt: old?.at || 0 }); });
+    await busy(done, 'Шифруем…', async () => { noPass = none.checked; await saveVault(phrase, noPass ? null : p1.value); await run(phrase, { name, variant, nick: nick.value.trim(), findable: find.checked, lastAt: old?.at || 0, was: old && old.name !== name ? old.name : '' }); });
   }, 'main');
   page(h('h1', {}, (W ? old : restored) ? 'С возвращением' : 'Ваше имя'),
     h('p', {}, old ? 'Аккаунт найден, имя прежнее.' : W ? (missed ? 'Каталог имён не ответил. Если вы уже пользовались чатом с этой фразой, выберите прежний вариант имени.' : 'Оно вычислено из сид-фразы. По нему вас найдут друзья.') : restored ? (missed ? 'Каталог имён не ответил. ' : 'В каталоге этой фразы нет. ') + 'Если вы уже пользовались Rhenym, выберите прежний вариант имени.' : 'Оно вычислено из сид-фразы. По нему вас найдут друзья.'),
@@ -167,9 +169,9 @@ async function bootW() {
 }
 // кошелёк открыл чат: та же фраза — показываем, другая — запускаем заново уже с ней
 // приложение было свёрнуто дольше выбранного в кошельке срока: чат тоже просит войти заново, а связь держит
-window.__late = () => { if (!core || noPass || document.getElementById('hold')) return; if (shut) W.quit('/chat'); else hold(); };
+// отвечаем «да», только если переписки на экране уже нет: иначе Page.java загрузит страницу заново без фразы
+window.__late = () => { if (erasing || !mine_ && !busyBoot || document.getElementById('hold')) return true; if (!core) return false; if (shut) W.quit('/chat'); else hold(); return true; };
 window.__key = async () => { const k = W.key(); if (!k || busyBoot) return; if (k !== mine_ || shut !== isShut()) { await core?.stop().catch(() => {}); location.reload(); return; } W.unlocked(); document.getElementById('hold')?.remove(); root.hidden = shut; relook(); if (core) { draw(); paid(); first(); } };
-window.__lock = () => { if (!noPass) W.quit(''); };
 function lock() {
   again_ = lock;
   window.RhenymAndroid?.idle?.(true);
@@ -184,7 +186,7 @@ let core, cur = null, ui, q = 0, noPass = false; // пока окно скрыт
 const DISK_ = 'Страница открыта с диска, поэтому вход без пароля недоступен: другие html-файлы в этом же браузере могли бы прочитать ключ. Возьмите длинный пароль и откройте Rhenym в отдельном профиле браузера.';
 async function run(phrase, fresh) {
   core = new Core(phrase, () => { cancelAnimationFrame(q); q = requestAnimationFrame(away() ? drawState : draw); });
-  await core.load(fresh); build(); core.onInfo = toast; core.onNew = () => { if (away()) window.RhenymNote?.show(sound_()); }; const hid_ = away() && !!window.RhenymAndroid?.stay; core.start(hid_ && back_() === 'eco', shut); if (hid_) hid = Date.now(); draw(); if (shut) return shutGate(); window.RhenymAndroid?.stay?.(back_() !== 'off');
+  await core.load(fresh); if (core.me.was) { const n = core.me.was; delete core.me.was; await core.dropName(n, core.me.lastAt); } build(); core.onInfo = toast; core.onNew = () => { if (away()) window.RhenymNote?.show(sound_()); }; const hid_ = away() && !!window.RhenymAndroid?.stay; core.start(hid_ && back_() === 'eco', shut); if (hid_) hid = Date.now(); draw(); if (shut) return shutGate(); window.RhenymAndroid?.stay?.(back_() !== 'off');
 }
 const STATE = { connecting: 'Подключаемся к Nym…', online: 'В сети Nym', offline: 'Нет связи, повторяем' };
 const nodeName = () => core.me.node.name || core.me.node.host;
@@ -260,7 +262,7 @@ async function view(m) {
 }
 const left = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 // пока действует ограничение частоты, на кнопке отправки идёт обратный отсчёт
-function pace() { const b = ui?.log && cur && ui.chat.querySelector('.go'); if (!b) return; const w = core.wait(cur), t = w ? left(w) : ''; if (b.dataset.w === t) return; b.dataset.w = t; b.disabled = !!w; b.replaceChildren(w ? t : icon('send')); }
+function pace() { const b = ui?.log && cur && ui.chat.querySelector('form .go'); if (!b) return; const w = core.wait(cur), mic = canRecord() && !ui.chat.querySelector('.write textarea').value.trim(), t = w ? left(w) : mic ? 'mic' : 'send'; if (b.dataset.w === t) return; b.dataset.w = t; b.disabled = !!w; b.setAttribute('aria-label', T(mic ? 'Записать голосовое' : 'Отправить')); b.replaceChildren(w ? t : icon(t)); }
 setInterval(() => { if (!away()) pace(); }, 500);
 function whoGot(m) {
   const t = T(tickText(m)), up = t[0].toUpperCase() + t.slice(1); if (!m.to) return core.me.groups[cur]?.mesh ? T(m.st === 2 ? 'Сообщение расходится по сетке: его передают телефоны участников' : m.st ? 'Отправлено соседям, ждём подтверждения' : 'Ждёт отправки') : up;
@@ -300,12 +302,12 @@ function stickers() {
 async function keepSticker(m) { try { await core.addSticker({ b64: await core.image(m), w: m.w, h: m.h }); toast('Стикер добавлен в «Мои»'); } catch (e) { toast(e.message); } }
 function menu(m) {
   const p = cur, k = core.thread(p), can = core.canErase(p, m), del = all => async () => { d.close(); try { await core.erase(p, m, all); toast(all ? 'Удаляем у всех' : 'Удалено у вас'); } catch (e) { toast(e.message); } };
-  const mine_ = m.rx?.[core.id.pub]?.r, d = modal('Сообщение', k.state === 'ok' && h('div', { class: 'rxp', role: 'group', 'aria-label': 'Реакция' }, REACT.map(r => h('button', { type: 'button', class: mine_ === r ? 'my' : '', 'aria-pressed': String(mine_ === r), 'aria-label': REACTIONS[r][0], title: REACTIONS[r][0], onclick: () => { d.close(); doReact(p, m, r); } }, reaction(r)))), m.rx && rxOf(m).length > 0 && h('p', { class: 'note' }, rxOf(m).map(([r, who]) => `${REACTIONS[r][0]}: ${who.map(q => core.who(q)).join(', ')}`).join('. ')), h('p', { class: 'quote' }, prev(m)), k.state === 'ok' && h('div', { class: 'row' }, btn('Ответить', () => { d.close(); reply = { p, ...core.quote(p, m) }; draw(); ui.chat.querySelector('textarea')?.focus(); }, 'main'), !m.poll && !m.pay && (!m.file || m.out || m.file.ok) && btn('Переслать', () => { d.close(); forward(m); }, 'main')), m.out && h('div', { class: 'stat' }, tick(m), h('span', {}, whoGot(m))), late(m) && some(m, o => o.ok) && btn('Отправить остальным', () => { d.close(); resend(p, m); }, 'ghost'), m.sk === 1 && !m.out && btn('Добавить стикер себе', () => { d.close(); keepSticker(m); }, 'ghost'), m.body && btn('Скопировать текст', () => { d.close(); copy(m.body); }, 'ghost'),
+  const mine_ = m.rx?.[core.id.pub]?.r, d = modal('Сообщение', k.state === 'ok' && h('div', { class: 'rxp', role: 'group', 'aria-label': 'Реакция' }, REACT.map(r => h('button', { type: 'button', class: mine_ === r ? 'my' : '', 'aria-pressed': String(mine_ === r), 'aria-label': REACTIONS[r][0], title: REACTIONS[r][0], onclick: () => { d.close(); doReact(p, m, r); } }, reaction(r)))), m.rx && rxOf(m).length > 0 && h('p', { class: 'note' }, rxOf(m).map(([r, who]) => `${REACTIONS[r][0]}: ${who.map(q => core.who(q)).join(', ')}`).join('. ')), h('p', { class: 'quote' }, prev(m)), k.state === 'ok' && h('div', { class: 'row' }, btn('Ответить', () => { d.close(); reply = { p, ...core.quote(p, m) }; draw(); ui.chat.querySelector('textarea')?.focus(); }, 'main'), !m.poll && !m.pay && (!m.file || m.out || m.file.ok) && btn('Переслать', () => { d.close(); forward(m); }, 'main')), m.out && h('div', { class: 'stat' }, tick(m), h('span', {}, whoGot(m))), late(m) && some(m, o => o.ok) && btn('Отправить остальным', () => { d.close(); resend(p, m); }, 'ghost'), m.sk === 1 && !m.out && btn('Добавить стикер себе', () => { d.close(); keepSticker(m); }, 'ghost'), (m.body || m.tx) && btn('Скопировать текст', () => { d.close(); copy(m.body || m.tx); }, 'ghost'), m.file?.v && canHear() && (m.out || m.file.ok) && btn(m.tx ? 'Расшифровать заново' : 'Расшифровать', () => { d.close(); readOut(p, m, !!m.tx); }, 'ghost'),
     m.poll && m.out && Date.now() < core.pollEnd(m) && btn('Завершить опрос', () => { d.close(); core.closePoll(p, m); }, 'ghost'), btn('Удалить у меня', del(false), 'ghost'), can && btn(k.members ? 'Удалить у всех участников' : 'Удалить у обоих', del(true), 'danger'),
     h('p', { class: 'note' }, can ? (k.members ? 'У участников' : 'У собеседника') + ' сообщение исчезнет, когда приложение выйдет в сеть. Нужна версия 0.10 или новее.' + (m.out && m.st !== 2 ? ' Сообщение ещё не доставлено: если удалить его только у себя, повторной отправки не будет.' : '') : k.members ? 'Удалить у всех может отправитель, создатель группы или администратор.' : 'Удалить у обоих можно после того, как вы примете чат.'));
 }
 async function forward(m) {
-  const x = m.img ? { img: { b64: await core.image(m), w: m.w, h: m.h } } : m.file ? { file: { b64: await core.image(m), name: m.file.name, mime: m.file.mime } } : {}; if ((x.img || x.file) && !(x.img || x.file).b64) return toast('Файл не найден');
+  const x = m.img ? { img: { b64: await core.image(m), w: m.w, h: m.h } } : m.file ? { file: { b64: await core.image(m), name: m.file.name, mime: m.file.mime, v: m.file.v } } : {}; if ((x.img || x.file) && !(x.img || x.file).b64) return toast('Файл не найден');
   const ks = [...core.contacts, ...core.groups].filter(k => k.state === 'ok'), d = modal('Кому переслать', h('ul', { class: 'pick' }, ks.map(k => h('li', {}, h('button', { type: 'button', onclick: async () => {
     d.close(); const p = idOf(k); if (core.wait(p)) return toast('В эту группу можно написать через ' + left(core.wait(p))); if (m.file && m.file.size > core.fileLimit(p)) return toast(`Для этой группы предел ${bytes(core.fileLimit(p))}`);
     await core.send(p, x.file ? '' : m.body, { ...x, ...(m.sk && { sk: m.sk }), fw: 1 }); toast('Отправляем: ' + title(k));
@@ -317,6 +319,100 @@ function fileBox(m) {
   const p = cur, f = m.file, g = core.progress(p, m), ready = m.out || f.ok;
   return h('button', { class: 'doc', type: 'button', 'aria-label': 'Документ ' + f.name, onclick: async () => { if (!ready && core.me.groups[p]?.mesh && g == null) { delete f.bad; core.meshPull(p, m); return draw(); } if (!ready) return toast(f.bad ? 'Файл пришёл повреждённым. Попросите отправить ещё раз' : 'Файл ещё загружается'); const b = await core.image(m); if (!b) return toast('Файл не найден'); if (m.out || !runs(f.name) || await confirmBox('Это программа', 'Такой файл может запустить на устройстве что угодно. Сохраняйте его, только если ждали его от этого человека.', 'Всё равно сохранить')) saveFile(f.name, fileType(f.name), b); } }, icon('file'), h('span', {}, h('b', {}, raw(f.name)), h('small', {}, (runs(f.name) ? 'программа · ' : '') + bytes(f.size) + (f.bad ? ' · повреждён' : g != null ? ` · ${m.out ? 'передаём' : 'загружаем'} ${Math.floor(g * 100)}%` : m.out ? '' : ready ? ' · сохранить' : ' · скачать')), g != null && h('progress', { max: '1', value: String(g) })));
 }
+/* ---------- голосовые ---------- */
+const mmss = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, bars = w => h('div', { class: 'bars', 'aria-hidden': 'true' }, [...w].map(x => h('i', { style: `height:${12 + parseInt(x, 16) * 88 / 15}%` })));
+const upTo = (b, x) => { const n = Math.round(x * BARS); [...b.children].forEach((e, i) => e.classList.toggle('on', i < n)); };
+// разметку держим одну на сообщение: список перерисовывается, а проигрывание не должно сбиваться
+const vox = new Map();
+function voiceBox(m) {
+  const p = cur, f = m.file; let e = vox.get(pid(m));
+  if (!e) {
+    const b = bars(f.v.w), t = h('small'), tx = h('p', { class: 'tx', hidden: true }), ask = h('button', { class: 'vt', type: 'button', onclick: () => readOut(e.p, m) }, 'Расшифровать'), go = h('button', { class: 'vp', type: 'button' }), range = h('input', { type: 'range', min: '0', max: '1000', value: '0', 'aria-label': 'Перемотать' }); let at = 0, busy_ = false;
+    const tell = (x, on) => { at = x; upTo(b, x); range.value = String(Math.round(x * 1000)); range.setAttribute('aria-valuetext', mmss(x * f.v.d)); go.replaceChildren(icon(on ? 'pause' : 'play')); go.setAttribute('aria-label', T(on ? 'Пауза' : 'Слушать')); e.say(); };
+    e = h('div', { class: 'vo', onclick: ev => ev.stopPropagation() }, go, h('div', { class: 'vw' }, b, range), h('div', { class: 'vl' }, t, ask), tx);
+    e.say = () => { const g = core.progress(e.p, m), on = player.on?.id === pid(m); t.textContent = on || at ? mmss(at * f.v.d) + ' / ' + mmss(f.v.d) : mmss(f.v.d) + (f.bad ? T(' · повреждён') : g != null ? ` · ${T(m.out ? 'передаём' : 'загружаем')} ${Math.floor(g * 100)}%` : m.out || f.ok ? '' : T(' · скачать')); const r = reading.get(pid(m)); ask.hidden = !canHear() || !!m.tx || !(m.out || f.ok); ask.disabled = r != null; ask.textContent = r != null ? T('Распознаём…') + (r ? ` ${Math.floor(r * 100)}%` : '') : T('Расшифровать'); tx.hidden = !m.tx; tx.textContent = m.tx || ''; };
+    range.addEventListener('input', () => { const x = range.value / 1000; if (player.on?.id === pid(m)) player.seek(x); else tell(x, false); });
+    go.addEventListener('click', async () => {
+      if (player.on?.id === pid(m)) return player.toggle(); if (busy_) return; const ready = m.out || f.ok;
+      if (!ready && core.me.groups[e.p]?.mesh && core.progress(e.p, m) == null) { delete f.bad; core.meshPull(e.p, m); return draw(); } if (!ready) return toast(f.bad ? 'Файл пришёл повреждённым. Попросите отправить ещё раз' : 'Запись ещё загружается');
+      busy_ = true; try { const s = await core.image(m); if (!s) throw Error('Файл не найден'); if (rec && !rec.out) return; await player.play(pid(m), C.unb64(s), f.v.d, at, tell, () => !root.hidden && !m.dead && core.chats[e.p]?.includes(m)); } catch (x) { toast(x.message); } finally { busy_ = false; }
+    });
+    e.p = p; tell(0, false); if (vox.size > 150) for (const [k] of vox) if (player.on?.id !== k) { vox.delete(k); break; } vox.set(pid(m), e);
+  }
+  e.p = p; e.say(); return e;
+}
+/* ---------- расшифровка и диктовка: всё на этом устройстве ---------- */
+const reading = new Map(), spoken = () => { try { const v = localStorage.getItem('speech'); return Object.hasOwn(SPEECH, v) ? v : ''; } catch { return ''; } };
+/** Язык речи. Если модели ещё нет или просят сменить язык, показываем окно; null — человек передумал. */
+async function speech(change) {
+  const was = spoken() || (Object.hasOwn(SPEECH, lang()) ? lang() : 'en'); if (!change && await ready(was)) return was; let v = was, res = null, stop = null;
+  return new Promise(done => {
+    const note = h('p', { class: 'note' }), bar_ = h('progress', { max: '1', value: '0', hidden: true }), err = h('p', { class: 'err', role: 'alert' }), ok = btn('Скачать', () => go(), 'main'), size = h('span');
+    const show_ = async () => { const n = await missing(v), all = await taken(); err.textContent = ''; note.textContent = T(n ? `Нужна модель, ${bytes(n)}. Скачаем её один раз с huggingface.co: сервер увидит ваш IP.` : 'Модель для этого языка уже на устройстве.'); ok.textContent = T(n ? 'Скачать' : 'Выбрать'); wipe_.hidden = !all; size.textContent = T(`Удалить модели, ${bytes(all)}`); };
+    const wipe_ = btn('', async () => { await forget().catch(() => {}); try { localStorage.removeItem('speech'); } catch {} toast('Модели удалены'); d.close(); }, 'ghost'); wipe_.append(size);
+    const pick_ = choice('Язык речи', Object.entries(SPEECH).map(([k, x]) => [k, x[0]]), v, x => { v = x; show_(); });
+    const go = async () => { err.textContent = ''; ok.disabled = pick_.disabled = wipe_.disabled = true; stop = new AbortController(); try { if (await missing(v)) { bar_.hidden = false; await fetchPack(v, x => { bar_.value = x; ok.textContent = `${Math.floor(x * 100)}%`; }, stop.signal); } try { localStorage.setItem('speech', v); } catch {} res = v; d.close(); } catch (e) { if (e.message !== 'abort') { await show_(); err.textContent = T(/quota/i.test(e.name) ? 'На устройстве не хватает места' : e.message); } } finally { stop = null; bar_.hidden = true; ok.disabled = pick_.disabled = wipe_.disabled = false; } };
+    const d = modal('Распознавание речи', h('p', {}, 'Речь превращается в текст на этом устройстве, звук никуда не отправляется. Распознавание может ошибаться.'), h('div', { class: 'field' }, h('span', {}, 'Язык речи'), pick_), note, bar_, err, ok, wipe_); show_();
+    d.addEventListener('close', () => { stop?.abort(); done(res); });
+  });
+}
+async function readOut(p, m, change) {
+  const id = pid(m), say = () => vox.get(id)?.say(); if (reading.has(id)) return; const l = await speech(change); if (!l || reading.has(id)) return; reading.set(id, 0); say();
+  try {
+    const s = await core.image(m); if (!s) throw Error('Файл не найден'); const u = C.unb64(s), x = await transcribe(u, () => voiceLength(u), l, n => { reading.set(id, n); say(); });
+    if (m.dead) return; if (!x) return toast('Речь не распознана. Проверьте язык'); m.tx = x.slice(0, 20000); await core.saveChat(p, m);
+  } catch (e) { toast(e.message); } finally { reading.delete(id); say(); if (cur === p) draw(); }
+}
+/** Запись поверх поля ввода. rec.out: запись остановлена, её можно прослушать и отправить. */
+let rec = null;
+function dropRec() { const r = rec; if (!r) return; rec = null; clearInterval(r.t); r.r.stop(); if (player.on?.id === 'rec') player.stop(); r.el.remove(); r.form.hidden = false; }
+const VOICE_NOTE = 'Голос узнаваем: по записи вас может опознать тот, кто знает вас или найдёт другие ваши записи. Запись уходит зашифрованной, но получатель сможет её сохранить.';
+const HOLD = 'Удерживайте кнопку, чтобы записать голосовое';
+/**
+ * Кнопка справа от поля. Пока поле пустое, это микрофон: запись идёт, пока его держат, и уходит, когда отпустили. Сдвиг к корзине отменяет,
+ * сдвиг вверх закрепляет запись: можно убрать палец, прослушать её или превратить в текст. С клавиатуры и экранного диктора запись сразу закреплена.
+ */
+function goBtn() {
+  const b = h('button', { class: 'go', 'aria-label': 'Отправить', onmousedown: e => e.preventDefault(), oncontextmenu: e => e.preventDefault() }, icon('send')), mic = () => b.dataset.w === 'mic';
+  b.addEventListener('click', e => { if (!mic()) return; e.preventDefault(); if (!e.detail) startRec(cur); });
+  b.addEventListener('pointerdown', e => {
+    if (!mic() || !e.isPrimary || e.button || rec || startRec.busy) return; try { b.setPointerCapture(e.pointerId); } catch {}
+    const at = [e.clientX, e.clientY], off = new AbortController(), on = (t, f) => addEventListener(t, x => { if (x.pointerId === e.pointerId) f(x); }, { signal: off.signal }), hold = { live: true, end: () => { hold.live = false; off.abort(); } };
+    on('pointermove', x => { const dx = (x.clientX - at[0]) * (document.documentElement.dir === 'rtl' ? -1 : 1); if (x.clientY - at[1] < -70 && dx > -70) { if (hold.fix) { hold.end(); hold.fix(); } } else hold.aim?.(dx < -70); });
+    on('pointerup', () => { hold.end(); hold.up?.(); }); on('pointercancel', () => { hold.end(); hold.lost?.(); });
+    startRec(cur, hold);
+  });
+  return b;
+}
+async function startRec(p, hold) {
+  if (rec || startRec.busy) return; const room = core.fileLimit(p), max = voiceRoom(room); startRec.busy = true;
+  try {
+    let told = false; try { told = !!localStorage.getItem('voice'); } catch {} if (!told) { if (!await confirmBox('Голосовое сообщение', VOICE_NOTE, 'Записать', 'main')) return; try { localStorage.setItem('voice', '1'); } catch {} }
+    player.stop(); let r; try { r = await record(room, () => halt()); } catch (e) { return toast(e?.name === 'NotFoundError' ? 'Микрофон не найден' : 'Нет доступа к микрофону. Разрешите его в настройках'); }
+    const form = ui.chat.querySelector('.write'); if (cur !== p || root.hidden || away() || !form) return r.stop(); if (hold && !hold.live) { r.stop(); return toast(HOLD); } // отпустили раньше, чем включился микрофон
+    let word; const time = h('span', { class: 'rt', role: 'timer' }, '0:00'), live = h('div', { class: 'bars live', 'aria-hidden': 'true' }, Array.from({ length: BARS }, () => h('i'))), mid = h('button', { class: 'vp', type: 'button' }), ok = h('button', { class: 'go', type: 'button', 'aria-label': 'Отправить голосовое', onclick: () => post_() }, icon('send'));
+    const el = h('div', { class: 'write rec' }, h('button', { class: 'clip', type: 'button', 'aria-label': 'Удалить запись', title: 'Удалить запись', onclick: dropRec }, icon('bin')), h('div', { class: 'box' }, mid, live, time, canHear() && (word = h('button', { class: 'vp vd', type: 'button', 'aria-label': 'Превратить в текст', title: 'Превратить в текст', onclick: () => type_() }, icon('text')))), ok), me = rec = { p, r, el, form, out: null };
+    const face = on => { mid.replaceChildren(icon(me.out ? on ? 'pause' : 'play' : 'stop')); mid.setAttribute('aria-label', T(me.out ? on ? 'Пауза' : 'Слушать' : 'Остановить запись')); }, halt_ = async () => { if (rec !== me || me.out) return; clearInterval(me.t); el.classList.add('done'); try { me.out = await r.result(); } catch (e) { toast(e.message); return dropRec(); } if (rec !== me) return; live.replaceWith(me.b = bars(me.out.v.w)); time.textContent = mmss(me.out.v.d); face(false); };
+    me.halt = () => me.end ||= halt_(); mid.addEventListener('click', () => { if (!me.out) return me.halt(); if (player.on?.id === 'rec') return player.toggle(); player.play('rec', me.out.u, me.out.v.d, 0, (x, on) => { if (rec !== me) return; upTo(me.b, x); time.textContent = mmss(on || x ? x * me.out.v.d : me.out.v.d); face(on); }, () => !root.hidden && rec === me).catch(e => toast(e.message)); });
+    me.t = setInterval(() => { if (root.hidden || cur !== p) return dropRec(); if (away() || r.sec >= max) return me.halt(); time.textContent = mmss(r.sec); const l = r.levels.slice(-BARS); [...live.children].forEach((e, i) => { e.style.height = 12 + Math.min(1, Math.sqrt(l[i - BARS + l.length] || 0) * 1.8) * 88 + '%'; }); }, 100);
+    const post_ = async () => { if (core.wait(p)) return toast('Следующее сообщение через ' + left(core.wait(p))); ok.disabled = true; await me.halt(); if (rec !== me) return; const o = me.out; dropRec(); if (o.u.length > core.fileLimit(p)) return toast('Запись слишком длинная для этой группы'); try { await core.send(p, '', { file: { name: o.name, mime: o.mime, b64: C.b64(o.u), v: o.v }, re: takeReply() }); } catch (e) { toast(e.message); } };
+    // диктовка: в поле ввода попадает текст, сама запись никуда не уходит и стирается
+    const type_ = async () => {
+      await me.halt(); if (rec !== me) return; const l = await speech(); if (!l || rec !== me) return; if (player.on?.id === 'rec') player.stop(); mid.disabled = ok.disabled = word.disabled = true; time.textContent = '…';
+      try { const x = await transcribe(me.out.u, () => me.out.v.d, l, n => { if (rec === me) time.textContent = Math.floor(n * 100) + '%'; }); if (rec !== me) return; if (!x) return toast('Речь не распознана. Проверьте язык'); const ta = form.querySelector('textarea'); dropRec(); ta.value = (ta.value.trim() ? ta.value.trimEnd() + ' ' : '') + x; if (ta.value.length > MAX) { ta.value = ta.value.slice(0, MAX); toast('Текст не поместился целиком'); } ta.dispatchEvent(new Event('input')); ta.focus(); }
+      catch (e) { toast(e.message); } finally { mid.disabled = ok.disabled = word.disabled = false; if (rec === me) time.textContent = mmss(me.out.v.d); }
+    };
+    face(false); form.hidden = true; form.before(el); if (!hold) return ok.focus({ preventScroll: true });
+    const TIP = 'Отпустите, чтобы отправить. Влево: удалить, вверх: закрепить или превратить в текст', tip = h('div', { class: 'tip' }, TIP); let bad = false;
+    document.querySelectorAll('.toast').forEach(x => x.remove());     el.classList.add('hold'); el.append(tip); ok.replaceChildren(icon('mic'));
+    const free = () => { el.classList.remove('hold', 'bad'); tip.remove(); ok.replaceChildren(icon('send')); };
+    hold.aim = x => { if (x === bad) return; bad = x; el.classList.toggle('bad', x); tip.textContent = T(x ? 'Отпустите, чтобы удалить' : TIP); };
+    hold.fix = () => { if (rec !== me) return; free(); ok.focus({ preventScroll: true }); };
+    hold.up = () => { if (rec !== me) return; if (bad) return dropRec(); free(); if (me.end) return; if (r.sec < .7) { dropRec(); return toast(HOLD); } post_(); }; // запись уже остановилась сама: пусть человек решит, что с ней делать
+    hold.lost = () => { if (rec !== me) return; free(); me.halt(); };
+  } finally { startRec.busy = false; }
+}
+const halt = () => rec?.halt();
 async function sendDoc(p, f) {
   const max = core.fileLimit(p); if (!f.size) return toast('Файл пустой'); if (f.size > max) return toast(`Файл ${bytes(f.size)}, а предел здесь ${bytes(max)}`); if (core.wait(p)) return toast('Следующее сообщение через ' + left(core.wait(p)));
   toast('Готовим документ…'); try { await core.send(p, '', { file: { name: f.name, mime: f.type, b64: C.b64(new Uint8Array(await f.arrayBuffer())) }, re: takeReply() }); } catch (e) { toast(e.message || 'Не удалось открыть файл'); }
@@ -329,9 +425,12 @@ function attach(pic) {
 /* ---------- переводы NYM ---------- */
 const SEEN = 'Собеседник увидит ваш адрес NYM. По адресу в открытом блокчейне видны баланс и все переводы.', short = a => a.slice(0, 9) + '…' + a.slice(-6);
 const sumBox = v => { const i = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: '16', placeholder: '0' }); i.value = v || ''; return i; };
+// true: сообщить группе о переводе, false: не сообщать, null: передумал
+const tellGroup = () => new Promise(r => { let v = null; const pick = x => () => { v = x; d.close(); }, d = modal('Перевод из группы', h('p', {}, 'Сообщение о переводе увидит вся группа. По номеру операции в открытом блокчейне виден ваш адрес NYM, а по нему баланс и все переводы.'), btn('Перевести и сообщить группе', pick(true), 'main'), btn('Перевести, но не сообщать', pick(false), 'ghost')); d.addEventListener('close', () => r(v)); });
 async function toWallet(p, pay, r, from = p) {
-  const id = await core.payStart(p, pay, r), k = core.thread(p), c = core.card(from), who = k.members ? core.who(from) : title(k), name = who + (c && who !== c.name ? ` (${c.name})` : '') + (k.members ? ' · ' + k.name : ''); // деньги уйдут человеку, а не группе
-  W.pay(JSON.stringify({ id, to: pay.to, amount: pay.a || '', name }));
+  const k = core.thread(p); let quiet = false; if (k.members) { const v = await tellGroup(); if (v === null) return; quiet = !v; }
+  const id = await core.payStart(p, pay, r, quiet), name = core.payee(from).replace('имя не подтверждено', T('имя не подтверждено')) + (k.members ? ' · ' + k.name : ''); // деньги уйдут человеку, а не группе
+  W.pay(JSON.stringify({ id, to: pay.to, amount: pay.a || '', name, from: W.address(), at: Date.now() }));
 }
 function payTo(p) {
   const a = sumBox(), n = h('input', { maxlength: '140', autocomplete: 'off' }), err = h('p', { class: 'err', role: 'alert' }), had = core.payAddr(p);
@@ -348,25 +447,28 @@ function payAsk(p) {
 function payBox(m) {
   const x = m.pay, p = cur, my = !!m.out, name = { ask: my ? 'Вы хотите перевести' : 'Хочет перевести вам', req: my ? 'Вы просите перевести' : 'Просит перевести', sent: my ? 'Вы перевели' : 'Сообщает о переводе' }[x.k], act = (t, f) => h('button', { class: 'again', type: 'button', onclick: e => { e.stopPropagation(); f(); } }, t);
   const give = async () => { if (await confirmBox('Дать адрес NYM', SEEN, 'Дать адрес', 'main')) try { await core.send(p, '', { pay: { k: 'req', a: x.a, to: W.address(), r: m.id } }); } catch (e) { toast(e.message); } };
-  const ready = W?.pay && !my && !x.done && core.thread(p).state === 'ok';
-  return h('div', { class: 'pay' }, h('small', {}, name), x.a ? h('b', {}, x.a + ' NYM') : h('b', {}, 'NYM'), x.n && h('p', {}, raw(x.n)),
-    x.k === 'req' && h('button', { class: 'link mono', type: 'button', title: 'Скопировать адрес', onclick: e => { e.stopPropagation(); copy(x.to); } }, short(x.to)), x.k === 'sent' && h('button', { class: 'link mono', type: 'button', title: 'Скопировать номер операции', onclick: e => { e.stopPropagation(); copy(x.h); } }, x.h.slice(0, 8) + '…' + x.h.slice(-6)),
-    x.done && h('small', { class: 'good' }, x.done === 'paid' ? 'Перевод отправлен' : x.done === 'told' ? 'Собеседник сообщает, что перевёл' : 'Адрес отправлен'), ready && x.k === 'req' && act('Перевести', () => toWallet(p, x, m.id, m.from || p)), ready && x.k === 'ask' && nymAddr(W.address()) && act('Дать адрес', give),
+  const maybe = x.done === 'maybe', who = !my && core.thread(p).members && m.from, again = async () => { if (await confirmBox('Перевести ещё раз?', 'Прошлый перевод по этой просьбе, возможно, уже дошёл. Сначала проверьте номер операции в блокчейне, иначе можно заплатить дважды.', 'Перевести ещё раз')) toWallet(p, x, m.id, m.from || p); };
+  const ready = W?.pay && !my && (!x.done || maybe) && core.thread(p).state === 'ok';
+  return h('div', { class: 'pay' }, h('small', {}, name), who && h('small', {}, h('span', { class: 'mono' }, raw(core.nameOf(who) || '?')), !core.proven(who) && [raw(' · '), 'имя не подтверждено']), x.a ? h('b', {}, x.a + ' NYM') : h('b', {}, 'NYM'), x.n && h('p', {}, raw(x.n)),
+    x.k === 'req' && h('button', { class: 'link mono', type: 'button', title: 'Скопировать адрес', onclick: e => { e.stopPropagation(); copy(x.to); } }, short(x.to)), (x.h || x.tx) && h('button', { class: 'link mono', type: 'button', title: 'Скопировать номер операции', onclick: e => { e.stopPropagation(); copy(x.h || x.tx); } }, (x.h || x.tx).slice(0, 8) + '…' + (x.h || x.tx).slice(-6)),
+    x.done && h('small', { class: maybe ? 'bad' : 'good' }, maybe ? 'Возможно, отправлено. Сеть ещё не подтвердила перевод.' : x.done === 'paid' ? 'Перевод отправлен' : x.done === 'told' ? 'Собеседник сообщает, что перевёл' : 'Адрес отправлен'), ready && x.k === 'req' && (maybe ? act('Перевести ещё раз', again) : act('Перевести', () => toWallet(p, x, m.id, m.from || p))), ready && x.k === 'ask' && nymAddr(W.address()) && act('Дать адрес', give),
     x.k === 'sent' && !my && [h('small', {}, 'Проверьте поступление в разделе «Баланс».'), W && act('Открыть баланс', () => W.open('/balance'))]);
 }
 // кошелёк вернул итог перевода
 // вкладка «Чат» в настройках кошелька ведёт в настройки чата
 // кошелёк удаляет профиль: фразу он уже проверил. Убираем запись из каталога и всё, что чат хранит на телефоне
+let erasing = false;
 async function erase(key) {
+  erasing = true;
   show(h('main', { class: 'gate' }, mark(), h('h1', {}, 'Удаляем профиль…'), h('p', {}, 'Убираем ваше имя из каталога и переписку с этого телефона.')));
   const wait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, ms))]);
-  let listed = 0; if (key) { db.use(store_(key)); const c = core?.me.card || await wait(findMine(C.identity(key).pub), 9000); if (core && core.state === 'online') { for (const g of [...core.groups]) await core.remove(g.id); await wait(new Promise(r => { const t = setInterval(() => { if (!core.me.outbox.length) { clearInterval(t); r(); } }, 300); }), 6000); }
+  let listed = 0; if (key) { db.use(store_(key)); const c = core?.me.card || await wait(findMine(C.identity(key).pub).then(x => x || null), 9000); if (c === undefined) listed = RELAYS.length; /* каталог не ответил: имя могло остаться */ if (core && core.state === 'online') { for (const g of [...core.groups]) await core.remove(g.id); await wait(new Promise(r => { const t = setInterval(() => { if (!core.me.outbox.length) { clearInterval(t); r(); } }, 300); }), 6000); }
     if (c) { const id = C.identity(key), at = Math.max(Math.floor(Date.now() / 1000), c.at + 1); let left = await wait(hideCard(id, c.name, at), 9000) || RELAYS; if (left.length) left = await wait(hideCard(id, c.name, at, left), 9000) || left; listed = left.length; } }
   // в кошельке стираются все аккаунты телефона, поэтому и здесь уходят хранилища всех. Что не получилось, кошелёк покажет человеку
-  await wait(core?.stop(), 3000); await wait(db.wipe(false, true), 6000); const left = await wait(db.left(), 2000) || 0; try { localStorage.clear(); } catch {} W.erased?.(JSON.stringify({ left, listed })); W.quit('/erased');
+  await wait(core?.stop(), 3000); await wait(db.wipe(false, true), 6000); const left = await wait(db.left(), 2000) ?? 1; /* не смогли проверить: считаем, что осталось */ try { localStorage.clear(); } catch {} W.erased?.(JSON.stringify({ left, listed })); W.quit('/erased');
 }
 function first() { const s = W.screen?.() || ''; if (s === 'settings!erase') return erase(mine_); if (s === 'find') { closeAll(); if (!cur) return add(); addEventListener('popstate', () => setTimeout(add), { once: true }); return back(); } if (s.startsWith('settings')) { closeAll(); from_ = s.slice(9); settings(); } }
-async function paid() { let x; try { x = JSON.parse(W?.paid?.() || 'null'); } catch {} if (!x || !core) return; const p = await core.payEnd(x).catch(() => null); if (p) { go(p); toast('Перевод отправлен'); } }
+async function paid() { let x; try { x = JSON.parse(W?.paid?.() || 'null'); } catch {} if (!x || !core) return; let p, sure; for (const y of [].concat(x)) { const q = await core.payEnd(y).catch(() => null); if (q) { p = q; sure = !y.unknown; } } if (p) { go(p); toast(sure ? 'Перевод отправлен' : 'Сеть ещё не подтвердила перевод'); } }
 /* ---------- опросы ---------- */
 function newPoll(p) {
   const mesh = !!core.me.groups[p]?.mesh; // голоса без имён собирает один телефон, для большой группы это не годится
@@ -400,7 +502,7 @@ function pollBox(m) {
         : h('button', { class: 'po' + (sel.has(o.i) ? ' my' : ''), type: 'button', role: P.f.m ? 'checkbox' : 'radio', 'aria-checked': String(sel.has(o.i)), onclick: P.f.m ? () => { sel.has(o.i) ? sel.delete(o.i) : sel.add(o.i); picks.set(m.id, sel); draw(); } : send([o.i]) }, h('span', { class: 'dot' + (P.f.m ? ' sq' : '') }), h('span', {}, raw(o.t))); }),
     h('div', { class: 'row' }, !done && !!P.f.m && h('button', { class: 'again', type: 'button', disabled: !sel.size, onclick: send([...sel]) }, 'Голосовать'), done && !closed && !!P.f.c && h('button', { class: 'again', type: 'button', onclick: () => { picks.set(m.id + 'e', 1); draw(); } }, 'Изменить ответ'),
       !closed && !!P.f.a && P.o.length < OPTIONS && h('button', { class: 'again', type: 'button', onclick: () => { const t = h('input', { maxlength: '100', autocomplete: 'off' }), d = modal('Свой вариант', field('Вариант ответа', t), btn('Добавить', act(async () => { await core.addOption(p, m, t.value); d.close(); }), 'main')); t.focus(); } }, 'Добавить вариант')),
-    h('small', { class: 'pk' }, n ? 'Проголосовали: ' + n : 'Голосов пока нет'), late_n > 0 && h('small', { class: 'pk' }, 'Пришли после срока: ' + late_n), !!P.lost && h('small', { class: 'pk' }, 'Ваш голос пришёл после завершения и не учтён'));
+    h('small', { class: 'pk' }, n ? 'Проголосовали: ' + n : 'Голосов пока нет'), !P.f.n && !m.out && h('small', { class: 'pk' }, 'Участники ответов не видят, но создатель опроса может узнать, кто как ответил'), late_n > 0 && h('small', { class: 'pk' }, 'Пришли после срока: ' + late_n), !!P.lost && h('small', { class: 'pk' }, 'Ваш голос пришёл после завершения и не учтён'));
 }
 // область картинки: двигаем пальцем, увеличиваем щипком, колесом или ползунком
 async function crop(file, round) {
@@ -431,7 +533,7 @@ async function photo(p, file) {
     }
     if (!blob || blob.size > max) throw 0;
     if (core.thread(p)?.state === 'ok') await core.send(p, '', { img: { b64: C.b64(new Uint8Array(await blob.arrayBuffer())), w, h: ht }, re: takeReply() });
-  } catch { toast('Не удалось открыть это фото'); }
+  } catch (e) { toast(core.packed() ? e.message : 'Не удалось открыть это фото'); }
 }
 // оборот останавливаем на целом шаге: решётка симметрична, поэтому рывка не видно
 function spin(on) { for (const g of ui.shell.querySelectorAll('.logo g')) { g.stop = !on; if (on && !g.classList.contains('spin')) { g.classList.add('spin'); g.onanimationiteration = () => { if (g.stop) g.classList.remove('spin'); }; } } }
@@ -453,14 +555,14 @@ const trialText = () => 'Пробный период до ' + new Date(trialEnd)
 function drawState() {
   if (!ui) return;
   if (core.state !== 'online') trialEnd = 0; ui.bar.classList.toggle('trial', !!trialEnd);
-  ui.state.textContent = T(trialEnd ? trialText() : stateText() + (core.state === 'online' && nodeName() ? ' · ' + (lang() === 'ar' ? `\u2068${nodeName()}\u2069` : nodeName()) : ''));
+  ui.state.textContent = T(Math.abs(core.skew || 0) > 600000 ? 'Неверное время на телефоне. Исправьте часы: из-за них сообщения и состав групп могут не дойти.' : trialEnd ? trialText() : stateText() + (core.state === 'online' && nodeName() ? ' · ' + (lang() === 'ar' ? `\u2068${nodeName()}\u2069` : nodeName()) : ''));
   spin(core.state === 'connecting' || (core.state === 'online' && core.health !== 'ok' && core.health !== 'bad')); ui.state.dataset.s = core.state !== 'online' ? core.state : core.health === 'ok' ? 'online' : core.health === 'bad' ? 'offline' : 'connecting';
 }
 // ставим строки по порядку и трогаем только то, что изменилось: браузеру не приходится заново считать весь экран
 function place(box, els) { const keep = new Set(els); for (const e of [...box.childNodes]) if (!keep.has(e)) e.remove(); let at = box.firstChild; for (const e of els) if (e === at) at = at.nextSibling; else box.insertBefore(e, at); }
 const lines = new Map(); // чат -> готовая строка списка
 function line(k) {
-  const p = idOf(k), m = last(p), sub = k.state === 'req' ? [k.members ? 'Вас зовут в группу' : 'Хочет написать вам'] : [m ? (m.sys ? '' : m.out ? 'Вы: ' : m.from ? raw(core.who(m.from) + ': ') : '') : k.members ? crew(k) : k.card.name, m && prev(m)], time = m ? clock(m.ts) : '';
+  const p = idOf(k), m = last(p), sub = k.state === 'req' ? [k.members ? 'Вас зовут в группу' : 'Хочет написать вам'] : [m ? (m.sys ? '' : m.out ? 'Вы: ' : m.from ? raw(core.label(m.from, k) + ': ') : '') : k.members ? crew(k) : k.card.name, m && prev(m)], time = m ? clock(m.ts) : '';
   const key = JSON.stringify([lang(), p === cur, title(k), core.pics[p], !!k.mesh, sub.map(x => x?.data ?? x), time, k.unread]), old = lines.get(p); if (old?.key === key) return old.e;
   const e = h('li', {}, h('button', { type: 'button', class: p === cur ? 'on' : '', onclick: () => go(p) }, avatar(p, title(k)), h('div', { class: 'mid' }, h('b', {}, raw(title(k))), h('span', {}, ...sub)), h('div', { class: 'end' }, h('time', {}, time), k.unread ? h('em', { 'aria-label': 'Непрочитанных: ' + k.unread }, String(k.unread)) : ''))); lines.set(p, { key, e }); return e;
 }
@@ -483,25 +585,46 @@ const drawn = new WeakMap(); // сообщение -> его готовая ра
 const FIRST = 80; // столько последних сообщений рисуем сразу
 // панель ввода висит над перепиской: переписка знает её высоту и остаётся у последнего сообщения
 const feet = new ResizeObserver(() => { const l = ui?.log, f = ui?.foot?.offsetHeight; if (!l || !f) return; const low = l.scrollHeight - l.scrollTop - l.clientHeight < 80; ui.chat.style.setProperty('--foot', f + 'px'); if (low) l.scrollTop = 1e9; });
+// то, что в группе требует решения или внимания человека. Показываем одно, самое важное
+function warnGroup(k) {
+  const e = ui.warn; if (!e) return; const w = k.members && k.mesh && k.state === 'ok' && core.web(k.id), own = k.owner === core.id.pub, late = w ? core.behind(k) : [], claims = own && w ? core.claims(k).length : 0;
+  const t = !k.members || k.state !== 'ok' ? '' : k.ask ? 'crew' + Object.keys(k.ask.by || {}).length : claims ? 'claims' + claims : w && !own && late.includes(k.owner) ? 'old' : w && !own && !w.sure ? 'sure' : own && late.length ? 'late' + late.length : '';
+  const key = k.id + t + lang(); if (e.dataset.k === key) return; e.dataset.k = key; e.hidden = !t; if (!t) return e.replaceChildren();
+  e.replaceChildren(...(t.startsWith('crew') ? [h('p', {}, 'Группа восстановлена из копии, её состав мог измениться. До вашего решения сообщения уходят, но состав не меняется.'), btn('Сверить состав', () => crewCheck(k), 'main')]
+    : t.startsWith('claims') ? [h('p', {}, 'Снятый администратор принимал людей. Решите, оставить ли их в группе.'), btn('Посмотреть', () => aboutGroup(k), 'main')]
+    : t === 'old' ? [h('p', {}, 'У создателя группы старая версия Rhenym. Пока он не обновится, состав и настройки группы меняться не будут.')]
+    : t === 'sure' ? [h('p', {}, 'Создатель группы ещё не ответил вам. Пока он не подтвердил, что вы в группе, не доверяйте ей важного: позвать сюда мог бывший администратор.')]
+    : [h('p', {}, 'Не все в группе обновили Rhenym. Они не получают новых сообщений, пока не обновятся.'), btn('Кто не обновился', () => aboutGroup(k), 'ghost')]));
+}
+function crewCheck(g) {
+  const d = modal('Состав группы'), box = h('div', { class: 'sheet', style: 'padding:0' }); d.append(box);
+  const names = l => raw(l.map(x => typeof x === 'string' ? core.who(x) : C.nickOf(x) || x.name).join(', ')), act = take => async e => busy(e.currentTarget, 'Минуту…', async () => { try { await core.settleCrew(g, take); d.close(); toast('Сохранено'); } catch (x) { toast(x.message); } });
+  let n = -1; const show_ = () => { if (!d.isConnected) return clearInterval(t); const x = core.crewDiff(g), k = x ? x.n : 0; if (k === n) return; n = k;
+    box.replaceChildren(...[!x ? h('p', {}, 'Ждём ответа участников. Ответить могут те, кто в сети и обновил Rhenym.') : h('p', {}, h('span', {}, 'Самый свежий состав прислал участник: '), names([x.from])),
+      x && !x.add.length && !x.del.length && h('p', { class: 'note' }, 'Он совпадает с копией.'), x?.add.length > 0 && h('p', {}, h('span', {}, 'Нет в копии: '), names(x.add)), x?.del.length > 0 && h('p', {}, h('span', {}, 'Уже не в группе: '), names(x.del)),
+      h('p', { class: 'note' }, 'Это слова участника, а не доказательство. Если сомневаетесь, сравните с другими и удалите лишних вручную.'), x && btn('Взять состав участника', act(true), 'main'), btn('Оставить состав из копии', act(false), 'ghost')].filter(Boolean)); };
+  const t = setInterval(show_, 1000); show_();
+}
 function drawChat() {
   const k = cur && core.thread(cur);
-  if (!k) { ui.chat.dataset.p = ''; ui.chat.replaceChildren(h('div', { class: 'blank' }, h('p', {}, 'Выберите чат'))); return; }
+  if (!k) { dropRec(); ui.chat.dataset.p = ''; ui.chat.replaceChildren(h('div', { class: 'blank' }, h('p', {}, 'Выберите чат'))); return; }
   if (ui.chat.dataset.p !== cur + k.state) {
+    dropRec();
     ui.chat.dataset.p = cur + k.state;
     ui.log = h('div', { class: 'log', role: 'log', tabindex: '0' }); ui.who = h('button', { class: 'who', type: 'button', onclick: () => about(cur) });
-    const ta = h('textarea', { rows: '1', placeholder: 'Сообщение', 'aria-label': 'Сообщение', maxlength: String(MAX), oninput: () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; }, onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } } });
-    const send = () => { const t = ta.value.trim(); if (!t) return; if (core.wait(cur)) return toast('Следующее сообщение через ' + left(core.wait(cur))); ta.value = ''; ta.style.height = 'auto'; core.send(cur, t, { re: takeReply() }); ta.focus(); };
+    const ta = h('textarea', { rows: '1', placeholder: 'Сообщение', 'aria-label': 'Сообщение', maxlength: String(MAX), oninput: () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; pace(); }, onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } } });
+    const send = () => { const t = ta.value.trim(); if (!t) return; if (core.wait(cur)) return toast('Следующее сообщение через ' + left(core.wait(cur))); ta.value = ''; ta.style.height = 'auto'; core.send(cur, t, { re: takeReply() }).catch(e => { toast(e.message); if (!ta.value) { ta.value = t; ta.oninput(); } }); ta.focus(); pace(); };
     const pic = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => { const f = pic.files[0]; pic.value = ''; if (f && core.wait(cur)) return toast('Следующее сообщение через ' + left(core.wait(cur))); if (f) photo(cur, f); } });
-    const foot = k.state === 'ok' ? h('form', { class: 'write', onsubmit: e => { e.preventDefault(); send(); } }, pic, h('button', { class: 'clip', type: 'button', 'aria-label': 'Прикрепить', title: 'Прикрепить', onclick: () => attach(pic) }, icon('clip')), h('div', { class: 'box' }, ta, h('button', { class: 'clip', type: 'button', 'aria-label': 'Стикеры', title: 'Стикеры', onclick: stickers }, icon('smile'))), h('button', { class: 'go', 'aria-label': 'Отправить', onmousedown: e => e.preventDefault() }, icon('send')))
-      : k.state === 'closed' ? h('div', { class: 'ask' }, h('p', {}, 'Вы больше не участник этой группы. Переписка осталась на устройстве.'))
+    const foot = k.state === 'ok' ? h('form', { class: 'write', onsubmit: e => { e.preventDefault(); send(); } }, pic, h('button', { class: 'clip', type: 'button', 'aria-label': 'Прикрепить', title: 'Прикрепить', onclick: () => attach(pic) }, icon('clip')), h('div', { class: 'box' }, ta, h('button', { class: 'clip', type: 'button', 'aria-label': 'Стикеры', title: 'Стикеры', onclick: stickers }, icon('smile'))), goBtn())
+      : k.state === 'closed' ? h('div', { class: 'ask' }, h('p', {}, k.orphan ? 'Создатель группы не подтвердил, что вас приняли. Переписка осталась на устройстве.' : 'Вы больше не участник этой группы. Переписка осталась на устройстве.'), !!k.orphan && btn('Попроситься снова', async () => { await core.askAgain(k); toast('Просьба отправлена'); drawChat(); }, 'main'))
       : k.members ? h('div', { class: 'ask' }, h('p', {}, whoEl(k.by || k.owner), raw(' '), 'зовёт вас в группу. Участники увидят ваше имя и подпись.'), h('div', { class: 'row' }, btn('Отказаться', async () => { await core.remove(cur); back(); }, 'danger'), btn('Вступить', () => core.accept(cur), 'main')))
       : h('div', { class: 'ask' }, h('p', {}, 'Этот человек нашёл вас по имени. Пока вы не примете чат, он не узнает, что сообщение дошло.'), h('div', { class: 'row' }, btn('Заблокировать', async () => { await core.block(cur); back(); }, 'danger'), btn('Принять', () => core.accept(cur), 'main')));
-    ui.chat.replaceChildren(h('header', {}, h('span', { class: 'only-m' }, ib('back', 'Назад', back)), ui.who, ib('more', 'О контакте', () => about(cur))), ui.log, ui.foot = h('div', { class: 'foot' }, ui.lone = k.mesh ? lonely(k) : null, ui.reply = h('div', { class: 'reply', hidden: true }), foot)); feet.disconnect(); feet.observe(ui.foot); ui.n = -1; ui.size = FIRST;
+    ui.chat.replaceChildren(h('header', {}, h('span', { class: 'only-m' }, ib('back', 'Назад', back)), ui.who, ib('more', 'О контакте', () => about(cur))), ui.log, ui.foot = h('div', { class: 'foot' }, ui.lone = k.mesh ? lonely(k) : null, ui.warn = h('div', { class: 'ask lone', hidden: true }), ui.reply = h('div', { class: 'reply', hidden: true }), foot)); feet.disconnect(); feet.observe(ui.foot); ui.n = -1; ui.size = FIRST;
     // старые сообщения добавляем, когда до них долистали
     const log = ui.log; log.addEventListener('scroll', () => { if (log !== ui.log || log.scrollTop > 500 || ui.size >= core.chats[cur].length || ui.n < 0) return; const from = log.scrollHeight - log.scrollTop; ui.size += 150; drawChat(); log.scrollTop = log.scrollHeight - from; }, { passive: true });
   }
   if (!away() && !root.hidden) core.read(cur); pace();
-  if (ui.lone) ui.lone.hidden = !core.meshAlone(k);
+  if (ui.lone) ui.lone.hidden = !core.meshAlone(k); warnGroup(k);
   const r = reply?.p === cur && k.state === 'ok' ? reply : null; ui.reply.hidden = !r; if (r) ui.reply.replaceChildren(h('span', {}, h('b', {}, 'Ответ: ', whoEl(r.w)), h('small', {}, said(r.x))), ib('close', 'Отменить ответ', () => { reply = null; draw(); }));
   ui.who.replaceChildren(avatar(cur, title(k)), h('span', {}, h('b', {}, raw(title(k))), h('small', {}, k.members ? crew(k) : k.card.name)));
   const ms = core.chats[cur], low = ui.log.scrollHeight - ui.log.scrollTop - ui.log.clientHeight < 80; let day = '';
@@ -509,21 +632,22 @@ function drawChat() {
   const ctx = [cur, lang(), k.state, k.owner, k.members?.length].join(), days = ui.days ||= new Map();
   const rows = ms.length ? ms.slice(-ui.size).flatMap(m => { const d = new Date(m.ts).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }), a = []; if (d !== day) { const id = ctx + d + m.id; if (!days.has(id)) days.set(id, h('p', { class: 'day' }, d)); a.push(days.get(id)); } day = d;
     // готовые сообщения не собираем заново: меняются только те, что ещё в пути, опросы и переводы
-    const still = !m.poll && !m.pay && (!m.out || m.st === 2) && (!m.file || !!m.file.ok), key = still && ctx + core.who(m.from) + core.who(m.re?.w) + JSON.stringify(m), old = still && drawn.get(m); if (old && old.key === key) return [...a, old.e];
-    const e = m.sys ? h('p', { class: 'day' }, m.body) : h('div', { class: 'm' + (m.out ? ' out' : '') + (m.poll || m.pay ? ' wide' : '') + (m.sk ? ' st' : '') + (born?.has(m) ? ' new' : ''), 'data-id': m.id, tabindex: '0', onclick: e => { if (!e.target.closest('button') && !String(getSelection())) menu(m); }, oncontextmenu: e => { if (String(getSelection())) return; e.preventDefault(); menu(m); }, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) menu(m); } }, m.from && h('span', { class: 'from', style: `color:hsl(${hue(m.from)} 65% var(--fl))` }, whoEl(m.from)), m.fw && h('small', { class: 'fw' }, 'Переслано'), m.re && h('button', { class: 're', type: 'button', onclick: () => jump(m.re.i) }, h('b', {}, whoEl(m.re.w), m.re.u && h('small', {}, ' · ', 'цитата не подтверждена')), h('span', {}, said(m.re.x))), m.sk ? stickerBox(m) : m.img && picture(m), m.file && fileBox(m), m.poll && pollBox(m), m.pay && payBox(m), m.body && h('p', {}, raw(m.body)), h('small', {}, new Date(m.ts).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }), m.rt && !m.out && [raw(' · '), 'получено ' + new Date(m.rt).toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })], m.out && tick(m)), m.sm?.df && h('small', { class: 'asks bad' }, `Это сообщение отличается у участника: ${m.sm.df.map(q => core.who(q)).join(', ')}`), m.sm?.lone && h('small', { class: 'asks bad' }, 'У других участников этого сообщения пока нет. Возможно, его отправили только вам.'), rxRow(m), again(m)); if (still) drawn.set(m, { key, e }); return [...a, e]; }) : [h('p', { class: 'day' }, 'Сообщений пока нет')];
+    const still = !m.poll && !m.pay && (!m.out || m.st === 2) && (!m.file || !!m.file.ok), key = still && ctx + core.label(m.from, k) + core.who(m.re?.w) + JSON.stringify(m), old = still && drawn.get(m); if (old && old.key === key) return [...a, old.e];
+    const e = m.sys ? h('p', { class: 'day' }, m.body) : h('div', { class: 'm' + (m.out ? ' out' : '') + (m.poll || m.pay ? ' wide' : '') + (m.sk ? ' st' : '') + (born?.has(m) ? ' new' : ''), 'data-id': m.id, tabindex: '0', onclick: e => { if (!e.target.closest('button') && !String(getSelection())) menu(m); }, oncontextmenu: e => { if (String(getSelection())) return; e.preventDefault(); menu(m); }, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) menu(m); } }, m.from && h('span', { class: 'from', style: `color:hsl(${hue(m.from)} 65% var(--fl))` }, raw(core.label(m.from, k))), m.fw && h('small', { class: 'fw' }, 'Переслано'), m.re && h('button', { class: 're', type: 'button', onclick: () => jump(m.re.i) }, h('b', {}, whoEl(m.re.w), m.re.u && h('small', {}, ' · ', 'цитата не подтверждена')), h('span', {}, m.re.d ? 'Сообщение удалено' : said(m.re.x))), m.sk ? stickerBox(m) : m.img && picture(m), m.file && (m.file.v ? voiceBox(m) : fileBox(m)), m.poll && pollBox(m), m.pay && payBox(m), m.body && h('p', {}, raw(m.body)), h('small', {}, new Date(m.ts).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }), m.rt && !m.out && [raw(' · '), 'получено ' + new Date(m.rt).toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })], m.out && tick(m)), m.sm?.df && h('small', { class: 'asks bad' }, `Это сообщение отличается у участника: ${m.sm.df.map(q => core.who(q)).join(', ')}`), m.sm?.lone && h('small', { class: 'asks bad' }, 'У других участников этого сообщения пока нет. Возможно, его отправили только вам.'), rxRow(m), again(m)); if (still) drawn.set(m, { key, e }); return [...a, e]; }) : [h('p', { class: 'day' }, 'Сообщений пока нет')];
   if (ui.n >= 0 && ms.length > ui.n) ui.size += ms.length - ui.n; if (low && ui.size > 400) ui.size = FIRST; place(ui.log, rows);
   if (low || ui.n < 0 || (ms.length !== ui.n && ms.at(-1)?.out)) ui.log.scrollTop = 1e9; ui.n = ms.length;
 }
 async function findPeople(t) {
   if (t.replace(/\s/g, '').length > 60) try { return [await C.readCode(t)]; } catch { throw Error('Код повреждён. Скопируйте его целиком.'); }
   const n = C.cleanName(t); if (!C.NAME_RE.test(n)) throw Error('Имя выглядит так: dirir-jadug-50');
-  const r = await findName(n); if (!r.length) throw Error('Никого не нашли. Проверьте имя или попросите код контакта.'); return r;
+  const l = await findAll(n).catch(() => []), r = l.length ? l : await findName(n); // сначала общий список: так каталог не узнаёт, кого мы ищем
+  if (!r.length) throw Error('Никого не нашли. Проверьте имя или попросите код контакта.'); return r;
 }
 function add() {
   const inp = h('input', { autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: 'dirir-jadug-50' }), out = h('div', { 'aria-live': 'polite' }), b = h('button', { class: 'btn main' }, 'Найти');
   const pick = c => h('button', { class: 'found', type: 'button', onclick: async () => { try { const p = await core.addContact(c); d.close(); go(p); } catch (e) { toast(e.message); } } }, avatar(c.pub, C.nickOf(c) || c.name), h('span', {}, h('b', {}, raw(C.nickOf(c) || c.name)), h('small', {}, c.name)), h('strong', {}, 'Написать'));
   const run = async t => { out.replaceChildren(); await busy(b, 'Ищем…', async () => { try {
-    const n = C.cleanName(t), known = C.NAME_RE.test(n) && await findNamed(n).catch(() => null), gs = !known && C.NAME_RE.test(n) ? await findGroup(n).catch(() => []) : []; let r = []; try { r = known ? [known] : await findPeople(t); } catch (e) { if (!gs.length) throw e; }
+    const n = C.cleanName(t), known = C.NAME_RE.test(n) ? await findAll(n).catch(() => []) : [], gs = !known.length && C.NAME_RE.test(n) ? await findGroup(n).catch(() => []) : []; let r = []; try { r = known.length ? known : gs.length ? [] : await findPeople(t); } catch (e) { if (!gs.length) throw e; }
     out.append(...gs.map(g => foundGroup(g, () => d.close())));
     if (r.length > 1) out.append(h('p', { class: 'note warn' }, 'Имя совпало у нескольких людей. Попросите код контакта.')); out.append(...r.map(pick));
   } catch (e) { out.replaceChildren(h('p', { class: 'err' }, e.message)); } }); };
@@ -533,7 +657,7 @@ function add() {
 // чужой код из камеры или буфера; короткое имя тоже подойдёт
 async function openCode(t) {
   t = t.trim(); let c; if (t.replace(/\s/g, '').length > 60) { try { c = await C.readCode(t); } catch { throw Error('Код повреждён. Скопируйте его целиком.'); } }
-  else { const n = C.cleanName(t); if (!C.NAME_RE.test(n)) throw Error('Это не похоже на код Rhenym. Скопируйте его целиком.'); const k = await findNamed(n).catch(() => null), l = k ? [k] : await findName(n); if (!l.length) throw Error('Никого не нашли. Попросите код контакта.'); if (l.length > 1) throw Error('Имя совпало у нескольких людей. Попросите код контакта.'); c = l[0]; }
+  else { const n = C.cleanName(t); if (!C.NAME_RE.test(n)) throw Error('Это не похоже на код Rhenym. Скопируйте его целиком.'); const k = await findAll(n).catch(() => []), l = k.length ? k : await findName(n); if (!l.length) throw Error('Никого не нашли. Попросите код контакта.'); if (l.length > 1) throw Error('Имя совпало у нескольких людей. Попросите код контакта.'); c = l[0]; }
   const p = await core.addContact(c); if (shut) return toast('Контакт добавлен'); closeAll(); go(p);
 }
 function mine() {
@@ -566,7 +690,7 @@ function about(p) {
 function people_(sel, ks = core.contacts.filter(k => k.state === 'ok')) { // список контактов с галочками
   return h('ul', { class: 'pick' }, ks.map(k => h('li', {}, h('label', {}, avatar(k.card.pub, title(k)), h('span', { class: 'g' }, h('b', {}, raw(title(k))), h('small', {}, k.card.name)), h('input', { type: 'checkbox', checked: sel.has(k.card.pub), onchange: e => e.target.checked ? sel.add(k.card.pub) : sel.delete(k.card.pub) })))));
 }
-const OPENG = 'Открытую группу любой найдёт по этому имени и вступит в неё. Закрытую найти нельзя: туда попадают только по приглашению.';
+const OPENG = 'Открытую группу любой найдёт по этому имени и вступит в неё. Ваше имя и адрес Nym при этом видны в каталоге. Закрытую найти нельзя: туда попадают только по приглашению.';
 function newGroup() {
   const pals = core.contacts.some(k => k.state === 'ok'), sel = new Set(), n = h('input', { maxlength: '40', autocomplete: 'off', placeholder: 'Например, Поход' }), err = h('p', { class: 'err', role: 'alert' });
   const nm = h('output', { class: 'name' }, '…'), open = h('input', { type: 'checkbox' }); let x; const roll = async () => { x = await C.newGroupKey(core.id.pub); nm.textContent = x.gname; };
@@ -602,7 +726,7 @@ function member(g, p, redo) {
   const who = core.who(p), own = g.owner === core.id.pub, adm = g.mesh && core.boss(g, p), act = f => async () => { d.close(); try { await f(); } catch (e) { toast(e.message); } redo(); };
   const d = modal(raw(who), h('p', { class: 'name' }, core.nameOf(p)), !core.proven(p) && h('p', { class: 'note warn' }, 'Имя пока не подтверждено: его сообщил тот, кто принял человека в группу.'), own && g.mesh && [h('p', { class: 'note' }, 'Администратор принимает новых участников, удаляет и блокирует. Он может делать это, когда вас нет в сети.'), btn(adm ? 'Снять права администратора' : 'Сделать администратором', act(async () => { await core.setAdmin(g, p, !adm); toast(adm ? 'Права администратора сняты' : 'Администратор назначен'); }), 'ghost'), h('hr')], h('p', {}, 'Заблокировать в группе'), h('p', { class: 'note' }, 'Человек не сможет читать и писать в группе. Когда срок закончится, он вернётся сам.'),
     h('div', { class: 'row' }, BANS.map(([s, t]) => btn(t, act(async () => { await core.ban(g.id, p, +s ? Date.now() + s * 1000 : Infinity); toast('Участник заблокирован'); }), 'ghost'))), h('hr'),
-    core.me.contacts[p]?.state !== 'ok' && btn('Написать лично', act(async () => { let c = core.card(p); if (!c) c = (await findPeople(core.nameOf(p))).find(x => x.pub === p); if (!c) throw Error('Этого человека нет в каталоге. Попросите у него код контакта.'); closeAll(); go(await core.addContact(c)); }), 'ghost'),
+    core.me.contacts[p]?.state !== 'ok' && btn('Написать лично', act(async () => { let c = core.card(p); if (!c) c = await findListed(p).catch(() => null) || (await findPeople(core.nameOf(p))).find(x => x.pub === p); if (!c) throw Error('Этого человека нет в каталоге. Попросите у него код контакта.'); closeAll(); go(await core.addContact(c)); }), 'ghost'),
     btn('Удалить из группы', act(async () => { await core.setGroup(g.id, g.name, g.members.filter(q => q !== p)); toast('Участник удалён'); }), 'danger'));
 }
 function invite(g, redo) {
@@ -628,9 +752,11 @@ async function aboutGroup(g) {
   const row = p => h('li', {}, h(can(p) ? 'button' : 'label', can(p) ? { type: 'button', onclick: () => member(g, p, list) } : {}, avatar(p, core.who(p)), h('span', { class: 'g' }, h('b', {}, whoEl(p)), h('small', {}, role(p))), can(p) && icon('down')));
   // длинный список целиком не рисуем: первые полсотни и поиск
   const seek = h('input', { type: 'search', autocomplete: 'off', placeholder: 'Найти участника', 'aria-label': 'Найти участника', oninput: () => list() }), rows = () => { const q = seek.value.trim().toLowerCase(), all = g.members.filter(p => !q || core.who(p).toLowerCase().includes(q) || core.nameOf(p).includes(q)), rank = p => p === g.owner ? 0 : p === core.id.pub ? 1 : g.mesh && core.boss(g, p) ? 2 : 3; if (all.length > 50) all.sort((a, b) => rank(a) - rank(b)); return [...all.slice(0, 50).map(row), all.length > 50 && h('li', {}, h('p', { class: 'note' }, `Показаны 50 из ${all.length}. Остальных найдёте поиском.`))].filter(Boolean); };
-  const count = h('p', {}), ul = h('ul', { class: 'pick' }), jail = h('div', { class: 'sheet', style: 'padding:0;background:none' });
+  const count = h('p', {}), ul = h('ul', { class: 'pick' }), jail = h('div', { class: 'sheet', style: 'padding:0;background:none' }), claims = h('div', { class: 'sheet', style: 'padding:0;background:none' }), behind = h('p', { class: 'note warn' });
   const list = () => { count.textContent = T(crew(g)); seek.hidden = g.members.length <= 20; ul.replaceChildren(...rows()); const bad = boss ? core.jail(g) : []; jail.hidden = !bad.length;
     jail.replaceChildren(h('p', {}, 'Заблокированные'), ...bad.map(([p, b]) => h('div', { class: 'row' }, h('span', { class: 'g' }, h('b', {}, whoEl(p)), h('small', {}, b.till ? 'До ' + new Date(b.till).toLocaleString(loc(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'Навсегда')), btn('Разблокировать', async () => { await core.unban(g.id, p); list(); }, 'ghost')))); };
+  const old_ = () => { const l = core.behind(g), c = own ? core.claims(g) : []; behind.hidden = !l.length; behind.textContent = l.length ? T(`Старая версия Rhenym, сообщений не получают: ${l.slice(0, 8).map(p => core.who(p)).join(', ')}${l.length > 8 ? ` +${l.length - 8}` : ''}`) : ''; claims.hidden = !c.length;
+    claims.replaceChildren(h('p', {}, 'Кого принял снятый администратор'), ...c.map(x => h('div', { class: 'row' }, h('span', { class: 'g' }, h('b', {}, raw(C.hearsay({ name: x.name, nick: x.nick }) || '?'))), btn('Принять', async () => { try { await core.settleClaim(g, x.p, true); } catch (e) { toast(e.message); } old_(); list(); }, 'ghost'), btn('Отклонить', async () => { await core.settleClaim(g, x.p, false); old_(); }, 'ghost')))); }; old_();
   const pace = choice('Как часто могут писать участники', [...new Set([...PACE, g.slow || 0])].map(v => [String(v), paceText(v)]), String(g.slow || 0));
   const save = async () => { if (!n.value.trim()) return err.textContent = T('Введите название.'); try { await core.setGroup(g.id, n.value.trim(), g.members, Number(pace.dataset.v), open.checked); d.close(); toast('Сохранено'); } catch (e) { err.textContent = T(e.message); } };
   const name = g.gname && h('div', { class: 'field' }, h('span', {}, 'Имя для поиска'), h('button', { class: 'name link', type: 'button', title: 'Скопировать имя', onclick: () => copy(g.gname) }, g.gname)); list();
@@ -638,8 +764,8 @@ async function aboutGroup(g) {
   const net = w && [h('h3', {}, 'Сетка'), h('p', { class: 'note' }, `Сообщения передают друг другу телефоны участников. Соседей сейчас: ${w.nb.size}. Опорных участников: ${w.anchors.length}.`), w.anchors.length > 0 && h('p', { class: 'note' }, `Опорные участники: ${w.anchors.slice(0, 12).map(q => core.who(q)).join(', ')}`),
     flip('Опорный участник', 'Включите на устройстве, которое всегда в сети и на зарядке. Оно хранит переписку за 30 дней и раздаёт её тем, кто был не в сети.', w.anchor, on => core.setAnchor(g, on)), flip('Беречь батарею и трафик', 'Телефон не будет передавать чужие сообщения. Свои уйдут как обычно.', w.thrifty, on => core.setThrifty(g, on)), h('hr')];
   const d = modal(own ? 'Настройки группы' : raw(g.name), own ? [h('div', { class: 'meface' }, facePart(g.id, () => g.name, () => g.face, b => core.setGroupFace(g.id, b), 'Убрать картинку', 'Картинку группы увидят все участники.'), h('div', { class: 'g' }, field('Название', n))),
-      name, h('label', { class: 'check' }, open, h('span', {}, 'Открытая группа', h('small', {}, OPENG))), field('Как часто могут писать участники', pace, 'На вас ограничение не действует.'), err, btn('Сохранить изменения', save, 'main'), h('hr'), net || (!g.mesh && meshPart(g, () => d.close())), count, btn('Добавить участников', () => invite(g, list), 'ghost'), seek, ul, jail]
-    : [h('div', { class: 'meface' }, avatar(g.id, g.name), h('div', { class: 'g' }, count, g.slow ? h('small', {}, 'Писать можно ' + paceText(g.slow).toLowerCase()) : '')), (g.open || boss) && name, net, boss && btn('Добавить участников', () => invite(g, list), 'ghost'), seek, ul, jail],
+      name, h('label', { class: 'check' }, open, h('span', {}, 'Открытая группа', h('small', {}, OPENG))), field('Как часто могут писать участники', pace, 'На вас ограничение не действует.'), err, btn('Сохранить изменения', save, 'main'), h('hr'), net || (!g.mesh && meshPart(g, () => d.close())), count, btn('Добавить участников', () => invite(g, list), 'ghost'), behind, claims, seek, ul, jail]
+    : [h('div', { class: 'meface' }, avatar(g.id, g.name), h('div', { class: 'g' }, count, g.slow ? h('small', {}, 'Писать можно ' + paceText(g.slow).toLowerCase()) : '')), (g.open || boss) && name, net, boss && btn('Добавить участников', () => invite(g, list), 'ghost'), behind, seek, ul, jail],
     btn(own ? 'Распустить группу' : g.state === 'closed' ? 'Удалить переписку' : 'Выйти из группы', async () => { if (await confirmBox(own ? 'Распустить группу' : 'Удалить группу', own ? 'Группа закроется для всех. У вас переписка удалится, у остальных останется.' : 'Переписка удалится с этого устройства.', own ? 'Распустить' : 'Удалить')) { d.close(); const was = cur === g.id; await core.remove(g.id); if (was) back(); } }, 'danger'));
 }
 // картинка с карандашом: нажатие открывает галерею, а если своя картинка уже стоит, сначала выбор
@@ -721,6 +847,7 @@ function settings() {
     help('Нода Nym', 'Через эту ноду вы подключаетесь к сети. Если она закреплена, Rhenym не сменит её сам, даже когда она недоступна.'), h('p', {}, (nodeName() || 'Пока не определена') + '. ' + (core.pinned ? 'Закреплена' : 'Может меняться') + '.'), btn('Выбрать ноду или семейство', W ? nodes : hop(nodes), 'ghost'), h('hr'),
     window.RhenymAndroid?.stay && [help('Связь в фоне', 'Rhenym остаётся на связи, даже если его свернуть или закрыть, и показывает уведомления без имени и текста. После перезагрузки телефона ' + (W ? 'войдите в приложение: до этого сообщения не приходят' : 'сам он подключается, только если включён вход без пароля') + '. Если остановить приложение в настройках Android, связи не будет, пока вы его не откроете. Для маскировки Nym всё время передаёт пустые пакеты: это около 10 МБ в минуту. «Экономно» в фоне почти убирает их. Содержание и собеседник остаются скрыты, но тот, кто наблюдает за вашим интернетом, сможет заметить, когда вы получаете сообщения.'),
       choice('Связь в фоне', Object.entries(BACK), back_(), v => { try { localStorage.setItem('back', v); } catch {} window.RhenymAndroid.stay(v !== 'off'); }), window.RhenymNote && field('Звук уведомлений', choice('Звук уведомлений', Object.entries(SOUNDS), sound_(), v => { try { localStorage.setItem('sound', v); } catch {} window.RhenymNote.play(v); }), 'Звучит, когда приложение свёрнуто или закрыто.'), !window.RhenymAndroid.free() && btn('Снять ограничения батареи', () => window.RhenymAndroid.askFree(), 'ghost'), h('hr')],
+    canHear() && [help('Распознавание речи', 'Голосовое можно превратить в текст, а сообщение надиктовать. Речь распознаётся на этом устройстве.'), btn('Язык речи', () => speech(true), 'ghost'), h('hr')],
     help('История чатов', 'Обе кнопки работают с файлом на вашем телефоне. «Сохранить копию» записывает в него контакты, группы и всю переписку с фото в зашифрованном виде. «Загрузить копию» возвращает историю из этого файла, например на новом телефоне. Открыть файл можно только с вашей сид-фразой.'),
     h('div', { class: 'row' }, btn('Сохранить копию', async () => { const t = await core.exportAll(); if (window.RhenymAndroid) return window.RhenymAndroid.save('rhenym-backup.json', t); const a = h('a', { href: URL.createObjectURL(new Blob([t])), download: 'rhenym-backup.json' }); a.click(); }, 'ghost'), btn('Загрузить копию', () => file.click(), 'ghost')), file, h('hr'),
     W && [btn('Варианты оплаты чата', hop(() => W.open('/chat?info')), 'ghost'), h('hr')],
@@ -747,6 +874,12 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('online', () => { if (core?.net) { core.net.wait = 3000; core.net.start(); } }); navigator.connection?.addEventListener?.('change', () => { if (core?.state === 'online') setTimeout(() => core.state === 'online' && core.check(), 3000); });
 
-async function boot() { navigator.storage?.persist?.(); const v = await db.get('vault'); if (!v) { window.RhenymAndroid?.idle?.(false); return welcome(); } if (!v.auto) return lock(); noPass = true; try { await run(await openVault()); } catch { return lock(); } if (FILE && !W) modal('Поставьте пароль', h('p', {}, DISK_), btn('Открыть настройки', e => { e.target.closest('dialog').close(); settings(); }, 'main')); }
+async function boot() { navigator.storage?.persist?.(); const v = await db.get('vault'); if (!v) { window.RhenymAndroid?.idle?.(false); return welcome(); } if (!v.auto) return lock(); if (FILE && !W) return mustPass(); noPass = true; try { await run(await openVault()); } catch { return lock(); } }
+/** Страница с диска: хранилище без пароля открываем только после того, как пароль задан. */
+function mustPass() {
+  const a = h('input', { type: 'password', autocomplete: 'new-password' }), b = h('input', { type: 'password', autocomplete: 'new-password' }), er = h('p', { class: 'err', role: 'alert' }), ok = h('button', { class: 'btn main' }, 'Поставить пароль');
+  page(h('h1', {}, 'Поставьте пароль'), h('p', {}, DISK_), h('form', { onsubmit: async e => { e.preventDefault(); er.textContent = ''; if (a.value.length < 8) return er.textContent = T('Пароль должен быть не короче 8 символов.'); if (a.value !== b.value) return er.textContent = T('Пароли не совпадают.');
+    await busy(ok, 'Минуту…', async () => { let f; try { f = await openVault(); await saveVault(f, a.value); } catch (x) { er.textContent = String(x?.message || x); return; } await run(f); }); } }, field('Новый пароль', a, 'Не короче 8 символов.'), field('Повторите пароль', b), er, ok)); a.focus();
+}
 if (W) { navigator.storage?.persist?.(); bootW(); } else if (navigator.locks) navigator.locks.request('rhenym', { ifAvailable: true }, l => l ? (boot(), new Promise(() => {})) : page(h('h1', {}, 'Rhenym уже открыт'), h('p', {}, 'Закройте другую вкладку и обновите эту.'), btn('Обновить', () => location.reload(), 'main'))); else boot();
-if (TEST) { window.__store = { label: C.label, box: C.box }; window.__core = () => core; window.__Mesh = Mesh; }
+if (TEST) { window.__store = { label: C.label, box: C.box }; window.__core = () => core; window.__Mesh = Mesh; window.__voice = cleanVoice; }

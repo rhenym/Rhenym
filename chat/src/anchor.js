@@ -24,8 +24,8 @@ async function care() {
     for (const k of core.contacts) if (k.state === 'req') await core.remove(k.card.pub); // это не человек, личные сообщения ему ни к чему
     for (const [p, ms] of Object.entries(core.chats)) { const old = ms.filter((m, i) => m.ts < Date.now() - DAYS || i < ms.length - KEEP); if (!old.length) continue; for (const m of old) if (m.img || m.file) await core.wipe(m); core.chats[p] = ms.filter(m => !old.includes(m)); await core.saveChat(p); }
     // общий предел на диск: сначала уходят самые старые фото и файлы
-    const big = Object.entries(core.chats).flatMap(([p, ms]) => ms.filter(m => m.file?.ok || m.im?.ok).map(m => [p, m, m.file?.size || m.im.s])); let sum = big.reduce((n, x) => n + x[2], 0);
-    if (sum > DISK) for (const [p, m, n] of big.sort((a, b) => a[1].ts - b[1].ts)) { if (sum <= DISK * .9) break; await core.wipe(m); if (m.file) delete m.file.ok; else delete m.im.ok; m.lost = 1; await core.saveChat(p, m); sum -= n; }
+    const big = Object.entries(core.chats).flatMap(([p, ms]) => ms.filter(m => (m.file || m.img) && !m.lost).map(m => [p, m, m.file?.size || m.im?.s || 300000])); let sum = big.reduce((n, x) => n + x[2], 0);
+    if (sum > DISK) for (const [p, m, n] of big.sort((a, b) => a[1].ts - b[1].ts)) { if (sum <= DISK * .9) break; await core.wipe(m); if (m.file) delete m.file.ok; else if (m.im) delete m.im.ok; m.lost = 1; await core.saveChat(p, m); sum -= n; }
     for (const g of core.groups) g.unread = 0;
   } catch (e) { note = String(e?.message || e); } finally { busy = false; }
 }

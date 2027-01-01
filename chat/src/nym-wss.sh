@@ -12,6 +12,8 @@ unit=$(grep -lsE '^ExecStart=.*nym-node[^ ]* .*run' /etc/systemd/system/*.servic
 svc=$(basename "$unit"); run=$(grep '^ExecStart=' "$unit"); user=$(sed -n 's/^User=//p' "$unit" | head -1)
 home=$(getent passwd "${user:-root}" | cut -d: -f6); conf=$(flag --config-file); id=$(flag --id)
 [ -n "$conf" ] || conf=$(ls "$home"/.nym/nym-nodes/${id:-*}/config/config.toml 2>/dev/null)
+# путь и домен задаёт пользователь ноды: знаки, которые управляют терминалом, в него не выводим
+[[ $conf =~ ^[A-Za-z0-9/._\ @+-]*$ ]] || stop "в пути к настройкам ноды есть необычные знаки" "the path of the node config has unusual characters"
 [ -f "$conf" ] || stop "не нашли один файл настроек ноды: ${conf:-пусто}" "could not find a single node config: ${conf:-none}"
 get() { sed -nE "s/^$1 *= *'?([^' ]*).*/\1/p" "$conf" | head -1; }
 api=http://127.0.0.1:$(sed -n '/^\[http\]/,/^\[/p' "$conf" | sed -nE "s/^bind_address *=.*:([0-9]+)'.*/\1/p" | head -1)/api/v1
@@ -19,14 +21,14 @@ ask() { curl -s -m 5 "$api/$1"; }
 up() { [ "$(curl -s -o /dev/null -m 4 --http1.1 -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: MTIzNDU2Nzg5MDEyMzQ1Ng==' "$@")" = 101 ]; }
 ws=$(ask gateway/client-interfaces/mixnet-websockets | grep -oE '"ws_port": *[0-9]+' | grep -oE '[0-9]+$'); ws=${ws:-9000}
 ask roles | grep -q '"gateway_enabled": *true' && up "http://127.0.0.1:$ws/" || stop "нода не отвечает или не принимает подключения клиентов: включите режим entry-gateway" "the node does not answer or does not accept clients: turn on the entry-gateway mode"
-port=$(get announce_wss_port); [ "${port:-0}" -gt 0 ] 2>/dev/null || port=9001
+port=$(get announce_wss_port); [[ $port =~ ^[1-9][0-9]{3,4}$ ]] && [ "$port" -ge 1024 ] && [ "$port" -le 65535 ] || [ "$port" = 443 ] || port=9001
 say "Нода: $svc, настройки: $conf" "Node: $svc, config: $conf"
 
 # 2. the domain that leads to this server: from DOMAIN=, the node config, the name of the server or its IP
 dns() { curl -s -m 10 "https://dns.google/resolve?name=$1&type=$2" | grep -oE '"data": *"[^"]+"' | cut -d'"' -f4 | sed 's/\.$//' | tail -1; }
 ip=$(curl -4 -s -m 10 https://ifconfig.me); mine=" $(hostname -I) $ip "; name=
-leads() { [[ $1 =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$ ]] || return 1; to=$(dns "$1" A); [ -n "$to" ] || to=$(getent ahostsv4 "$1" | cut -d' ' -f1 | head -1); [ -n "$to" ] && [[ $mine == *" $to "* ]]; }
-own=${DOMAIN:-$(get hostname)}; own=${own,,}
+leads() { [[ $1 =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$ ]] || return 1; to=$(dns "$1" A); to=${to//[^a-z0-9.:-]/?}; [ -n "$to" ] || to=$(getent ahostsv4 "$1" | cut -d' ' -f1 | head -1); [ -n "$to" ] && [[ $mine == *" $to "* ]]; }
+own=${DOMAIN:-$(get hostname)}; own=${own,,}; own=${own//[^a-z0-9.-]/?}
 if [ -n "$own" ]; then
   leads "$own" && name=$own || stop "домен $own ведёт на «${to:-никуда}», а не на этот сервер. Исправьте его запись A или укажите другой: DOMAIN=имя bash $0" "$own leads to '${to:-nowhere}', not to this server. Fix its A record or set another: DOMAIN=name bash $0"
 else

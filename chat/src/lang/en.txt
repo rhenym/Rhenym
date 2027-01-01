@@ -458,6 +458,14 @@ Watching you
 Good night
 Fire
 Got it
+Going up
+Going down
+To the Moon
+Holding
+Buying the dip
+Liquidated
+Leapfrog
+Skipping along
 Sticker: {0}
 Like
 Agree
@@ -559,7 +567,7 @@ Accounts
 Deleting the profile…
 Removing your name from the directory and the messages from this phone.
 Name of a person or group, contact code
-Anyone can find an open group by this name and join it. A closed one can’t be found: people get in by invitation only.
+Anyone can find an open group by this name and join it. Your name and Nym address are then visible in the directory. A closed group cannot be found: people get in by invitation only.
 Name for search
 Open group
 No contacts yet. You can add people by name after creating the group.
@@ -707,3 +715,91 @@ Other members do not have this message yet. It may have been sent only to you.
 The name is first looked up in the directory’s full list. If it is not there, the directory is asked directly and will see your IP and this name.
 Arrived after the deadline: {0}
 Your vote arrived after the poll closed and was not counted
+Voice message
+Record a voice message
+Send the voice message
+Delete the recording
+Stop recording
+Record
+Listen
+Pause
+Seek
+The recording is still loading
+A voice is recognisable: someone who knows you, or finds other recordings of you, may identify you by it. The recording is sent encrypted, but the recipient can save it.
+No microphone found
+No access to the microphone. Allow it in the settings
+The recording is too long for this group
+The recording failed. Try again
+Could not open the recording
+To text
+Convert to text again
+Turn into text
+Recognising…
+Speech recognition
+Spoken language
+Speech is turned into text on this device, and the sound is not sent anywhere. Recognition can make mistakes.
+A model is needed, {0}. It is downloaded once from huggingface.co: the server will see your IP.
+The model for this language is already on the device.
+Download
+Choose
+Delete the models, {0}
+Models deleted
+Not enough space on the device
+Download failed. Check the internet and try again
+The downloaded file is not the expected one. Try later
+The model is damaged. Download it again
+Could not recognise the speech
+No speech recognised. Check the language
+The recording is too long to convert to text
+The text did not fit in full
+A voice message can be turned into text, and a message can be dictated. Speech is recognised on this device.
+name not verified
+Transfer from the group
+The whole group will see the message about the transfer. The transaction number in the public blockchain reveals your NYM address, and with it your balance and all transfers.
+Transfer and tell the group
+Transfer without telling
+Transfer again?
+Transfer again
+The previous transfer for this request may have already arrived. Check the transaction number in the blockchain first, or you may pay twice.
+Possibly sent. The network has not confirmed the transfer yet.
+The network has not confirmed the transfer yet
+The transfer of {0} NYM may have been sent. Check the transaction number before repeating: {1}
+No space left on the device: new messages are not being saved. Free up some storage.
+The former administrator still holds the old search name. Do not give it to new people: {0}
+This person cannot be found right now. They will be back when they ask to join the group.
+First ask them to update Rhenym: {0}
+This person has an old version of Rhenym. Ask them to update the app first.
+We do not know this person’s app version yet. We have asked: try again when they are online.
+You were admitted by an administrator who was later removed, and the group creator did not confirm it. Ask to join the group again.
+This group has already moved to the mesh. Getting its member list from the members
+The group was restored from a backup. Confirm its members first.
+You have blocked this person. You can unblock them in the chat settings.
+The group creator did not confirm that you were admitted. The messages stay on this device.
+Ask to join again
+The group was restored from a backup, and its members may have changed. Until you decide, messages are sent but the member list stays as it is.
+Check the members
+A removed administrator admitted people. Decide whether they stay in the group.
+View
+The group creator has an old version of Rhenym. Until they update, the members and settings of the group will not change.
+The group creator has not replied to you yet. Until they confirm that you are in the group, do not share anything important here: a former administrator may have invited you.
+Not everyone in the group has updated Rhenym. They will not get new messages until they do.
+Who has not updated
+Group members
+Waiting for the members to reply. Only those who are online and have updated Rhenym can answer.
+The most recent list came from:
+It matches the backup.
+Not in the backup:
+No longer in the group:
+This is what a member says, not proof. If in doubt, compare with others and remove extra people by hand.
+Use the member’s list
+Keep the list from the backup
+Old version of Rhenym, not receiving messages: {0}
+Admitted by a removed administrator
+Decline
+Members do not see the answers, but the poll creator can find out who answered what
+The phone’s time is wrong. Fix the clock: because of it, messages and group changes may not get through.
+Message deleted
+Request sent
+Hold the button to record a voice message
+Release to send. Left: delete, up: keep recording hands-free or turn into text
+Release to delete

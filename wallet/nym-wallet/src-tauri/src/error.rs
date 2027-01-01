@@ -82,6 +82,8 @@ pub enum BackendError {
     NetworkNotSupported,
     #[error("These NYM keep your Rhenym chat open: when you opened it you agreed to leave at least 100 NYM staked for 30 days. You can withdraw them in this wallet from {until}.")]
     ChatStakeLocked { until: String },
+    #[error("The outcome of the transfer is unknown: {hash}")]
+    SendOutcomeUnknown { hash: String },
     #[error("Could not access the local data storage directory")]
     UnknownStorageDirectory,
     #[error("The wallet file already exists")]

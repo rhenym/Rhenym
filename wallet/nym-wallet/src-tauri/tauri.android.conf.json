@@ -22,7 +22,7 @@
     "createUpdaterArtifacts": false,
     "android": {
       "minSdkVersion": 26,
-      "versionCode": 1010004
+      "versionCode": 1011010
     }
   }
 }

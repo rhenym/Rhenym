@@ -458,6 +458,14 @@ Te vigilo
 Buenas noches
 Fuego
 Recibido
+Subimos
+Caemos
+A la Luna
+Aguanto
+Compro en el fondo
+Liquidado
+Pídola
+Dando saltitos
 Sticker: {0}
 Me gusta
 De acuerdo
@@ -559,7 +567,7 @@ Cuentas
 Eliminando el perfil…
 Quitamos tu nombre del directorio y los mensajes de este teléfono.
 Nombre de una persona o grupo, código de contacto
-Cualquiera puede encontrar un grupo abierto por este nombre y unirse. Uno cerrado no se puede encontrar: solo se entra por invitación.
+Cualquiera puede encontrar un grupo abierto por este nombre y unirse. Su nombre y su dirección Nym se ven entonces en el directorio. Un grupo cerrado no se puede encontrar: solo se entra por invitación.
 Nombre para la búsqueda
 Grupo abierto
 Aún no hay contactos. Puedes añadir personas por nombre después de crear el grupo.
@@ -707,3 +715,91 @@ Los demás miembros aún no tienen este mensaje. Es posible que solo te lo hayan
 El nombre se busca primero en la lista completa del directorio. Si no está, se pregunta directamente: el directorio verá su IP y este nombre.
 Llegaron después del plazo: {0}
 Su voto llegó después del cierre y no se contó
+Mensaje de voz
+Grabar un mensaje de voz
+Enviar el mensaje de voz
+Eliminar la grabación
+Detener la grabación
+Grabar
+Escuchar
+Pausa
+Desplazar
+La grabación todavía se está cargando
+La voz es reconocible: quien le conozca o encuentre otras grabaciones suyas puede identificarle. La grabación se envía cifrada, pero el destinatario puede guardarla.
+No se encontró ningún micrófono
+Sin acceso al micrófono. Permítalo en los ajustes
+La grabación es demasiado larga para este grupo
+La grabación ha fallado. Inténtelo de nuevo
+No se pudo abrir la grabación
+A texto
+Volver a pasar a texto
+Convertir en texto
+Reconociendo…
+Reconocimiento de voz
+Idioma hablado
+La voz se convierte en texto en este dispositivo y el sonido no se envía a ningún sitio. El reconocimiento puede equivocarse.
+Se necesita un modelo, {0}. Se descarga una sola vez de huggingface.co: el servidor verá su IP.
+El modelo para este idioma ya está en el dispositivo.
+Descargar
+Elegir
+Eliminar los modelos, {0}
+Modelos eliminados
+No hay espacio suficiente en el dispositivo
+No se pudo descargar. Compruebe internet e inténtelo de nuevo
+El archivo descargado no es el esperado. Inténtelo más tarde
+El modelo está dañado. Descárguelo de nuevo
+No se pudo reconocer la voz
+No se reconoció ninguna voz. Compruebe el idioma
+La grabación es demasiado larga para pasarla a texto
+El texto no cupo entero
+Un mensaje de voz se puede convertir en texto y un mensaje se puede dictar. La voz se reconoce en este dispositivo.
+nombre sin verificar
+Transferencia desde el grupo
+Todo el grupo verá el mensaje sobre la transferencia. El número de operación en la blockchain pública muestra su dirección NYM y, con ella, el saldo y todas las transferencias.
+Transferir y avisar al grupo
+Transferir sin avisar
+¿Transferir otra vez?
+Transferir otra vez
+Es posible que la transferencia anterior de esta solicitud ya haya llegado. Compruebe primero el número de operación en la blockchain o podría pagar dos veces.
+Posiblemente enviado. La red aún no ha confirmado la transferencia.
+La red aún no ha confirmado la transferencia
+La transferencia de {0} NYM quizá se haya enviado. Compruebe el número de operación antes de repetirla: {1}
+No queda espacio en el dispositivo: los mensajes nuevos no se guardan. Libere memoria.
+El antiguo administrador conserva el nombre de búsqueda anterior. No se lo dé a gente nueva: {0}
+Ahora no se puede encontrar a esta persona. Volverá cuando pida entrar en el grupo.
+Pídales primero que actualicen Rhenym: {0}
+Esta persona tiene una versión antigua de Rhenym. Que actualice primero la aplicación.
+Aún no conocemos la versión de la aplicación de esta persona. Ya la hemos preguntado: inténtelo de nuevo cuando esté en línea.
+Le admitió un administrador que luego fue destituido y el creador del grupo no lo confirmó. Pida entrar de nuevo.
+Este grupo ya pasó a la malla. Estamos obteniendo la lista de miembros
+El grupo se restauró de una copia. Confirme primero sus miembros.
+Ha bloqueado a esta persona. Puede desbloquearla en los ajustes del chat.
+El creador del grupo no confirmó su admisión. Los mensajes quedan en el dispositivo.
+Pedir entrar de nuevo
+El grupo se restauró de una copia y sus miembros pueden haber cambiado. Hasta que decida, los mensajes se envían, pero la lista no cambia.
+Comprobar los miembros
+Un administrador destituido admitió a personas. Decida si se quedan en el grupo.
+Ver
+El creador del grupo tiene una versión antigua de Rhenym. Hasta que la actualice, los miembros y ajustes no cambiarán.
+El creador del grupo aún no le ha respondido. Hasta que confirme que está en el grupo, no comparta nada importante: pudo invitarle un antiguo administrador.
+No todos en el grupo han actualizado Rhenym. No recibirán mensajes nuevos hasta que lo hagan.
+Quién no ha actualizado
+Miembros del grupo
+Esperando la respuesta de los miembros. Solo pueden responder los que están en línea y han actualizado Rhenym.
+La lista más reciente la envió:
+Coincide con la copia.
+No están en la copia:
+Ya no están en el grupo:
+Es lo que dice un miembro, no una prueba. Si duda, compárelo con otros y elimine a mano a quien sobre.
+Usar la lista del miembro
+Mantener la lista de la copia
+Versión antigua de Rhenym, no reciben mensajes: {0}
+Admitidos por un administrador destituido
+Rechazar
+Los miembros no ven las respuestas, pero el creador de la encuesta puede saber quién respondió qué
+La hora del teléfono es incorrecta. Corríjala: por ella pueden no llegar mensajes y cambios de grupo.
+Mensaje eliminado
+Solicitud enviada
+Mantenga pulsado el botón para grabar un mensaje de voz
+Suelte para enviar. Izquierda: eliminar, arriba: seguir sin manos o pasar a texto
+Suelte para eliminar

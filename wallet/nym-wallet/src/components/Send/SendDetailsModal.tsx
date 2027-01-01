@@ -54,7 +54,9 @@ export const SendDetailsModal = ({
     >
       <Stack gap={0.5} sx={{ mt: 3 }}>
         <ModalListItem label="From" value={fromAddress} divider />
-        {recipientName && <ModalListItem label="Name in the chat" value={recipientName} divider />}
+        {recipientName && (
+          <ModalListItem label="Name in the chat" value={<span translate="no">{recipientName}</span>} divider />
+        )}
         <ModalListItem label="To" value={toDeveloper ? <DeveloperAddress address={toAddress} /> : toAddress} divider />
         {tip && <ModalListItem label="Including the tip" value={`${tip} ${denom.toUpperCase()}`} divider />}
         <ModalListItem label="Amount" value={`${amount?.amount} ${denom.toUpperCase()}`} divider />
@@ -62,7 +64,7 @@ export const SendDetailsModal = ({
         {memo && (
           <ModalListItem
             label="Memo"
-            value={memo}
+            value={<span translate="no">{memo}</span>}
             sxValue={{
               textOverflow: 'ellipsis',
               overflow: 'hidden',

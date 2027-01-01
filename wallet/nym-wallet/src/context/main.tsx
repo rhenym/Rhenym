@@ -48,6 +48,9 @@ export const urls = (networkName?: Network) =>
 
 type TLoginType = 'mnemonic' | 'password';
 
+/** The address of the account used last, for the next sign-in with the password. */
+const CHOSEN_ACCOUNT = 'rhenym-account';
+
 /** `auth-splash`: full-screen auth-style loader (fallback). `app-overlay`: blurred in-app card (sign-in, account switch, sign-out). */
 export type AppLoadingPresentation = 'auth-splash' | 'app-overlay';
 
@@ -323,6 +326,19 @@ export const AppProvider: FCWithChildren = ({ children }) => {
       });
   }, [appEnv, network, clientDetails?.client_address]);
 
+  /** The wallet signs in to its first account. Goes on to the one the person used last. */
+  const signInToChosenAccount = async (password: string) => {
+    const first = await signInWithPassword(password);
+    const address = window.localStorage.getItem(CHOSEN_ACCOUNT);
+    if (!address || address === first.client_address) return first;
+    const chosen = (await listAccounts()).find((account) => account.address === address);
+    if (!chosen) {
+      window.localStorage.removeItem(CHOSEN_ACCOUNT);
+      return first;
+    }
+    return switchAccount({ accountId: chosen.id, password });
+  };
+
   /** `again`: the person is coming back before the time ran out, nobody has typed anything. */
   const logIn = async ({ type, value }: { type: TLoginType; value: string }, again = false) => {
     if (value.length === 0) {
@@ -343,7 +359,7 @@ export const AppProvider: FCWithChildren = ({ children }) => {
         value,
         network: 'MAINNET',
         signInWithMnemonic,
-        signInWithPassword,
+        signInWithPassword: signInToChosenAccount,
         loadAccount,
         setLoginType,
         navigate,
@@ -380,7 +396,8 @@ export const AppProvider: FCWithChildren = ({ children }) => {
       setLoadingOverlaySubtitle('Refreshing your balances.');
       setIsLoadingInternal(true);
       try {
-        await switchAccount({ accountId, password });
+        const chosen = await switchAccount({ accountId, password });
+        window.localStorage.setItem(CHOSEN_ACCOUNT, chosen.client_address);
         await loadAccount(network);
         enqueueSnackbar('Account switch success', { variant: 'success', preventDuplicate: true });
       } catch (e) {

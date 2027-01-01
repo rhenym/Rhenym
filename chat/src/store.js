@@ -40,5 +40,11 @@ export const store = {
     const old = this.me.seen || []; delete this.me.seen; if (old.length) { const puts = []; for (let i = 0; i < old.length; i += SEEN) { const x = { b: this.page.b + 1, l: old.slice(i, i + SEEN) }; this.page = x; puts.push([this.seenKey(x.b), C.box(this.id.store, x)]); for (const y of x.l) this.ids.add(y); } await db.batch(puts); }
     for (const [p, ms] of Object.entries(this.chats)) for (const m of ms) this.ids.add(this.tag(this.author(p, m), m.id));
   },
+  unsee(id) { this.ids.delete(id); this.page.l = this.page.l.filter(x => x !== id); },
+  /** Забыть номера всех писем одного человека. */
+  async forget(pub) {
+    const at = pub.slice(0, 16) + ':', cut = l => l.filter(x => !x.startsWith(at)); for (const x of [...this.ids]) if (x.startsWith(at)) this.ids.delete(x);
+    for (let i = 0; i < RING; i++) { if (i === this.page.b % RING) { this.page.l = cut(this.page.l); const x = this.page; await this.commit('seen' + x.b, () => db.put(this.seenKey(x.b), C.box(this.id.store, x))); continue; } const b = await db.get(this.seenKey(i)); if (!b) continue; const x = C.unbox(this.id.store, b), l = cut(x.l); if (l.length !== x.l.length) await db.put(this.seenKey(i), C.box(this.id.store, { ...x, l })); }
+  },
   markSeen(id) { this.ids.add(id); if (this.page.l.length >= SEEN) this.page = { b: this.page.b + 1, l: [] }; this.page.l.push(id); const x = this.page; return this.commit('seen' + x.b, () => db.put(this.seenKey(x.b), C.box(this.id.store, x))); },
 };

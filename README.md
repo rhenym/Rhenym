@@ -21,7 +21,13 @@ Free for the first 7 days. After that, any one of these: at least 100 NYM delega
 
 ## Installation
 
-Version 1.10.3 (chat 0.34). It contains security fixes, and everyone is advised to update: install it over the old app, do not uninstall the old one.
+Version 1.11.0 (chat 0.35). Install it over the old app, do not uninstall the old one. What is new:
+
+- Voice messages: hold the button to record, release to send. A recording can be turned into text on the phone.
+- New stickers.
+- Security fixes, so everyone is advised to update.
+
+**Groups:** every member needs this version. Members with an older one no longer receive group messages until they update. Personal chats keep working.
 
 The files are in the [`download/`](download) folder.
 
@@ -41,7 +47,7 @@ Every file also comes with a signature, `<file>.minisig`. It shows that the file
 minisign -Vm rhenym-anchor.sh -P RWSj3hsPQ92e8nkeF/SdE/GUJ20MJQvMOG1I+dvpSYtEGC4CuWUrthLu
 ```
 
-“Signature and comment signature verified” means that the file is genuine. If the check fails, do not open the file. Keep the key above: it stays the same for all releases, and a different key next time is a warning sign. The check is only as good as the key, so take it from a copy you saved earlier rather than from the page you download from.
+“Signature and comment signature verified” means that the file is genuine. The line “Trusted comment” also names the release: compare it with the version you are downloading, because an old file passes the check too. If the check fails, do not open the file. Keep the key above: it stays the same for all releases, and a different key next time is a warning sign. The check is only as good as the key, so take it from a copy you saved earlier rather than from the page you download from.
 
 Write your seed phrase down on paper. Nobody can recover it for you.
 
@@ -85,7 +91,13 @@ Then follow the “Build” section of [`wallet/nym-wallet/ANDROID.md`](wallet/n
 
 ## Установка
 
-Версия 1.10.3 (чат 0.34). В ней исправления безопасности, обновиться рекомендуется всем: ставьте поверх, старое приложение не удаляйте.
+Версия 1.11.0 (чат 0.35). Ставьте поверх старой, прежнее приложение не удаляйте. Что нового:
+
+- Голосовые сообщения: удерживайте кнопку, чтобы записать, отпустите, чтобы отправить. Запись можно превратить в текст прямо на телефоне.
+- Новые стикеры.
+- Исправления безопасности, поэтому обновиться рекомендуется всем.
+
+**Группы:** эта версия нужна каждому участнику. Кто остался на старой, не получает сообщения групп, пока не обновится. Личные чаты работают.
 
 Готовые файлы лежат в папке [`download/`](download).
 
@@ -105,7 +117,7 @@ Then follow the “Build” section of [`wallet/nym-wallet/ANDROID.md`](wallet/n
 minisign -Vm rhenym-anchor.sh -P RWSj3hsPQ92e8nkeF/SdE/GUJ20MJQvMOG1I+dvpSYtEGC4CuWUrthLu
 ```
 
-Ответ «Signature and comment signature verified» значит, что файл настоящий. Если проверка не прошла, не открывайте файл. Сохраните ключ из команды: он один для всех выпусков, и другой ключ в следующий раз должен насторожить. Проверка надёжна, только если надёжен сам ключ: берите его из сохранённой раньше копии, а не со страницы, с которой качаете файл.
+Ответ «Signature and comment signature verified» значит, что файл настоящий. В строке «Trusted comment» указан выпуск: сравните его с версией, которую скачиваете, потому что старый файл проверку тоже пройдёт. Если проверка не прошла, не открывайте файл. Сохраните ключ из команды: он один для всех выпусков, и другой ключ в следующий раз должен насторожить. Проверка надёжна, только если надёжен сам ключ: берите его из сохранённой раньше копии, а не со страницы, с которой качаете файл.
 
 Сид-фразу запишите на бумаге. Восстановить её никто не сможет.
 

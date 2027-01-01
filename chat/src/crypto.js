@@ -51,12 +51,26 @@ export function cleanName(s) {
 }
 
 /** Подпись выбирает сам человек: убираем невидимые знаки и разворот текста, а подпись под чужое уникальное имя не показываем вовсе. */
-const TWIN = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', і: 'i', ј: 'j', ѕ: 's', к: 'k', м: 'm', т: 't', в: 'b', н: 'h', п: 'n', г: 'r', и: 'u' };
+const TWIN = Object.fromEntries(Object.entries({
+  a: 'аɑαᴀӕ', b: 'вьƅɓβʙᏏ', c: 'сϲᴄςƈ', d: 'ԁɗđɖᴅ', e: 'еєɛεҽəǝᴇ', f: 'ſƒꜰϝ', g: 'ɡɢԍցƍ', h: 'нһհħʜɦ', i: 'іıɩɪιӏǀ', j: 'јʝϳᴊ', k: 'кκᴋƙқ', l: 'łɭʟḷⅼӀ', m: 'мᴍɱ', n: 'пɴոռηƞ', o: 'оοσөօᴏøɵ',
+  p: 'рρᴘƥþ', q: 'ԛզɋ', r: 'гɾɽʀᴦɼ', s: 'ѕꜱʂƽ', t: 'тτᴛŧƭ', u: 'иυսᴜʋц', v: 'ѵνᴠ', w: 'ԝωաᴡшщɯ', x: 'хχ×', y: 'уγүʏყƴ', z: 'ᴢʐʑƶ',
+}).flatMap(([to, l]) => [...l].map(c => [c, to])));
+/** Как строка выглядит: без надстрочных знаков, похожие буквы других алфавитов заменены латинскими, цифры любые. */
+const looks = s => [...s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()].map(c => TWIN[c] || (/\p{Nd}/u.test(c) ? '0' : c)).join('');
+const NAMELIKE = /[a-z]{5}[^\p{L}\d]{0,3}[a-z]{5}[^\p{L}\d]{0,3}[\doil]{2}/u;
+/** Строка похожа на уникальное имя. */
+export const nameLike = s => NAMELIKE.test(looks(s));
+/** Одинаково ли выглядят две подписи. */
+export const lookKey = s => looks(s).replace(/[^\p{L}\d]/gu, '');
+// так приложение называет самого владельца: чужая подпись «Вы» выдала бы чужие слова за его собственные
+const SELF = new Set(['Вы', 'Ви', 'You', 'Tú', 'Du', 'Vous', 'أنت', '您', '你'].map(lookKey));
 export function cleanNick(s, own = '') {
-  const t = typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\u115f\u1160\u2800\u3164\uffa0]/gu, '').trim().slice(0, 32) : '', k = [...t.normalize('NFKC').toLowerCase()].map(c => TWIN[c] || c).join('');
-  return /[a-z]{5}[^\p{L}\d]{0,3}[a-z]{5}[^\p{L}\d]{0,3}\d\d/u.test(k) && t !== own ? '' : t;
+  const t = typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\u115f\u1160\u2800\u3164\uffa0]/gu, '').trim().slice(0, 32) : '';
+  return (nameLike(t) && t !== own) || SELF.has(lookKey(t)) ? '' : t;
 }
 export const nickOf = c => c ? cleanNick(c.nick, c.name) : '';
+/** Имя со слов того, кто принял человека в группу: карточки с подписью у нас нет, поэтому впереди «~», а подпись в виде имени не берём никогда. */
+export const hearsay = n => { const s = n && (cleanNick(n.nick) || n.name); return s ? '~' + s : ''; };
 
 /* ---------- карточка = подписанное событие Nostr (kind 30078) ---------- */
 export const KIND = 30078, dtag = name => 'rhenym1:' + name;
@@ -97,9 +111,13 @@ export async function verifyCard(c) {
   return c;
 }
 /** Общий список каталога: у всех одна метка. Его скачивают целиком и ищут в нём сами, поэтому реле не узнаёт, кто нужен. */
-export const LIST = 'rhenym1all';
-export const listEvent = (id, c, at) => sign(id, '', c ? JSON.stringify({ v: 1, c: b64(packCard(c)) }) : '', at, KIND, [['d', LIST]]);
-export const listCard = e => { const c = unpackCard(unb64(JSON.parse(e.content).c)); if (c.pub !== e.pubkey || e.tags?.[0]?.[1] !== LIST) throw Error('event'); return c; };
+export const LIST = 'rhenym1all', GLIST = 'rhenym1grp';
+/** Список поделён на шестнадцать частей по первому знаку ключа: чужие записи вытесняют только ту часть, в которую попали сами. Прежние версии читают общую метку, поэтому карточку кладём и туда. */
+export const shard = (base, pub) => base + ':' + pub[0], SHARDS = [...'0123456789abcdef'];
+export const listEvent = (id, c, at, tag = LIST) => sign(id, '', c ? JSON.stringify({ v: 1, c: b64(packCard(c)) }) : '', at, KIND, [['d', tag]]);
+/** Запись группы для общего списка групп: внутри целиком обычная запись, подписанная тем же ключом. */
+export const groupListEvent = (g, e, at) => sign({ pub: e.pubkey, sk: unhex(g.key) }, '', JSON.stringify(e), at, KIND, [['d', shard(GLIST, e.pubkey)]]);
+export const listCard = e => { const c = unpackCard(unb64(JSON.parse(e.content).c)); if (c.pub !== e.pubkey || ![LIST, shard(LIST, e.pubkey)].includes(e.tags?.[0]?.[1])) throw Error('event'); return c; };
 /** Подпись события из каталога. Проверяем до всего остального: иначе реле подставит запись, которой человек не делал. */
 export function eventOk(e) {
   try { return !!e && Number.isInteger(e.kind) && Number.isInteger(e.created_at) && e.created_at < Date.now() / 1000 + 86400 && typeof e.content === 'string' && e.content.length < 20000 && Array.isArray(e.tags) && /^[0-9a-f]{64}$/.test(e.pubkey) && /^[0-9a-f]{128}$/.test(e.sig) && schnorr.verify(unhex(e.sig), evId(e), unhex(e.pubkey)); } catch { return false; }
@@ -133,7 +151,7 @@ export async function eventToGroup(e) {
   return { group: 1, more, id: d.g, off: !!d.x, rank: [d.v === 2 ? d.k.at : 0, e.created_at], title: String(d.t ?? '').replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, 40) || 'Группа', count: Number.isInteger(d.n) ? Math.max(1, Math.min(9999, d.n)) : 1, name, owner };
 }
 /* ---------- работа за первое письмо: незнакомец тратит секунду-две, поток таких писем обходится дорого ---------- */
-const WORK = 17, dayNow = () => Math.floor(Date.now() / 86400000), effort = (from, to, d, n) => { const b = sha256(te.encode(`rhenym/work/v1|${from}|${to}|${d}|${n}`)); return Math.clz32((b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]) >>> 0); };
+const WORK = 18, dayNow = () => Math.floor(Date.now() / 86400000), effort = (from, to, d, n) => { const b = sha256(te.encode(`rhenym/work/v1|${from}|${to}|${d}|${n}`)); return Math.clz32((b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]) >>> 0); };
 export async function work(from, to) { const d = dayNow(); for (let n = 0; ; n++) { if (effort(from, to, d, n) >= WORK) return { d, n }; if (n % 1500 === 1499) await new Promise(r => setTimeout(r)); } }
 export const workOk = (w, from, to) => !!w && Number.isSafeInteger(w.d) && Number.isSafeInteger(w.n) && Math.abs(w.d - dayNow()) <= 1 && effort(from, to, w.d, w.n) >= WORK;
 const u32 = n => Uint8Array.of(n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255);

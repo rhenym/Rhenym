@@ -458,6 +458,14 @@ Je t'observe
 Bonne nuit
 Feu
 Bien reçu
+Ça monte
+Ça chute
+Vers la Lune
+Je garde
+J'achète au plus bas
+Liquidé
+Saute-mouton
+En sautillant
 Autocollant : {0}
 J'aime
 D'accord
@@ -559,7 +567,7 @@ Comptes
 Suppression du profil…
 Nous retirons votre nom de l’annuaire et les messages de ce téléphone.
 Nom d’une personne ou d’un groupe, code de contact
-N’importe qui peut trouver un groupe ouvert par ce nom et le rejoindre. Un groupe fermé est introuvable : on y entre seulement sur invitation.
+N’importe qui peut trouver un groupe ouvert par ce nom et le rejoindre. Votre nom et votre adresse Nym sont alors visibles dans l’annuaire. Un groupe fermé est introuvable : on n’y entre que sur invitation.
 Nom pour la recherche
 Groupe ouvert
 Pas encore de contacts. Vous pourrez ajouter des personnes par leur nom une fois le groupe créé.
@@ -707,3 +715,91 @@ Les autres membres n'ont pas encore ce message. Il a peut-être été envoyé un
 Le nom est d’abord cherché dans la liste complète de l’annuaire. S’il n’y est pas, l’annuaire est interrogé directement et verra votre IP et ce nom.
 Arrivés après l’échéance : {0}
 Votre vote est arrivé après la clôture et n’a pas été compté
+Message vocal
+Enregistrer un message vocal
+Envoyer le message vocal
+Supprimer l’enregistrement
+Arrêter l’enregistrement
+Enregistrer
+Écouter
+Pause
+Se déplacer
+L’enregistrement est encore en cours de chargement
+Une voix est reconnaissable : une personne qui vous connaît ou qui trouve d’autres enregistrements de vous peut vous identifier. L’enregistrement est envoyé chiffré, mais le destinataire peut le conserver.
+Aucun micro trouvé
+Pas d’accès au micro. Autorisez-le dans les réglages
+L’enregistrement est trop long pour ce groupe
+L’enregistrement a échoué. Réessayez
+Impossible d’ouvrir l’enregistrement
+En texte
+Convertir de nouveau en texte
+Convertir en texte
+Reconnaissance…
+Reconnaissance vocale
+Langue parlée
+La parole est convertie en texte sur cet appareil et le son n’est envoyé nulle part. La reconnaissance peut se tromper.
+Un modèle est nécessaire, {0}. Il est téléchargé une seule fois depuis huggingface.co : le serveur verra votre IP.
+Le modèle pour cette langue est déjà sur l’appareil.
+Télécharger
+Choisir
+Supprimer les modèles, {0}
+Modèles supprimés
+Espace insuffisant sur l’appareil
+Échec du téléchargement. Vérifiez Internet et réessayez
+Le fichier téléchargé n’est pas celui attendu. Réessayez plus tard
+Le modèle est endommagé. Téléchargez-le à nouveau
+Impossible de reconnaître la parole
+Aucune parole reconnue. Vérifiez la langue
+L’enregistrement est trop long pour être converti en texte
+Le texte n’a pas tenu en entier
+Un message vocal peut être converti en texte et un message peut être dicté. La parole est reconnue sur cet appareil.
+nom non vérifié
+Virement depuis le groupe
+Tout le groupe verra le message sur le virement. Le numéro d’opération dans la blockchain publique révèle votre adresse NYM, et donc votre solde et tous vos virements.
+Virer et prévenir le groupe
+Virer sans prévenir
+Virer encore une fois ?
+Virer encore une fois
+Le virement précédent pour cette demande est peut-être déjà arrivé. Vérifiez d’abord le numéro d’opération dans la blockchain, sinon vous risquez de payer deux fois.
+Peut-être envoyé. Le réseau n’a pas encore confirmé le virement.
+Le réseau n’a pas encore confirmé le virement
+Le virement de {0} NYM a peut-être été envoyé. Vérifiez le numéro d’opération avant de recommencer : {1}
+Plus d’espace sur l’appareil : les nouveaux messages ne sont pas enregistrés. Libérez de la mémoire.
+L’ancien nom de recherche reste à l’ancien administrateur. Ne le donnez pas aux nouveaux : {0}
+Cette personne est introuvable pour l’instant. Elle reviendra quand elle demandera à rejoindre le groupe.
+Demandez-leur d’abord de mettre Rhenym à jour : {0}
+Cette personne a une ancienne version de Rhenym. Qu’elle mette d’abord l’application à jour.
+Nous ne connaissons pas encore la version de l’application de cette personne. Nous l’avons demandée : réessayez quand elle sera en ligne.
+Vous avez été admis par un administrateur ensuite démis, et le créateur du groupe ne l’a pas confirmé. Demandez à nouveau à rejoindre le groupe.
+Ce groupe est déjà passé au maillage. Nous récupérons la liste des membres
+Le groupe a été restauré depuis une copie. Confirmez d’abord ses membres.
+Vous avez bloqué cette personne. Vous pouvez la débloquer dans les réglages du chat.
+Le créateur du groupe n’a pas confirmé votre admission. Les messages restent sur l’appareil.
+Redemander à entrer
+Le groupe a été restauré depuis une copie et ses membres ont pu changer. Tant que vous n’avez pas décidé, les messages partent mais la liste ne change pas.
+Vérifier les membres
+Un administrateur démis a admis des personnes. Décidez si elles restent dans le groupe.
+Voir
+Le créateur du groupe a une ancienne version de Rhenym. Tant qu’il ne la met pas à jour, les membres et les réglages ne changeront pas.
+Le créateur du groupe ne vous a pas encore répondu. Tant qu’il n’a pas confirmé votre présence, ne confiez rien d’important ici : un ancien administrateur a pu vous inviter.
+Tout le monde n’a pas mis Rhenym à jour dans le groupe. Ces membres ne reçoivent pas les nouveaux messages.
+Qui n’a pas mis à jour
+Membres du groupe
+En attente de la réponse des membres. Seuls ceux qui sont en ligne et ont mis Rhenym à jour peuvent répondre.
+La liste la plus récente vient de :
+Elle correspond à la copie.
+Absents de la copie :
+Plus dans le groupe :
+C’est la parole d’un membre, pas une preuve. En cas de doute, comparez avec d’autres et retirez les intrus à la main.
+Prendre la liste du membre
+Garder la liste de la copie
+Ancienne version de Rhenym, ne reçoivent pas les messages : {0}
+Admis par un administrateur démis
+Refuser
+Les membres ne voient pas les réponses, mais le créateur du sondage peut savoir qui a répondu quoi
+L’heure du téléphone est fausse. Corrigez-la : à cause d’elle, des messages et des changements de groupe peuvent se perdre.
+Message supprimé
+Demande envoyée
+Maintenez le bouton pour enregistrer un message vocal
+Relâchez pour envoyer. À gauche : supprimer, en haut : continuer sans les mains ou convertir en texte
+Relâchez pour supprimer

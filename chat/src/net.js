@@ -1,6 +1,6 @@
 // Сеть: сообщения идут через микснет Nym, каталог имён лежит на открытых реле Nostr.
 import * as db from './db.js';
-import { eventToCard, eventToGroup, eventOk, groupTag, dtag, KIND, sign, cardEvent, LIST, listEvent, listCard, verifyCard } from './crypto.js';
+import { eventToCard, eventToGroup, eventOk, groupTag, dtag, KIND, sign, cardEvent, LIST, GLIST, SHARDS, shard, listEvent, listCard, groupEvent, groupListEvent, verifyCard } from './crypto.js';
 
 export const RELAYS = TEST ? ['ws://127.0.0.1:8791'] : ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://offchain.pub', 'wss://nostr.mom'];
 const API = TEST ? 'http://127.0.0.1:8794/api' : 'https://validator.nymtech.net/api';
@@ -9,6 +9,12 @@ const API = TEST ? 'http://127.0.0.1:8794/api' : 'https://validator.nymtech.net/
 let cache, cacheAt = 0;
 async function json(path, base = API) { const c = new AbortController(), t = setTimeout(() => c.abort(), 25000); try { const r = await fetch(base + path, { signal: c.signal, credentials: 'omit', cache: 'no-store' }); if (!r.ok) throw Error(r.status); return await r.json(); } finally { clearTimeout(t); } }
 async function pages(path, pick) { const all = []; for (let page = 0; page < 20; page++) { const d = pick(await json(`${path}?page=${page}&per_page=100`)); all.push(...d.data); if (!d.data.length || all.length >= d.pagination.total) break; } return all; }
+const when = r => { const t = r?.headers?.get?.('date') && Date.parse(r.headers.get('date')); return Number.isFinite(t) ? t : null; };
+/** Насколько часы телефона расходятся с сетью Nym. Если ответа нет или времени в нём нет, null. */
+export async function netTime() {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000); try { const r = await fetch(API + '/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0&per_page=1', { signal: c.signal, credentials: 'omit', cache: 'no-store' }), d = await r.json(), s = d?.refreshed_at || d?.metadata?.refreshed_at, at = when(r) ?? (typeof s === 'string' ? Date.parse(s) : NaN); if (!Number.isFinite(at)) return null; const skew = Date.now() - at;
+    return { skew: !when(r) && skew > 0 && skew < 7200000 ? 0 : skew }; } finally { clearTimeout(t); } // это время обновления списка: оно само отстаёт на несколько минут
+}
 export async function loadNodes() {
   if (cache && Date.now() - cacheAt < 120000) return cache;
   const [raw, fams] = await Promise.all([pages('/v2/unstable/nym-nodes/skimmed/entry-gateways', r => r.nodes), pages('/v1/node-families', r => r).catch(() => [])]);
@@ -139,29 +145,50 @@ async function query(filter, read = eventToCard, one = false) {
   return cards;
 }
 export const findName = async name => (await query({ kinds: [KIND], '#d': [dtag(name)], limit: 200 })).filter(c => c.name === name);
-export const findGroup = async name => { const l = (await query({ kinds: [KIND], '#d': [groupTag(name)], limit: 200 }, eventToGroup)).filter(g => g.name === name).sort((a, b) => b.rank[0] - a.rank[0] || b.rank[1] - a.rank[1]), own = new Map(); for (const g of l) if (!own.has(g.id)) own.set(g.id, g); return [...own.values()].filter(g => !g.off); };
+const ranked = l => { const own = new Map(); for (const g of l.sort((a, b) => b.rank[0] - a.rank[0] || b.rank[1] - a.rank[1])) if (!own.has(g.id)) own.set(g.id, g); return [...own.values()].filter(g => !g.off); };
+/** Группу ищем в общем списке групп, как и людей. Если её там нет, спрашиваем реле по имени. */
+export const findGroup = async (name, ttl) => {
+  const tag = groupTag(name), l = []; try {
+    const all = []; for (const e of await roster('g', ttl)) try { const x = JSON.parse(e.content); if (x?.pubkey === e.pubkey && x.tags?.[0]?.[1] === tag) all.push(x); } catch {}
+    const end = Date.now() + 20000; for (const x of mix(all)) { if (l.length >= 20 || Date.now() > end) break; try { const g = await eventToGroup(x); if (g.name === name) l.push(g); } catch {} }
+  } catch {}
+  if (l.length) return ranked(l); return ranked((await query({ kinds: [KIND], '#d': [tag], limit: 200 }, eventToGroup)).filter(g => g.name === name));
+};
 export const findMine = async (pub, one) => (await query({ kinds: [KIND], authors: [pub], limit: 20 }, eventToCard, one)).filter(c => c.pub === pub).sort((a, b) => b.at - a.at)[0];
-/** Весь общий список с одного случайного реле. Сколько страниц скачали, не зависит от того, кого ищем. */
-let book, bookAt = 0, booking;
-async function roster(ttl = 60000) {
-  if (book && Date.now() - bookAt < (TEST ? 500 : ttl)) return book;
-  return booking ||= (async () => {
-    for (const u of mix(RELAYS)) {
-      const all = new Map(); let until, done = false;
-      for (let page = 0; page < 8; page++) {
-        let n = 0, low = Infinity, fresh = 0; const ok = await relay(u, ['REQ', 'q', { kinds: [KIND], '#d': [LIST], limit: 500, ...(until && { until }) }], m => {
-          if (m[0] === 'EVENT') { const e = m[2]; if (n++ > 600 || e?.kind !== KIND || !Number.isInteger(e.created_at) || typeof e.content !== 'string' || e.content.length > 3000 || !/^[0-9a-f]{64}$/.test(e.pubkey)) return; low = Math.min(low, e.created_at); if (!all.has(e.id)) { all.set(e.id, e); fresh++; } }
-          else if (m[0] === 'EOSE' || m[0] === 'CLOSED') return m[0] === 'EOSE'; }, 20000);
-        if (!ok) break; done = true; if (!n || low === Infinity || (!fresh && low === until - 1)) break; until = fresh ? low : low - 1;
-      }
-      if (done) { book = [...all.values()]; bookAt = Date.now(); return book; }
-    }
-    throw Error('Каталог имён не отвечает. Проверьте интернет.');
-  })().finally(() => { booking = null; });
+/** Общий список с двух случайных реле: одно могло бы показать пустой или неполный. Что скачали, не зависит от того, кого ищем. */
+const books = {}, SIZE = { p: 3000, g: 14000 }, PAGE = 500;
+async function pull(u, filters, max, all) {
+  const n = new Map(), low = new Map(); let fresh = 0; const ok = await relay(u, ['REQ', 'q', ...filters], m => {
+    if (m[0] !== 'EVENT') return m[0] === 'EOSE' || m[0] === 'CLOSED' ? m[0] === 'EOSE' : undefined; const e = m[2], d = e?.tags?.[0]?.[1]; if (e?.kind !== KIND || !Number.isInteger(e.created_at) || typeof e.content !== 'string' || e.content.length > max || !/^[0-9a-f]{64}$/.test(e.pubkey) || !filters.some(f => f['#d'].includes(d))) return;
+    const k = (n.get(d) || 0) + 1; if (k > PAGE + 100) return; n.set(d, k); low.set(d, Math.min(low.get(d) ?? Infinity, e.created_at)); if (d.at(-2) === ':' && d.at(-1) !== e.pubkey[0]) return; if (!all.has(e.id)) { all.set(e.id, e); fresh++; }
+  }, 20000); return { ok, n, low, fresh };
 }
-const newest = async (l, fit) => { for (const e of l.filter(e => e.content).sort((a, b) => b.created_at - a.created_at)) try { const c = listCard(e); if (fit(c) && eventOk(e)) return await verifyCard(c); } catch {} };
-export const findListed = async (pub, ttl) => { const l = (await roster(ttl)).filter(e => e.pubkey === pub), c = await newest(l, () => true); return c && !l.some(e => !e.content && e.created_at > c.at && eventOk(e)) ? c : undefined; };
-export const findNamed = async name => { const c = await newest(await roster(), c => c.name === name); return c && await findListed(c.pub); };
+const ask = (tag, until) => ({ kinds: [KIND], '#d': [tag], limit: PAGE, ...(until && { until }) });
+async function turn(u, tag, pages, max, all, until) { let done = false; for (let i = 0; i < pages; i++) { const r = await pull(u, [ask(tag, until)], max, all); if (!r.ok) break; done = true; const low = r.low.get(tag); if (low === undefined || (!r.fresh && low === until - 1)) break; until = r.fresh ? low : low - 1; } return done; }
+async function crawl(u, kind) {
+  const all = new Map(), base = kind === 'g' ? GLIST : LIST, max = SIZE[kind], jobs = kind === 'p' ? [turn(u, LIST, 8, max, all)] : [];
+  for (let i = 0; i < 16; i += 4) jobs.push((async () => { const tags = SHARDS.slice(i, i + 4).map(x => base + ':' + x), r = await pull(u, tags.map(t => ask(t)), max, all); if (r.ok) for (const t of tags) if ((r.n.get(t) || 0) > PAGE - 50) await turn(u, t, 5, max, all, r.low.get(t)); return r.ok; })());
+  return (await Promise.all(jobs)).some(Boolean) ? all : null;
+}
+async function roster(kind = 'p', ttl = 60000) {
+  const B = books[kind] ||= {}; if (B.l && Date.now() - B.at < (TEST ? 500 : ttl)) return B.l;
+  return B.busy ||= (async () => {
+    const left = mix(RELAYS), got = new Map(); let n = 0; while (left.length && n < 2) for (const m of await Promise.all(left.splice(0, 2 - n).map(u => crawl(u, kind)))) if (m) { n++; for (const [i, e] of m) got.set(i, e); }
+    if (!n) throw Error('Каталог имён не отвечает. Проверьте интернет.'); B.at = Date.now(); return B.l = [...got.values()];
+  })().finally(() => { B.busy = null; });
+}
+export const findListed = async (pub, ttl) => { const l = (await roster('p', ttl)).filter(e => e.pubkey === pub).sort((a, b) => b.created_at - a.created_at), t = l.find(e => eventOk(e)); if (!t?.content) return; for (const e of l) if (e.content) try { const c = listCard(e); if (eventOk(e)) return await verifyCard(c); } catch {} };
+/** Все, у кого в списке это имя. Записей с чужим именем может быть сколько угодно, а сверка имени с ключом долгая: порядок случайный, время ограничено. */
+export const findAll = async name => {
+  const by = new Map(); for (const e of await roster()) if (e.content) try { const c = listCard(e), o = by.get(c.pub); if (c.name === name && (!o || c.at > o.at)) by.set(c.pub, c); } catch {}
+  const end = Date.now() + 20000, out = []; for (const c of mix(by.values())) { if (out.length >= 5 || Date.now() > end) break; try { await verifyCard(c); const x = await findListed(c.pub); if (x?.name === name) out.push(x); } catch {} await new Promise(r => setTimeout(r)); } return out;
+};
+export const findNamed = async name => (await findAll(name))[0];
 /** Кроме записи под именем, кладём карточку в общий список. */
-export const publishCard = async (c, id) => { const n = await Promise.all([publish(cardEvent(c)), publish(listEvent(id, c, c.at))]); return Math.min(...n); };
-export const hideCard = async (id, name, at, urls) => [...new Set((await Promise.all([refused(sign(id, name, '', at), urls), refused(listEvent(id, null, at), urls)])).flat())];
+export const publishCard = async (c, id) => { const n = await Promise.all([publish(cardEvent(c)), publish(listEvent(id, c, c.at)), publish(listEvent(id, c, c.at, shard(LIST, c.pub)))]); return Math.min(...n); };
+export const hideCard = async (id, name, at, urls) => [...new Set((await Promise.all([refused(sign(id, name, '', at), urls), refused(listEvent(id, null, at), urls), refused(listEvent(id, null, at, shard(LIST, id.pub)), urls)])).flat())];
+/** Снять запись под одним именем, не трогая карточку в общем списке. */
+export const nameOff = (id, name, at) => sign(id, name, '', at);
+/** Запись группы под именем и в общем списке групп. */
+export const groupEvents = (g, d, at) => { const e = groupEvent(g, d, at); return [e, groupListEvent(g, e, at)]; };
+export const publishAll = async l => Math.min(...await Promise.all(l.map(publish)));

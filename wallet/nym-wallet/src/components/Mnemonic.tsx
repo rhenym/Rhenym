@@ -5,12 +5,13 @@ import { copySecret } from 'src/utils/androidBridge';
 import { Title } from 'src/pages/auth/components/heading';
 import { Warning } from './Warning';
 
-const CopyButton = ({ text }: { text: string }) => {
+/** The prop must not be called `text`: the interface translator would take the phrase for a label, see `TEXT_PROPS`. */
+const CopyButton = ({ phrase }: { phrase: string }) => {
   const [note, setNote] = useState<string>();
   const copy = async () => {
     try {
       setNote(
-        (await copySecret(text))
+        (await copySecret(phrase))
           ? 'Copied. It will be erased from the clipboard in a minute, so paste it right away.'
           : 'Copied. Copy something else afterwards, so that the phrase does not stay in the clipboard.',
       );
@@ -26,7 +27,7 @@ const CopyButton = ({ text }: { text: string }) => {
         size="large"
         startIcon={note ? <Check /> : <ContentCopy />}
         onClick={copy}
-        disabled={!text}
+        disabled={!phrase}
       >
         Copy
       </Button>
@@ -93,7 +94,7 @@ export const Mnemonic = ({
       }}
     />
 
-    <CopyButton text={mnemonic} />
+    <CopyButton phrase={mnemonic} />
 
     {handleConfirmed && (
       <FormControlLabel

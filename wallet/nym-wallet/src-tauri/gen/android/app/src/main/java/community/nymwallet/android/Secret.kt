@@ -14,6 +14,7 @@ import android.os.Looper
 import android.os.PersistableBundle
 import android.os.SystemClock
 import java.io.File
+import java.util.UUID
 
 /**
  * Copies a recovery phrase so that keyboards do not show it, and erases it a minute later. The wallet and the
@@ -22,7 +23,7 @@ import java.io.File
 object Secret {
   private const val LIFE_MS = 60_000L
 
-  /** Exists while there may be a phrase of ours in the clipboard. */
+  /** Exists while there may be a phrase of ours in the clipboard. Holds the number of the latest copy, which the chat may have made in its own process. */
   private const val FILE = "clip"
   private const val OURS = "app.rhenym.secret"
   private val ui = Handler(Looper.getMainLooper())
@@ -35,7 +36,8 @@ object Secret {
       putBoolean(if (Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE", true)
       putBoolean(OURS, true)
     }
-    runCatching { mark(app).createNewFile() }
+    val copy = UUID.randomUUID().toString()
+    runCatching { mark(app).writeText(copy) }
     clipboard.setPrimaryClip(clip)
     // the alarm comes a little later than the timer below, which knows whether the phrase is still there
     alarms(app).setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + LIFE_MS + 5_000, signal(app))
@@ -44,12 +46,12 @@ object Secret {
     var ours = true
     val changed = ClipboardManager.OnPrimaryClipChangedListener {
       ours = false
-      forget(app)
+      if (latest(app, copy)) forget(app)
     }
     ui.postDelayed({ clipboard.addPrimaryClipChangedListener(changed) }, 500)
     ui.postDelayed({
       clipboard.removePrimaryClipChangedListener(changed)
-      if (ours) erase(app)
+      if (ours && latest(app, copy)) erase(app)
     }, LIFE_MS)
   }
 
@@ -73,6 +75,9 @@ object Secret {
     mark(context).delete()
     alarms(context).cancel(signal(context))
   }
+
+  /** A later copy of a phrase has its own timer and alarm, which an earlier one must leave alone. */
+  private fun latest(context: Context, copy: String) = runCatching { mark(context).readText() }.getOrNull() == copy
 
   private fun mark(context: Context) = File(context.dataDir, FILE)
 

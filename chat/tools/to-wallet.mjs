@@ -3,6 +3,8 @@ import fs from 'node:fs'; import path from 'node:path';
 const w = process.argv[2], app = path.join(w, 'src-tauri/gen/android/app/src/main'), src = 'android/app/src/main';
 const mk = d => fs.mkdirSync(d, { recursive: true }), put = (f, t) => { mk(path.dirname(f)); fs.writeFileSync(f, t); }, one = (s, a, b) => { if (s.split(a).length !== 2) throw Error('не нашлось: ' + a); return s.replace(a, () => b); };
 for (const f of ['index.html', 'app.js']) put(path.join(app, 'assets/chat', f), fs.readFileSync('dist/' + f)); // весь код в app.js, встроенного нет
+// речь распознаём без скачивания. Окончание .bin: файлы уже сжаты, второй раз их не сжимаем (см. androidResources в build.gradle.kts)
+for (const f of ['en-ru-uk.tzf.gz', 'silero_vad.onnx.gz']) put(path.join(app, 'assets/chat/speech', f + '.bin'), fs.readFileSync('models/' + f));
 for (const f of fs.readdirSync(src + '/res/raw')) put(path.join(app, 'res/raw', 'chat_' + f), fs.readFileSync(src + '/res/raw/' + f));
 put(path.join(app, 'res/drawable/chat_st.xml'), fs.readFileSync(src + '/res/drawable/st.xml'));
 const J = path.join(app, 'java/app/rhenym'), R = '\nimport community.nymwallet.android.R;\n', head = '// Перенесено из Rhenym скриптом tools/to-wallet.mjs, правьте там\n';
@@ -17,25 +19,40 @@ s = one(s, 'if (!on) { StayService.stop(app); return; }', 'if (!on || !Pass.ok(a
 s = one(s, 'app = c; ctx =', `// своё хранилище, отдельное от страницы кошелька; задаётся один раз на процесс
     if (Build.VERSION.SDK_INT >= 28 && !split) { WebView.setDataDirectorySuffix("chat"); split = true; }
     app = c; ctx =`);
-s = one(s, 'static Page one;', 'static Page one; private static boolean split; private volatile String key = "", address = "", paid = "", screen = ""; private volatile boolean fresh; volatile boolean only;');
-s = one(s, '  void visible(boolean on)', `  void key(String[] k) { key = k[0]; if (k[1] != null) address = k[1]; if (k[2] != null && !k[2].isEmpty()) paid = k[2]; if (k[3] != null) screen = k[3]; only = ChatActivity.settings(k); fresh = met = true; last = android.os.SystemClock.elapsedRealtime(); web.evaluateJavascript("window.__key&&window.__key()", null); }
+// до Android 13 спрятать переписку в списке недавних можно только вместе со снимками экрана
+s = one(s, 'setFlags(guarded ?', 'setFlags(guarded || Build.VERSION.SDK_INT < 33 ?');
+s = one(s, 'static Page one;', `static Page one; private static boolean split; /** Когда чат последний раз был на экране или его открыл кошелёк. Одно на процесс: новая страница вместо упавшей не начинает срок заново. */
+  private static volatile long last = android.os.SystemClock.elapsedRealtime();
+  /** Отметка выше настоящая. До этого процесс только запустился, и о прошлом знают лишь файлы. */
+  private static volatile boolean met;
+  private volatile String key = "", address = "", paid = "", screen = ""; private volatile boolean fresh; volatile boolean only;`);
+s = one(s, '  void visible(boolean on)', `  void key(String[] k) { key = k[0]; if (k[1] != null) address = k[1]; if (k[2] != null && !k[2].isEmpty()) paid = k[2]; if (k[3] != null) screen = k[3]; only = ChatActivity.settings(k); fresh = met = true; last = android.os.SystemClock.elapsedRealtime(); asked++; web.setVisibility(View.VISIBLE); web.evaluateJavascript("window.__key&&window.__key()", null); }
   /** Пока чат на экране, приложение не в фоне: по этой отметке кошелёк решает, пора ли закрыться (AutoLock.kt). */
   private final Runnable seen = new Runnable() { public void run() {
     ui.removeCallbacks(this); met = true; last = android.os.SystemClock.elapsedRealtime(); try (FileOutputStream f = new FileOutputStream(new File(app.getDataDir(), "chat-seen"))) { f.write(String.valueOf(android.os.SystemClock.elapsedRealtime()).getBytes()); } catch (IOException e) { }
     if (shown) ui.postDelayed(this, 20000);
   } };
-  /** Когда чат последний раз был на экране или его открыл кошелёк. */
-  private volatile long last = android.os.SystemClock.elapsedRealtime();
-  /** Отметка выше настоящая. До этого процесс только запустился, и о прошлом знают лишь файлы. */
-  private volatile boolean met;
+  /** Вышел срок, выбранный в кошельке: войти нужно заново. */
+  private boolean overdue() { int m = community.nymwallet.android.AutoLock.INSTANCE.minutes(app); return m != 0 && android.os.SystemClock.elapsedRealtime() - last >= m * 60000L; }
+  /** Закрыть чат: дальше только через вход в кошелёк. */
+  void quit(String route) { key = address = ""; StayService.stop(app); ChatActivity a = act; if (a != null) { if (shown && !route.isEmpty()) a.wallet(route); a.finish(); } destroy(); }
+  private int asked;
+  /** Открываем экран, только когда страница ответила, что спрашивает вход. Не готова: загружаем её заново уже без фразы. Молчит: закрываем чат. */
+  private void cover(int turn, boolean again) {
+    web.evaluateJavascript("!!(window.__late&&window.__late())", v -> {
+      if (one != this || turn != asked) return;
+      if ("true".equals(v)) { asked++; ui.postDelayed(() -> { if (turn + 1 == asked) web.setVisibility(View.VISIBLE); }, 80); return; }
+      if (again) web.reload(); ui.postDelayed(() -> { if (one == this && turn == asked) cover(turn, false); }, 250);
+    });
+  }
   /** Приложение вернулось позже срока, выбранного в кошельке: переписку не показываем, пока страница не спросит вход. */
   private void late() {
     community.nymwallet.android.AutoLock lock = community.nymwallet.android.AutoLock.INSTANCE;
     lock.returned(app, met ? Math.min(android.os.SystemClock.elapsedRealtime() - last, lock.away(app)) : lock.away(app));
-    int m = community.nymwallet.android.AutoLock.INSTANCE.minutes(app); if (m == 0 || android.os.SystemClock.elapsedRealtime() - last < m * 60000L) return;
+    if (!overdue()) return;
     // кошелёк за чатом тоже должен закрыться: само возвращение в чат не продлевает ему срок
     try { new File(app.getDataDir(), "wallet-late").createNewFile(); } catch (IOException e) { }
-    web.setVisibility(View.INVISIBLE); Runnable back = () -> web.setVisibility(View.VISIBLE); ui.postDelayed(back, 3000); web.evaluateJavascript("window.__late&&window.__late()", v -> { ui.removeCallbacks(back); ui.postDelayed(back, 80); });
+    key = ""; web.setVisibility(View.INVISIBLE); int turn = ++asked; cover(turn, true); ui.postDelayed(() -> { if (one == this && turn == asked) quit("/chat"); }, 5000);
   }
   void visible(boolean on)`);
 s = one(s, '{ shown = on; web.away(!on); }', '{ if (on) late(); shown = on; web.away(!on); seen.run(); }');
@@ -43,8 +60,8 @@ s = one(s, '    web.loadUrl("https://" + HOST + "/index.html");', `    Coins.sta
     web.loadUrl("https://" + HOST + "/index.html");`);
 s = one(s, 'void destroy() { if (one == this) one = null;', 'void destroy() { if (one == this) { one = null; Coins.stop(); }');
 // страница упала, а окно на месте: фразу держим в памяти сами, повторно из команды окна её не берём
-s = one(s, 'ChatActivity a = act; destroy(); if (a != null) a.recreate();', 'ChatActivity a = act; String k = key, d2 = address; destroy(); if (a != null) { Page p = get(app); p.key = k; p.address = d2; p.fresh = shown; a.recreate(); }');
-s = one(s, 'app.getAssets().open(p.substring(1))', 'app.getAssets().open("chat" + p)');
+s = one(s, 'ChatActivity a = act; destroy(); if (a != null) a.recreate();', 'ChatActivity a = act; String k = key, d2 = address; destroy(); if (a != null) { Page p = get(app); if (shown || !overdue()) { p.key = k; p.address = d2; } p.fresh = shown; a.recreate(); }');
+s = one(s, 'app.getAssets().open(p.substring(1))', 'app.getAssets().open("chat" + p)'); s = one(s, 'getAssets().list("speech")', 'getAssets().list("chat/speech")'); s = one(s, 'app.getAssets().open("speech/"', 'app.getAssets().open("chat/speech/"');
 s = one(s, '    web.setWebViewClient(', `    web.addJavascriptInterface(new Object() {
       /** Перейти на вкладку кошелька; чат остаётся на связи. */
       @JavascriptInterface public void open(String route) { ui.post(() -> { if (act != null) act.wallet(route); }); }
@@ -77,13 +94,13 @@ s = one(s, '    web.setWebViewClient(', `    web.addJavascriptInterface(new Obje
         t.renameTo(new File(app.getDataDir(), "erased.json"));
       }
       /** Закрыть чат: дальше только через вход в кошелёк. */
-      @JavascriptInterface public void quit(String route) { ui.post(() -> { key = address = ""; StayService.stop(app); ChatActivity a = act; if (a != null) { if (shown && !route.isEmpty()) a.wallet(route); a.finish(); } destroy(); }); }
+      @JavascriptInterface public void quit(String route) { ui.post(() -> Page.this.quit(route)); }
     }, "RhenymWallet");
     web.setWebViewClient(`);
 // сид-фразу в буфере стирает общий с кошельком код: он сработает и тогда, когда этот процесс уже закрыт
 s = s.replace(/public void secret\(String text\) \{[^]*?\n      \}\); \}/, () => 'public void secret(String text) { ui.post(() -> community.nymwallet.android.Secret.INSTANCE.copy(app, text)); }'); if (!s.includes('Secret.INSTANCE')) throw Error('не нашлось: secret');
-s = one(s, '    web.loadUrl(', `    // выход из кошелька закрывает и чат, если для него не включён вход без пароля
-    BroadcastReceiver out = new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { if (one == Page.this) web.evaluateJavascript("window.__lock&&window.__lock()", null); } };
+s = one(s, '    web.loadUrl(', `    // выход из кошелька закрывает и чат. Решаем здесь: страница могла ещё не загрузиться
+    BroadcastReceiver out = new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { if (one == Page.this) quit(""); } };
     if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(out, new IntentFilter("app.rhenym.LOCK"), Context.RECEIVER_NOT_EXPORTED); else app.registerReceiver(out, new IntentFilter("app.rhenym.LOCK"), "app.rhenym.wallet.INSIDE", null);
     ui.postDelayed(new Runnable() {
       /** Кошелёк отозвал пропуск или он истёк: закрываем чат, даже если он работал в фоне. */
@@ -100,12 +117,13 @@ s = read('MainActivity');
 // чат открыли из уведомления, а кошелька в этой вкладке ещё нет: кладём его под чат, чтобы у приложения была одна вкладка
 s = one(s, 'super.onCreate(b); page =', `super.onCreate(b); fit(); String[] k = b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0 ? took(getIntent()) : null;
     if (!Pass.ok(this) && !(k != null && settings(k))) { closed(); return; }
-    if (b == null && isTaskRoot()) { startActivities(new Intent[] { Intent.makeRestartActivityTask(new android.content.ComponentName(this, community.nymwallet.android.MainActivity.class)).putExtra("behind", behind()), new Intent(this, ChatActivity.class) }); finish(); return; }
+    if (b == null && isTaskRoot() && join()) return;
+    if (b == null && isTaskRoot()) { startActivities(new Intent[] { Intent.makeRestartActivityTask(new android.content.ComponentName(this, community.nymwallet.android.MainActivity.class)).putExtra("behind", behind()), new Intent(this, ChatActivity.class) }); finishAndRemoveTask(); return; }
     if (android.os.Build.VERSION.SDK_INT >= 31) getWindow().setHideOverlayWindows(true); // чужие окна поверх чата, как и поверх кошелька
     if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false); page =`);
 s = one(s, 'page.attach(this);', 'if (k != null) page.key(k); page.attach(this);');
 s = one(s, 'super.onStart(); if (Page.one', 'super.onStart(); if (page == null) return; if (!Pass.ok(this) && !page.only) { closed(); return; } if (Page.one');
-s = one(s, 'protected void onStop() { if (Page.one', 'protected void onStop() { if (page != null && Page.one');
+s = one(s, 'protected void onStop() { if (Page.one', 'protected void onStop() { if (page != null && page.act == this && Page.one');
 s = one(s, 'if (c != Page.CAM || page.cam', 'if (c != Page.CAM || page == null || page.cam');
 s = one(s, 'Intent d) { page.result(c, r == RESULT_OK ? d : null); }', 'Intent d) { if (page != null) page.result(c, r == RESULT_OK ? d : null); }');
 s = one(s, 'onBackPressed() { ', 'onBackPressed() { if (page == null) return; ');
@@ -116,7 +134,15 @@ s = one(s, '  @Override protected void onStart()', `  /** Случайная м�
     try (java.io.FileOutputStream f = new java.io.FileOutputStream(new java.io.File(getDataDir(), "behind"))) { f.write(s.getBytes()); } catch (java.io.IOException e) { return ""; }
     return s;
   }
-  void wallet(String route) { startActivity(new Intent(this, community.nymwallet.android.MainActivity.class).putExtra("route", route).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); overridePendingTransition(community.nymwallet.android.R.anim.tab_in, community.nymwallet.android.R.anim.tab_out); }
+  /** Уведомление открыло чат отдельно: у приложения нет общего имени вкладки, чтобы в неё не встало чужое окно. Переходим туда, где кошелёк уже открыт. */
+  private boolean join() {
+    for (android.app.ActivityManager.AppTask t : getSystemService(android.app.ActivityManager.class).getAppTasks()) try {
+      android.content.ComponentName c = t.getTaskInfo().baseIntent.getComponent(); if (c == null || !c.getClassName().endsWith(".MainActivity") || t.getTaskInfo().numActivities == 0) continue;
+      t.startActivity(this, new Intent(this, ChatActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT), null); finishAndRemoveTask(); return true;
+    } catch (RuntimeException e) { android.util.Log.w("Rhenym", "task", e); }
+    return false;
+  }
+  void wallet(String route) { startActivity(new Intent(this, community.nymwallet.android.MainActivity.class).putExtra("route", route).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | (isTaskRoot() ? Intent.FLAG_ACTIVITY_NEW_TASK : 0))); overridePendingTransition(community.nymwallet.android.R.anim.tab_in, community.nymwallet.android.R.anim.tab_out); }
   /** Настройки доступны и без пропуска: имя, QR-код и копия истории принадлежат человеку, а не подписке. */
   static boolean settings(String[] k) { return k[3] != null && k[3].startsWith("settings"); }
   /** Фраза чата приходит от кошелька вместе с командой открыть окно; из самой команды её убираем. Команду, которую Android повторяет сам

@@ -65,6 +65,13 @@ export const ProfileRemoval = () => {
   );
 };
 
+/** The chat can take out of the directory only the account that is open. */
+const OTHERS =
+  'Only the account that is open now leaves the directory and its groups. In each of the others, first turn off the search by name and leave the groups.';
+
+/** See `delete_wallet_files`: these go too, and nothing on the screen would tell about them otherwise. */
+const COPIES = 'Copies of earlier wallets, kept after a forgotten password, will be erased as well.';
+
 /** The saved wallet can hold accounts whose phrases nobody has typed here: those must not disappear silently. */
 const useWarning = () => {
   const { loginType, storedAccounts } = useContext(AppContext);
@@ -131,6 +138,7 @@ const DeleteWindow = ({ onClose }: { onClose: () => void }) => {
           Your accounts, all messages and your groups will be erased from this phone, and your name will leave the
           directory. This cannot be undone.
         </Typography>
+        <Typography variant="body2">{COPIES}</Typography>
         <Typography variant="body2">
           The NYM stay on the blockchain. Only the recovery phrase gives access to them, so make sure you have written
           it down.
@@ -156,6 +164,7 @@ const DeleteWindow = ({ onClose }: { onClose: () => void }) => {
         {warning && (
           <>
             <Alert severity="warning">{warning}</Alert>
+            <Alert severity="warning">{OTHERS}</Alert>
             <FormControlLabel
               control={
                 <Checkbox

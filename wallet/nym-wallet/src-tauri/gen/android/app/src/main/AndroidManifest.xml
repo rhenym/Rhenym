@@ -4,6 +4,8 @@
 
     <!-- Rhenym chat: QR codes, messages while the window is closed, notifications -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -18,13 +20,16 @@
     <permission android:name="app.rhenym.wallet.INSIDE" android:protectionLevel="signature" />
     <uses-permission android:name="app.rhenym.wallet.INSIDE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- taskAffinity is empty so that, before Android 11, no other app can put its window into the task of the wallet -->
     <!-- allowBackup is off so that the encrypted wallet file never leaves the device -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:taskAffinity=""
         android:theme="@style/Theme.nym_wallet"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
         <activity

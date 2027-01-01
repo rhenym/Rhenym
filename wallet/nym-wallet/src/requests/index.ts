@@ -15,3 +15,4 @@ export * from './simulate';
 export * from './utils';
 export * from './vesting';
 export * from './pendingEvents';
+export * from './sendOutcome';

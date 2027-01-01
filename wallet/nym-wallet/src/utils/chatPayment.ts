@@ -7,9 +7,17 @@ export type ChatPayment = {
   amount: string;
   /** What the chat calls the recipient. */
   name: string;
+  /** The account whose chat asks for the transfer. */
+  from: string;
+  /** When it was asked for, in milliseconds. */
+  at: number;
 };
 
-export type ChatPaymentResult = { id: string; to: string; amount: string; hash: string };
+/** `unknown`: the transfer has left the phone, but nobody has confirmed it yet. */
+export type ChatPaymentResult = { id: string; to: string; amount: string; hash: string; unknown?: boolean };
+
+/** A request that has been waiting longer is not what the person wants right now. */
+const FRESH_MS = 15 * 60 * 1000;
 
 const PENDING_PAYMENT = 'rhenym-payment';
 
@@ -25,8 +33,8 @@ export const takePendingPayment = (): ChatPayment | undefined => {
   window.sessionStorage.removeItem(PENDING_PAYMENT);
   try {
     const payment = JSON.parse(json ?? 'null');
-    const valid = payment && ['id', 'to', 'amount', 'name'].every((key) => typeof payment[key] === 'string');
-    return valid ? payment : undefined;
+    const valid = payment && ['id', 'to', 'amount', 'name', 'from'].every((key) => typeof payment[key] === 'string');
+    return valid && Math.abs(Date.now() - payment.at) < FRESH_MS ? payment : undefined;
   } catch {
     return undefined;
   }

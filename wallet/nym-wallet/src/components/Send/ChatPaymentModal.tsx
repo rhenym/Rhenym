@@ -9,14 +9,16 @@ export const CHAT_PAYMENT_EVENT = 'rhenym-payment';
 
 /** Confirms a transfer prepared in the chat and goes back there, with the outcome if there is one. */
 export const ChatPaymentModal = () => {
-  const { network } = useContext(AppContext);
+  const { network, clientDetails } = useContext(AppContext);
   const { open } = useOpenChat();
   const { enqueueSnackbar } = useSnackbar();
-  const [payment, setPayment] = useState<ChatPayment>();
-  const [result, setResult] = useState<ChatPaymentResult>();
+  /** The first one is on the screen. The next waits for it: its outcome must not be lost. */
+  const [payments, setPayments] = useState<ChatPayment[]>([]);
+  const [results, setResults] = useState<ChatPaymentResult[]>([]);
+  const address = clientDetails?.client_address;
 
   useEffect(() => {
-    if (!network) return undefined;
+    if (!network || !address) return undefined;
     const take = () => {
       const pending = takePendingPayment();
       if (!pending) return;
@@ -26,23 +28,39 @@ export const ChatPaymentModal = () => {
         });
         return;
       }
-      setResult(undefined);
-      setPayment(pending);
+      if (pending.from !== address) {
+        enqueueSnackbar(
+          'This transfer was prepared in the chat of another account. Switch to that account and prepare it again.',
+          { variant: 'warning', autoHideDuration: 10000 },
+        );
+        return;
+      }
+      setPayments((waiting) => [...waiting.filter(({ id }) => id !== pending.id), pending]);
     };
     take();
     window.addEventListener(CHAT_PAYMENT_EVENT, take);
     return () => window.removeEventListener(CHAT_PAYMENT_EVENT, take);
-  }, [network, enqueueSnackbar]);
+  }, [network, address, enqueueSnackbar]);
 
+  // what was prepared for one account must not be sent from another
+  useEffect(() => {
+    setPayments((waiting) => waiting.filter(({ from }) => from === address));
+  }, [address]);
+
+  const [payment, ...next] = payments;
   if (!payment) return null;
+  const others = results.filter(({ id }) => id !== payment.id);
   return (
     <SendModal
       key={payment.id}
       payment={payment}
-      onSent={(amount, to, hash) => setResult({ id: payment.id, amount, to, hash })}
+      onSent={(amount, to, hash, unknown) => setResults([...others, { id: payment.id, amount, to, hash, unknown }])}
+      onFailed={() => setResults(others)}
       onClose={() => {
-        setPayment(undefined);
-        open(result);
+        setPayments(next);
+        if (next.length) return;
+        setResults([]);
+        open(results.length ? results : undefined);
       }}
     />
   );

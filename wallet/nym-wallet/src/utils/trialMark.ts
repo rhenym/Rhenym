@@ -90,7 +90,15 @@ const search = async (own: TrialMark) => {
   const answers = (await Promise.all(RELAYS.map((url) => find(url, own)))).filter((marks) => marks !== undefined);
   const marks = answers.flat();
   // the signature decides: a made-up mark neither uses up the trial nor breaks the check of access
-  return { earlier: marks.length ? await checkTrialMarks(marks) : [], enough: answers.length >= ENOUGH };
+  const signed = marks.length ? await checkTrialMarks(marks) : [];
+  // A trial starts once two servers have its mark. A mark that only one of them kept is left from an attempt that
+  // failed, and the person was told so. Until every server has answered, it may still be a trial that did start.
+  const holders = answers.filter((list) => list.some(({ id }) => signed.some((mark) => mark.id === id))).length;
+  const lone = holders > 0 && holders < ENOUGH;
+  return {
+    earlier: lone ? [] : signed,
+    enough: answers.length >= ENOUGH && (!lone || answers.length === RELAYS.length),
+  };
 };
 
 const neverUsed = new Set<string>();

@@ -181,6 +181,10 @@ Apache-2.0, https://github.com/cozmo/jsQR. Full text at the end of this file / �
 
 Apache-2.0, https://github.com/nymtech/nym. Copyright Nym Technologies SA. Full text at the end of this file / полный текст в конце файла.
 
+## TinyASR
+
+Apache-2.0, https://github.com/dkaraush/tinyasr. Speech models (Apache-2.0) are downloaded separately, trained mainly on YODAS v3 (CC BY 3.0); voice activity detection is Silero VAD (MIT). Full text at the end of this file / полный текст в конце файла.
+
 ## Apache License 2.0
 
 ```text

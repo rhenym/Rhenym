@@ -1,10 +1,10 @@
 // Сетка большой группы. Телефон держит связь с несколькими соседями, а сообщения расходятся от соседа к соседу.
 // Здесь только устройство сетки: шифрование, хранение и время приходят снаружи (env), поэтому этот же код проверяет модель на тысячу участников.
-// Событие: подписано автором, текст зашифрован ключом группы. Состав, права, название и ключи — подписанные записи: по каждому ключу действует самая свежая.
+// Событие: подписано автором, текст зашифрован ключом группы. Номер события — начало его отпечатка, поэтому занять чужой номер или послать под одним номером разное нельзя. Состав, права, название и ключи — подписанные записи: по каждому ключу действует самая свежая.
 export const D = 7, D_MAX = 12, D_ANCHOR = 60, EAGER = 3; // соседей держим, принимаем, у опорного; скольким шлём целиком сразу
 const MIN = 60000, DAY = 1440 * MIN;
 export const KEEP = 7 * DAY, KEEP_ANCHOR = 30 * DAY, LOG = 1500, LOG_ANCHOR = 6000, EV_MAX = 24000;
-const FULL = 10000, FUTURE = 2 * MIN, AHEAD = 15 * MIN, PART = 48000, KEYS = 100, HOLD = 40, WANT = 800;
+const FULL = 10000, NOTES = 6, LEAVE = 4 * 60 * MIN, TRUST = 2 * MIN, CLAIMS = 50, FORM_V = 2, FUTURE = 2 * MIN, AHEAD = 15 * MIN, PART = 48000, KEYS = 100, HOLD = 40, WANT = 800;
 const HEX = n => new RegExp(`^[0-9a-f]{${n}}$`), ID = HEX(24), PUB = HEX(64), KID = HEX(16), SIG = HEX(128);
 // Какие поля бывают в записях о составе. Лишнее поле, вложенный объект или слишком длинная строка — запись не берём.
 const str = n => s => typeof s === 'string' && s.length <= n, bit = x => x === 0 || x === 1, one = x => x === 1, nat = x => Number.isSafeInteger(x) && x >= 0;
@@ -18,17 +18,19 @@ const text = (s, n) => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}]/gu, '')
 
 /**
  * env: me, now(), rnd(), hash(строка) -> hex, sign(hex) -> sig, verify(pub, hex, sig), seal(key, obj) -> строка, open(key, строка) -> obj, newKey(),
- *      send(pub, msg) -> Promise, card(pub) -> строка | null, old(pub) -> true, если там версия без записей b, learn(строка, свой?) -> Promise<pub | null>, seek(pub, сам ли человек попросил) -> Promise<bool>, later(мс, f),
+ *      send(pub, msg) -> Promise, card(pub) -> строка | null, old(pub) -> true, если там версия, с которой группа не работает, full(ошибка) -> true, если не хватило места, demoted(pub), learn(строка, свой?) -> Promise<pub | null>, seek(pub, сам ли человек попросил) -> Promise<bool>, later(мс, f),
  *      event(ev, body) -> Promise, state(что изменилось), save(), getEv(id), putEv(ev), delEv(id), blob(id) -> Promise<Uint8Array | null>, gotBlob(id, bytes) -> Promise<bool>, parts(id) -> число частей, b64, unb64, sent(id), pause()
  */
 export class Mesh {
   constructor(env, g, s = {}) {
     Object.assign(this, { env, g, ops: new Map(), log: new Map(), keys: {}, nb: new Map(), pool: new Set(s.pool || []), want: new Map(), hold: [], ihave: new Map(), job: new Map(), acks: new Map(), rate: new Map(), src: new Map(), since: s.since || 0, anchor: !!s.anchor, thrifty: !!s.thrifty, beat: 0 });
-    for (const o of s.ops || []) if (this.form(o)) this.ops.set(o.o, this.bare(o)); for (const [i, ts] of s.log || []) this.log.set(i, ts); Object.assign(this.keys, s.keys); this.mine = s.mine || {}; this.hold = s.hold || []; this.late = s.late || {}; this.quit = new Set(s.quit || []); this.nix = new Map(s.nix || []); for (const [k, v] of Object.entries(this.keys)) if (!PUB.test(v)) delete this.keys[k]; this.stir(); this.tidy();
+    for (const o of s.ops || []) if (this.form(o)) this.ops.set(o.o, this.bare(o)); for (const [i, ts] of s.log || []) this.log.set(i, ts); Object.assign(this.keys, s.keys); this.mine = s.mine || {}; this.hold = s.hold || []; this.late = s.late || {}; this.quit = new Set(s.quit || []); this.nix = new Map(s.nix || []); this.by = new Map(s.by || []); this.dels = new Map(s.dels || []); this.off = s.off || {}; this.claims = s.claims || []; this.sure = !!s.sure; this.wait = s.wait || []; this.old = s.old || null; this.lostAt = s.lostAt || 0;
+    if (s.v !== FORM_V) { this.junk = [...this.log.keys()]; this.log.clear(); this.nix.clear(); this.hold = []; this.mine = {}; this.late = {}; } // журнал прежних версий: номера в нём никто не заверял
+    for (const [k, v] of Object.entries(this.keys)) if (!PUB.test(v)) delete this.keys[k]; this.stir(); this.tidy();
   }
   dump() { return { ops: [...this.ops.values()], ...this.rest() }; }
-  rest() { return { log: [...this.log], keys: this.keys, pool: [...this.pool].slice(-60), since: this.since, anchor: this.anchor, thrifty: this.thrifty, mine: this.mine, hold: this.hold.slice(-100), late: this.late, quit: [...this.quit].slice(-300), nix: [...this.nix] }; }
-  stir() { this.opsNew = this.loose = true; this.cache = this.posts = null; this.dig = this.digOld = null; }
+  rest() { return { v: FORM_V, log: [...this.log], by: [...this.by], dels: [...this.dels].slice(-2000), off: this.off, claims: this.claims, sure: this.sure, wait: this.wait, old: this.old, lostAt: this.lostAt, keys: this.keys, pool: [...this.pool].slice(-60), since: this.since, anchor: this.anchor, thrifty: this.thrifty, mine: this.mine, hold: this.hold.slice(-100), late: this.late, quit: [...this.quit].slice(-300), nix: [...this.nix] }; }
+  stir() { this.opsNew = this.loose = true; this.cache = this.posts = null; this.dig = this.digOps = null; }
   /* ---------- кто есть кто ---------- */
   get owner() { return this.g.owner; }
   val(o) { return this.ops.get(o)?.v; }
@@ -72,12 +74,13 @@ export class Mesh {
   newer(o) { const h = this.ops.get(o.o); if (!h && o.o[0] === 'k') { const ks = this.keyOps(); if (ks.length >= KEYS && o.at <= ks[KEYS - 1].at) return false; } return !h || o.at > h.at || (o.at === h.at && o.s > h.s); }
   /** Принимаем записи. trust: пришли прямо от создателя, подпись каждой можно не проверять. Возвращает те, что были новыми. */
   async take(list, trust) {
-    const fresh = [], rank = o => o?.o?.[0] === 'a' ? 0 : o?.o?.[0] === 'm' ? o.by === this.owner ? 1 : 3 : o?.o?.[0] === 'k' ? 2 : 4; let n = 0, todo = [...list].sort((a, b) => rank(a) - rank(b));
+    const fresh = [], rank = o => o?.o?.[0] === 'a' ? 0 : o?.o?.[0] === 'm' ? o.by === this.owner ? 1 : 3 : o?.o?.[0] === 'k' ? 2 : 4; let n = 0; const best = new Map(); for (const x of list) { const k = x?.o + '|' + x?.by, h = best.get(k); if (typeof x?.o === 'string' && (!h || x.at > h.at)) best.set(k, x); } // сотни версий одной записи в письме не нужны
+    let todo = [...best.values()].sort((a, b) => rank(a) - rank(b));
     // право подписавшего может подтвердить запись из этого же письма, поэтому отложенное пробуем ещё раз
     for (let turn = 0, more = true; more && turn < 4; turn++) {
       const rest = []; more = false;
       for (const x of todo) {
-        if (!this.shape(x) || !this.newer(x)) continue; if (!this.right(x)) { rest.push(x); continue; } const o = this.bare(x); if (!trust && !this.env.verify(o.by, this.opHash(o), o.s)) continue; if (++n % 20 === 0) await this.env.pause();
+        if (!this.shape(x) || !this.newer(x)) continue; if (!this.right(x)) { rest.push(x); continue; } const o = this.bare(x); if (!trust) { if (++n % 20 === 0) await this.env.pause(); if (!this.env.verify(o.by, this.opHash(o), o.s)) continue; if (this.later(o)) { this.wait.push(o); if (this.wait.length > 400) this.wait.shift(); continue; } if (!this.seldom(o)) continue; }
         const was = this.ops.get(o.o)?.v; this.ops.set(o.o, o); fresh.push(o); more = true;
         if (o.o[0] === 'm') { const p = o.o.slice(2); if (o.v.st || o.v.ban !== undefined) this.quit.delete(p); else if (o.by === p && was?.st === 1) this.quit.add(p); } if (o.o[0] === 'b' && !o.v.off) this.quit.delete(o.o.slice(2)); // вышел сам: его последние слова ещё могут быть в пути
         if (o.o[0] === 'm' && o.v.st === 0) { const p = o.o.slice(2), near = this.nb.delete(p); this.pool.delete(p); this.ops.delete('n:' + p); this.ops.delete('h:' + p); if (near) this.tell(p, { z: 'e', o: [o] }); } // сначала забываем соседа: ключи группы ему больше не положены
@@ -86,27 +89,64 @@ export class Mesh {
       }
       todo = rest;
     }
+    if (!trust && this.env.me === this.owner) for (const x of todo) if (this.shape(x)) this.claim(this.bare(x));
     if (fresh.length) this.env.save(); return fresh;
   }
+  /** Подпись и отметку о себе человек меняет сам, и каждая расходится по всей группе. Чаще нескольких раз за десять минут не берём. */
+  seldom(o) {
+    if ((o.o[0] !== 'n' && o.o[0] !== 'h') || o.by === this.env.me) return true; const t = this.env.now(), R = this.notes ||= new Map(), l = (R.get(o.o) || []).filter(x => t - x < 10 * MIN); if (l.length >= NOTES) return false; l.push(t); R.set(o.o, l); if (R.size > 2000) R.delete(R.keys().next().value); return true;
+  }
+  /**
+   * Создатель загрузил старую копию и может не знать, что администратора уже сняли. Записи администраторов откладываем, пока не сверимся с двумя людьми, которых принял он сам.
+   */
+  later(o) { return !!this.old && o.by !== this.owner && o.by !== o.o.slice(2) && 'kmb'.includes(o.o[0]); }
+  fromCopy() { if (this.env.me === this.owner && this.admins.length > 1) { this.old = { t: this.env.now(), met: {} }; this.wait = []; this.env.save(); } }
+  async recheck() {
+    if (!this.old) return; const t = this.env.now(), l = Object.entries(this.old.met).filter(([p, x]) => t - x > TRUST && this.has(p)); if (l.length < 2 && t - this.old.t < DAY) return;
+    const sure = l.length >= 2, w = this.wait; this.old = null; this.wait = []; if (sure) await this.take(w); else for (const o of w) this.claim(o, true); this.loose = true; this.env.state({ o: 'claims' }); this.env.save();
+  }
+  /** Запись о приёме от бывшего администратора. Без создателя она силы не имеет: может, человека приняли честно, но узнали мы об этом поздно. */
+  claim(o, any) {
+    const p = o.o.slice(2), a = this.ops.get('a:' + o.by); if (o.o[0] !== 'm' || o.v.st !== 1 || o.by === p || this.has(p) || this.banned(p) || !(any || a) || this.claims.length >= CLAIMS || this.claims.some(c => c.p === p) || !this.env.verify(o.by, this.opHash(o), o.s)) return;
+    const m = this.ops.get('m:' + p); if (m && m.at > o.at) return; this.claims.push({ p, by: o.by, at: o.at, name: o.v.name, nick: o.v.nick }); this.env.state({ o: 'claims' }); this.env.save();
+  }
+  settleClaim(p) { const n = this.claims.length; this.claims = this.claims.filter(c => c.p !== p); if (n !== this.claims.length) this.env.save(); }
   keyOps() { return [...this.ops.values()].filter(o => o.o[0] === 'k').sort((a, b) => b.at - a.at || (a.o < b.o ? 1 : -1)); }
   // новый ключ всегда новее прежних, даже если прежний выпустили с временем из будущего
   make(o, v, at = Math.max(this.env.now(), (this.ops.get(o)?.at || 0) + 1, o[0] === 'k' ? (this.keyOps()[0]?.at || 0) + 1 : 0, this.ops.get('a:' + this.env.me)?.at || 0)) { const x = { o, v, at, by: this.env.me }; x.s = this.env.sign(this.opHash(x)); return x; }
+  /** Часы спешили, и свои записи получили время из будущего: остальные их не берут. Подписываем заново нынешним. */
+  async rewind() { const t = this.env.now(), l = [...this.ops.values()].filter(o => o.by === this.env.me && o.at > t + AHEAD); if (!l.length) return; for (const o of l) this.ops.delete(o.o); const ok = await this.take(l.map(o => this.make(o.o, o.v)), true); this.spread([], ok); }
   async set(list) { const os = list.map(([o, v]) => this.make(o, v)), ok = await this.take(os, true); this.spread([], ok); return ok; }
   /**
    * Создатель переподписывает то, что подписали люди без нынешних прав: снятый или вышедший администратор и те, кто вышел сам. Иначе новички этих записей не примут.
    * Время записи почти не меняем, чтобы не перебить более новую, о которой мы ещё не знаем. Администраторы так закрывают только давние выходы.
    */
   async adopt() {
-    const me = this.env.me, own = me === this.owner; if (!this.loose || !this.admin(me)) return []; this.loose = false; const t = this.env.now(), kid = this.kid, out = [], again = (o, v = o.v) => out.push(this.make(o.o, v, o.at + 1));
+    const me = this.env.me, own = me === this.owner; if (!this.loose || !this.admin(me) || this.old) return []; this.loose = false; const t = this.env.now(), kid = this.kid, out = []; let left = false; const again = (o, v = o.v) => out.push(this.make(o.o, v, o.at + 1));
     for (const o of this.ops.values()) {
-      const c = o.o[0], k = o.o.slice(2); if (o.by === this.owner) { if (own && c === 'a' && ((o.v.adm === 0 && !o.v.r) || (o.v.adm === 1 && !this.has(k)))) again(o, { adm: 0, r: 1 }); continue; }
-      if (c === 'm' && o.by === k) { if (own) again(o); else if (this.val('a:' + k)?.adm !== 1) { if (t - o.at > 10 * MIN) again(o); else this.loose = true; } } else if (own && (c === 'k' || c === 'm' || c === 'b') && (!this.admin(o.by) || this.val('a:' + k)?.adm === 1)) again(o);
+      const c = o.o[0], k = o.o.slice(2); if (o.by === this.owner) { if (own && c === 'a' && ((o.v.adm === 0 && !o.v.r) || (o.v.adm === 1 && !this.has(k)))) { if (o.v.adm === 1) this.env.demoted?.(k); again(o, { adm: 0, r: 1 }); } continue; }
+      if (c === 'm' && o.by === k) { if (own || this.val('a:' + k)?.adm !== 1) { if (t - o.at > LEAVE) { again(o); if (own) left = true; } else this.loose = true; } } // не сразу: по собственной записи ушедшего отставшие ещё примут его последние сообщения
+      else if (own && (c === 'k' || c === 'm' || c === 'b') && (!this.admin(o.by) || this.val('a:' + k)?.adm === 1)) again(o);
     }
-    const loose = this.loose; let ok = await this.take(out, true); this.loose = loose; if (own && kid && this.kid !== kid) ok = [...ok, ...await this.take([this.make(...this.newKeyOp())], true)]; if (ok.length) this.spread([], ok); return ok;
+    // блокировки прежних версий лежали только в записи о составе, и выход через второй аккаунт их снимал
+    if (own) for (const o of this.ops.values()) if (o.o[0] === 'm' && o.v.st === 0 && o.v.ban !== undefined && o.by !== o.o.slice(2) && !this.ops.has('b:' + o.o.slice(2)) && !(o.v.ban && o.v.ban <= t)) out.push(this.make('b:' + o.o.slice(2), { till: o.v.ban, ...(o.v.back && { back: 1 }) }, o.at));
+    const loose = this.loose; let ok = await this.take(out, true); this.loose = loose; if (own && kid && (left || this.kid !== kid)) ok = [...ok, ...await this.take([this.make(...this.newKeyOp())], true)]; if (ok.length) this.spread([], ok); return ok;
   }
-  /** Записи снятого администратора, которые создатель не переподписал: он сделал их уже без прав. */
-  purge() {
-    const t = this.env.now(), bad = [...this.ops.values()].filter(o => 'kmb'.includes(o.o[0]) && o.by !== this.owner && o.by !== o.o.slice(2) && !this.admin(o.by) && this.val('a:' + o.by)?.r === 1 && t - this.ops.get('a:' + o.by).at > 10 * MIN); if (!bad.length) return;
+  /** Создатель снимает администратора: сначала заверяет всё, что тот подписал, и рассылает. Записи о снятии пойдут следом, иначе у отставших честные участники остались бы без заверения. */
+  async vouch(p) {
+    if (this.env.me !== this.owner) return; const out = [...this.ops.values()].filter(o => o.by === p && o.o.slice(2) !== p && 'kmb'.includes(o.o[0])).map(o => this.make(o.o, o.v, o.at + 1)), ok = await this.take(out, true);
+    for (let i = 0; i < ok.length; i += 300) this.spread([], ok.slice(i, i + 300));
+  }
+  /**
+   * Записи снятого администратора, которые создатель не переподписал: он сделал их уже без прав. Ждём десять минут на связи: заверенные записи могли ещё не дойти.
+   * Запись о себе не стираем: может, нас приняли честно. Если за сутки её не заверили, группа закроется с объяснением.
+   */
+  purge(dt = 0) {
+    const t = this.env.now(), me = this.env.me, loose = o => 'kmb'.includes(o.o[0]) && o.by !== this.owner && o.by !== o.o.slice(2) && !this.admin(o.by) && this.val('a:' + o.by)?.adm === 0, all = [...this.ops.values()].filter(loose), by = new Set(all.map(o => o.by));
+    for (const p in this.off) if (!by.has(p)) delete this.off[p]; for (const p of by) this.off[p] = (this.off[p] || 0) + dt;
+    const mine = all.find(o => o.o === 'm:' + me); if (!mine) this.lostAt = 0; else if (!this.lostAt) { this.lostAt = t; this.env.save(); } else if (t - this.lostAt > DAY && this.off[mine.by] > 10 * MIN) { this.lostAt = 0; this.env.state({ o: 'orphan' }); }
+    if (this.old) return; const bad = all.filter(o => o !== mine && this.off[o.by] > 10 * MIN); if (!bad.length) return;
+    if (me === this.owner) for (const o of bad) this.claims.length < CLAIMS && o.o[0] === 'm' && o.v.st === 1 && this.claims.push({ p: o.o.slice(2), by: o.by, at: o.at, name: o.v.name, nick: o.v.nick });
     for (const o of bad) this.ops.delete(o.o); this.stir(); this.tidy(); this.env.state({ o: 'gone' }); this.env.save();
   }
   newKeyOp() { const k = this.env.newKey(), kid = this.env.hash(k).slice(0, 16); this.keys[kid] = k; return ['k:' + kid, { n: 1 }]; }
@@ -114,25 +154,39 @@ export class Mesh {
   trimKeys() { const ks = Object.keys(this.keys).sort((a, b) => (this.ops.get('k:' + b)?.at || 0) - (this.ops.get('k:' + a)?.at || 0)); for (const k of ks.slice(25)) { delete this.keys[k]; } }
 
   /* ---------- события ---------- */
-  evHash(e) { return this.env.hash(JSON.stringify(['rhenym/ev', this.g.id, e.i, e.a, e.ts, e.k, e.c])); }
-  async emit(id, body, ts = this.env.now()) {
-    const k = this.kid; if (!k) throw Error('Список участников ещё загружается'); const e = { i: id, a: this.env.me, ts, k, c: this.env.seal(this.keys[k], body) }; e.s = this.env.sign(this.evHash(e)); if (e.c.length > EV_MAX) throw Error('Сообщение слишком большое для группы');
-    this.log.set(id, ts); this.dig = null; await this.env.putEv(e); this.mine[id] = { n: 0, next: 0, ts }; this.env.save(); this.spread([e], []); return e;
+  // текст входит в отпечаток своим отпечатком: от стёртого сообщения остаётся запись, которую всё ещё можно проверить
+  evHash(e) { return this.env.hash(JSON.stringify(['rhenym/ev2', this.g.id, e.a, e.ts, e.k, e.c === undefined ? e.h : this.env.hash(e.c)])); }
+  /** Готовим событие заранее: его номер нужен раньше, чем оно уйдёт. */
+  forge(body, ts = this.env.now()) {
+    const k = this.kid; if (!k) throw Error('Список участников ещё загружается'); const e = { a: this.env.me, ts, k, c: this.env.seal(this.keys[k], body) }; if (e.c.length > EV_MAX) throw Error('Сообщение слишком большое для группы');
+    const h = this.evHash(e); return { i: h.slice(0, 24), ...e, s: this.env.sign(h) };
   }
+  async emit(e) { await this.env.putEv(e); this.log.set(e.i, e.ts); this.by.set(e.i, e.a.slice(0, 16)); this.dig = null; this.mine[e.i] = { n: 0, next: 0, ts: e.ts }; this.env.save(); this.spread([e], []); return e; }
+  /** Сообщение удалили у всех: текст стираем и здесь, а отставшим вместо него отдаём подписанное удаление. by — кто удалил. */
+  async bury(id, del, by) {
+    const o = this.dels.get(id); if (o && o[1] === by) return; this.dels.set(id, [del, by]); if (this.dels.size > 2500) for (const k of [...this.dels.keys()].slice(0, 500)) this.dels.delete(k);
+    if (!this.log.has(id)) return; const e = await this.env.getEv(id); if (e?.c !== undefined && this.mayErase(e.a, by)) { const { c, ...x } = e; await this.env.putEv({ ...x, h: this.env.hash(c) }); } this.env.save();
+  }
+  mayErase(author, by) { return by === author || this.admin(by); }
   cutoff() { return Math.max(this.since, this.env.now() - (this.anchor ? KEEP_ANCHOR : KEEP)); }
   /** Новое событие: проверить, сохранить, показать, передать дальше. */
-  async accept(e, from) {
-    if (!e || !ID.test(e.i) || !PUB.test(e.a) || !Number.isInteger(e.ts) || !KID.test(e.k) || typeof e.c !== 'string' || e.c.length > EV_MAX || !SIG.test(e.s)) return false;
-    const w = this.want.get(e.i); if (w) this.want.delete(e.i); const nix = this.nix.get(e.i); if (this.log.has(e.i) && (!nix || nix === e.a)) return false; if (e.ts < this.cutoff() || e.ts > this.env.now() + AHEAD) return false;
-    const m = this.ops.get('m:' + e.a), out = !this.has(e.a) && !(m && this.quit.has(e.a) && e.ts < m.at && this.env.now() - m.at < DAY); if (out && !m) { this.keep(e, from); return false; } // состав ещё не догрузился: подождём
-    if (!this.env.verify(e.a, this.evHash(e), e.s)) return false; const key = this.keys[e.k]; if (!key && !out) { this.keep(e, from); return false; }
+  async accept(x, from) {
+    if (!x || !ID.test(x.i) || !PUB.test(x.a) || !Number.isInteger(x.ts) || !KID.test(x.k) || !SIG.test(x.s) || !(x.c === undefined ? PUB.test(x.h) : typeof x.c === 'string' && x.c.length <= EV_MAX)) return false;
+    const e = { i: x.i, a: x.a, ts: x.ts, k: x.k, ...(x.c === undefined ? { h: x.h } : { c: x.c }), s: x.s }; // дальше идёт только то, что покрыто подписью
+    if (this.log.has(e.i)) return false; if (e.ts < this.cutoff() || e.ts > this.env.now() + AHEAD) return false; const h = this.evHash(e); if (h.slice(0, 24) !== e.i) return false; this.want.delete(e.i);
+    const m = this.ops.get('m:' + e.a), out = !this.has(e.a) && !(m && this.quit.has(e.a) && e.ts < m.at && this.env.now() - m.at < DAY); if (out && !m) { this.keep(e, from, h); return false; } // состав ещё не догрузился: подождём
+    if (!this.env.verify(e.a, h, e.s)) return false; const key = this.keys[e.k]; if (!key && !out && e.c !== undefined) { this.keep(e, from, h); return false; }
     const t = this.env.now(), r = (this.rate.get(e.a) || []).filter(x => t - x < MIN); if (r.length >= 60) return false; r.push(t); this.rate.set(e.a, r); // один участник не завалит всех
     // человека исключили, а его сообщение пришло после этого. Время в нём ставил он сам, поэтому не верим и прежнему. Номер запоминаем, чтобы соседи не присылали его снова и снова
-    if (out) { this.log.set(e.i, e.ts); this.nix.set(e.i, e.a); if (this.nix.size > 500) { const i = this.nix.keys().next().value; this.nix.delete(i); this.log.delete(i); } this.dig = null; this.env.save(); return false; } this.nix.delete(e.i);
-    let body; try { body = this.env.open(key, e.c); } catch { return false; }
-    this.log.set(e.i, e.ts); this.dig = null; this.src.set(e.i, from); if (this.src.size > 500) this.src.delete(this.src.keys().next().value); await this.env.putEv(e); this.env.save(); this.spread([e], [], from); try { await this.env.event(e, body, from); } catch {} return true;
+    if (out) { this.log.set(e.i, e.ts); this.nix.set(e.i, e.a); if (this.nix.size > 500) { const i = this.nix.keys().next().value; this.nix.delete(i); this.log.delete(i); } this.dig = null; this.env.save(); return false; }
+    const del = this.dels.get(e.i), dead = del && this.mayErase(e.a, del[1]); if (e.c === undefined && !dead) return false; // текста нет, а удаления мы не видели: сосед мог стереть его сам
+    let body; if (!dead) try { body = this.env.open(key, e.c); } catch { return false; }
+    await this.env.putEv(dead && e.c !== undefined ? { i: e.i, a: e.a, ts: e.ts, k: e.k, h: this.env.hash(e.c), s: e.s } : e); this.log.set(e.i, e.ts); this.by.set(e.i, e.a.slice(0, 16)); this.dig = null; this.src.set(e.i, from); if (this.src.size > 500) this.src.delete(this.src.keys().next().value);
+    // сообщение не записалось: забываем его, чтобы соседи прислали ещё раз
+    if (!dead) try { await this.env.event(e, body, from); } catch (err) { if (this.env.full?.(err)) { this.log.delete(e.i); this.by.delete(e.i); this.dig = null; await this.env.delEv(e.i).catch(() => {}); return false; } }
+    this.env.save(); this.spread([e], [], from); return true;
   }
-  keep(e, f) { if (!this.hold.some(x => x.e.i === e.i) && this.hold.filter(x => x.f === f).length < HOLD) { this.hold.push({ e, f }); if (this.hold.length > 200) this.hold.shift(); this.beatSoon(f); } }
+  keep(e, f, h) { if (!this.env.verify(e.a, h, e.s)) return; if (!this.hold.some(x => x.e.i === e.i) && this.hold.filter(x => x.f === f).length < HOLD) { this.hold.push({ e, f }); if (this.hold.length > 200) this.hold.shift(); this.beatSoon(f); } }
   async retryHold() { const h = this.hold.filter(x => x.e.ts > this.env.now() - DAY); this.hold = []; for (const x of h) await this.accept(x.e, x.f); }
 
   /* ---------- рассылка ---------- */
@@ -162,22 +216,20 @@ export class Mesh {
     for (const [p, w] of by) { const n = this.nb.get(p); if (n) n.lazy = false; this.tell(p, { z: 'w', w }); } if (this.want.size && by.size) this.env.later(10500, () => this.ask());
   }
   async serve(p, ids) {
-    const low = this.floor(p); ids = [...new Set(ids)].filter(i => this.log.get(i) >= low); if (this.thrifty) ids = ids.filter(i => this.mine[i]); let e = [], size = 0; for (const i of ids.slice(0, 400)) { if (!this.log.has(i)) continue; const x = await this.env.getEv(i); if (!x) continue; if (!this.spend(p, x.c.length + 300)) break; if (size && size + x.c.length > FULL) { await this.tell(p, { z: 'e', e, s: 1 }); e = []; size = 0; } e.push(x); size += x.c.length + 300; } if (e.length) await this.tell(p, { z: 'e', e, s: 1 });
+    const low = this.floor(p); ids = [...new Set(ids)].filter(i => this.log.get(i) >= low); if (this.thrifty) ids = ids.filter(i => this.mine[i]); let e = [], size = 0; for (const i of ids.slice(0, 400)) { if (!this.log.has(i)) continue; const x = await this.env.getEv(i); if (!x) continue; const z = x.c === undefined && this.dels.get(i), d = z && await this.env.getEv(z[0]); if (x.c === undefined && !d?.c) continue; if (d) { if (!e.some(y => y.i === d.i)) { e.push(d); size += d.c.length + 300; } e.push(x); size += 300; continue; } if (!this.spend(p, x.c.length + 300)) break; if (size && size + x.c.length > FULL) { await this.tell(p, { z: 'e', e, s: 1 }); e = []; size = 0; } e.push(x); size += x.c.length + 300; } if (e.length) await this.tell(p, { z: 'e', e, s: 1 });
   }
 
   /* ---------- сверка: у кого чего не хватает ---------- */
   digest(since) { const c = Math.max(since || 0, Math.floor(this.env.now() / 3600000) * 3600000 - 2 * DAY), h = this.env.hash([...this.log].filter(x => x[1] >= c).map(x => x[0].slice(0, 10)).sort().join('')).slice(0, 12); return h; }
-  // прежние версии не знают записей b: с ними сверяемся без них, иначе расхождение не кончится никогда
-  opsFor(p) { const all = [...this.ops.values()]; return this.env.old?.(p) ? all.filter(o => o.o[0] !== 'b') : all; }
-  opsDigest(p) { const k = this.env.old?.(p) ? 'digOld' : 'dig'; return this[k] ||= this.env.hash(this.opsFor(p).map(o => o.o + o.at + o.s.slice(0, 8)).sort().join()).slice(0, 12); }
+  opsDigest() { return this.digOps ||= this.env.hash([...this.ops.values()].map(o => o.o + o.at + o.s.slice(0, 8)).sort().join()).slice(0, 12); }
   short(o) { return this.env.hash(o).slice(0, 10); }
   listLog(since) { const l = [...this.log].filter(x => x[1] >= Math.max(since || 0, this.cutoff())).sort((a, b) => a[1] - b[1]).slice(-400); return { l: l.map(x => x[0].slice(0, 10)).join(''), b: l.length < 400 ? 0 : l[0][1] }; }
   // длинный список уходит частями: op — первый знак номеров, которые в этой части
-  listOps(p) { const l = this.opsFor(p).map(o => this.short(o.o) + o.at.toString(16).padStart(12, '0')); return l.length < 9000 ? [{ os: l.join('') }] : [...'0123456789abcdef'].map(c => ({ op: c, os: l.filter(s => s[0] === c).join('') })); }
+  listOps() { const l = [...this.ops.values()].map(o => this.short(o.o) + o.at.toString(16).padStart(12, '0')); return l.length < 9000 ? [{ os: l.join('') }] : [...'0123456789abcdef'].map(c => ({ op: c, os: l.filter(s => s[0] === c).join('') })); }
   hello(p, x = {}) {
     const m = this.ops.get('m:' + this.env.me), n = this.nb.get(p); if (n) { n.asked = this.env.now(); n.miss = (n.miss || 0) + 1; }
     const live = [...this.nb].filter(([q, n]) => q !== p && this.env.card(q) && !n.miss).map(([q]) => q);
-    return this.tell(p, { z: 'i', hi: 1, d: this.digest(Math.max(this.since, n?.s || 0)), q: this.opsDigest(p), s: this.since, n: this.nb.size, ...(this.anchor && { a: 1 }), ...(this.thrifty && { f: 1 }), c: some(live, 4, this.env.rnd).map(q => this.env.card(q)), ...(m && { p: m }), ...x });
+    return this.tell(p, { z: 'i', hi: 1, d: this.digest(Math.max(this.since, n?.s || 0)), q: this.opsDigest(), s: this.since, n: this.nb.size, ...(this.anchor && { a: 1 }), ...(this.thrifty && { f: 1 }), c: some(live, 4, this.env.rnd).map(q => this.env.card(q)), ...(m && { p: m }), ...x });
   }
   beatSoon(p) { if (this.beating) return; this.beating = 1; this.env.later(4000, () => { this.beating = 0; const q = p && this.nb.has(p) ? p : some(this.nb.keys(), 1, this.env.rnd)[0]; if (q) this.hello(q); }); }
   scouts() { const e = this.env; return [...new Set([...some(this.anchors, 2, e.rnd), ...some(this.admins, 2, e.rnd), ...some(this.members, 4, e.rnd)])].filter(p => p !== e.me && !this.nb.has(p)); }
@@ -186,15 +238,16 @@ export class Mesh {
   /** Раз в несколько секунд: найти соседей, проверить живых, добить своё неотправленное. */
   async tick() {
     const t = this.env.now(), e = this.env; if (this.val('x') || !this.has(e.me)) { this.nb.clear(); return; }
-    await this.adopt(); this.purge();
+    await this.recheck(); await this.adopt(); this.purge(this.last && [...this.nb.values()].some(n => !n.miss) ? Math.min(t - this.last, 90000) : 0);
     if (this.last && t - this.last > 90000) this.wake(); this.last = t; // телефон спал
+    if (!this.sure && e.me !== this.owner && t > (this.sureAt || 0)) { this.sureAt = t + 10 * MIN; if (e.card(this.owner) && !this.nb.has(this.owner)) this.hello(this.owner); } // пригласить могли и в чужую копию группы: ждём слова создателя
     for (const [p, n] of this.nb) if (n.miss >= 4) { this.nb.delete(p); (this.tired ||= new Map()).set(p, t); }
     for (const [p, at] of this.tired || []) if (t - at > 30 * MIN) this.tired.delete(p);
     if ([...this.nb.values()].some(n => !(n.miss > 1))) this.lost = 0; else this.lost ||= t;
     const strong = [...this.nb.values()].filter(n => !n.leaf && !(n.miss > 1)).length, goal = Math.min(D, this.members.length - 1);
     const posts = this.anchors.filter(p => p !== e.me), lone = posts.length && !posts.some(p => this.nb.has(p)); // хотя бы один опорный среди соседей
     if ((strong < goal || lone) && t >= (this.seekAt || 0)) {
-      this.seekAt = t + (strong > 1 ? 15000 : 8000); const fit = p => p !== e.me && this.has(p) && !this.nb.has(p) && !this.tired?.has(p) && e.card(p), pool = [...this.pool].filter(fit), pick = [];
+      this.seekAt = t + (strong > 1 ? 15000 : 8000); const fit = p => p !== e.me && !e.old?.(p) && this.has(p) && !this.nb.has(p) && !this.tired?.has(p) && e.card(p), pool = [...this.pool].filter(fit), pick = [];
       const add = list => { for (const p of list) if (!pick.includes(p)) pick.push(p); }; if (lone) add(some(posts.filter(fit), 1, e.rnd));
       if (strong < goal) { add(some(pool.slice(-12), goal - strong + 1, e.rnd)); if (pick.length < goal - strong + 2) add(some([...pool, ...this.members.filter(fit)], goal - strong + 2 - pick.length, e.rnd)); } // сначала те, кого соседи недавно видели в сети
       if (!pick.length && !strong && t > (this.againAt || 0)) { this.againAt = t + 30000; this.tired?.clear(); this.seekAt = t + 1000; } // остались одни: обходим всех заново
@@ -208,7 +261,13 @@ export class Mesh {
     for (const [i, m] of Object.entries(this.mine)) { if (t - m.ts > DAY) { delete this.mine[i]; e.save(); continue; } if (m.next > t || !this.nb.size) continue; m.next = t + [20000, 45000, 2 * MIN, 10 * MIN, 60 * MIN][Math.min(m.n, 4)]; if (m.n++) { const x = await e.getEv(i), got = this.acks.get(i) || new Set(); if (x) for (const p of some([...this.nb.keys()].filter(p => !got.has(p)), 3, e.rnd)) this.tell(p, { z: 'e', e: [x], y: 1 }); } }
     this.jobs(t); if (this.hold.length && t > (this.holdAt || 0)) { this.holdAt = t + 30000; await this.retryHold(); } if (t > (this.trimAt || 0)) { this.trimAt = t + 60 * MIN; await this.trim(); }
   }
-  async trim() { const c = this.env.now() - (this.anchor ? KEEP_ANCHOR : KEEP), max = this.anchor ? LOG_ANCHOR : LOG, ids = [...this.log].sort((a, b) => a[1] - b[1]); let over = ids.length - max, n = 0; for (const [i, ts] of ids) if (ts < c || over-- > 0) { this.log.delete(i); this.nix.delete(i); await this.env.delEv(i); n++; } if (n) { this.dig = null; this.env.save(); } }
+  /** Места не хватает: первым теряет старое тот, кто занял больше всех. Иначе один участник вытеснил бы чужую переписку. */
+  async trim() {
+    for (const i of (this.junk || []).splice(0)) await this.env.delEv(i); const c = this.env.now() - (this.anchor ? KEEP_ANCHOR : KEEP), max = this.anchor ? LOG_ANCHOR : LOG, by = new Map(), drop = [], who = i => this.nix.has(i) ? '' : this.by.get(i) || '';
+    for (const [i, ts] of [...this.log].sort((a, b) => a[1] - b[1])) if (ts < c) drop.push(i); else { const k = who(i); if (!by.has(k)) by.set(k, []); by.get(k).push([i, ts]); }
+    let over = this.log.size - drop.length - max; while (over-- > 0) { const all = [...by.values()].filter(l => l.length), top = all.reduce((a, b) => b.length > a.length ? b : a), l = top.length > max / 10 ? top : all.reduce((a, b) => b[0][1] < a[0][1] ? b : a); drop.push(l.shift()[0]); }
+    for (const i of drop) { this.log.delete(i); this.nix.delete(i); this.by.delete(i); this.dels.delete(i); await this.env.delEv(i); } if (drop.length) { this.dig = null; this.env.save(); }
+  }
   /** Связь появилась снова: соседей и их сведения проверяем сразу. */
   wake() { this.beat = this.seekAt = this.findAt = this.lost = 0; this.tired?.clear(); for (const n of this.nb.values()) { n.miss = 0; n.k = null; } }
   isLate(p) { const n = this.nb.get(p); if (n) { n.miss = 0; n.at = this.env.now(); } }
@@ -219,10 +278,14 @@ export class Mesh {
     const inside = this.has(from), mine = o => typeof o?.o === 'string' && o.by === o.o.slice(2);
     if (!inside && m.p && m.p.o === 'm:' + from && !mine(m.p)) { const f = await this.take([m.p]); if (f.length) this.spread([], f, from); }
     if (m.o || m.k) { const f = await this.take((Array.isArray(m.o) ? m.o : []).slice(0, 400).filter(o => inside || this.has(from) || !mine(o)), from === this.owner); if (f.length && !m.s) this.spread([], f, from); if (this.has(from)) await this.learnKeys(m.k); if (f.length) await this.retryHold(); }
+    const gone = o => o && o.by !== this.owner && !this.admin(o.by) ? [this.ops.get('a:' + o.by), this.ops.get('m:' + o.by)].filter(Boolean) : []; // человека принял бывший администратор: говорим ему об этом
+    if (!this.has(from) && m.z === 'i' && !this.ops.get('m:' + from) && this.form(m.p) && m.p.o === 'm:' + from && m.p.v.st === 1) { const o = gone(m.p); if (o.length) this.tell(from, { z: 'e', o }); }
     if (!this.has(from)) { const o = this.ops.get('m:' + from); if (o && m.z === 'i') this.tell(from, { z: 'e', o: [o, this.ops.get('b:' + from), this.ops.get('a:' + o.by), this.ops.get('m:' + o.by)].filter(Boolean) }); return; }
     if (!this.has(this.env.me)) return; this.isLate(from); const n = this.nb.get(from);
+    if (from === this.owner && !this.sure && (m.z === 'i' || m.z === 'd')) { this.sure = true; this.env.state({ o: 'sure' }); this.env.save(); } // создатель отвечает нам как участнику
+    if (this.old && m.z !== 'd' && !this.old.met[from] && from !== this.owner && !this.admin(from) && this.ops.get('m:' + from)?.by === this.owner) { this.old.met[from] = this.env.now(); this.env.save(); }
     if (m.z === 'e') {
-      let dup = 0, fresh = 0; const ids = []; for (const e of (Array.isArray(m.e) ? m.e : []).slice(0, 100)) { if (e && this.log.has(e.i) && !(this.nix.has(e.i) && this.nix.get(e.i) !== e.a)) dup++; else if (await this.accept(e, from)) fresh++; if (e && this.log.has(e.i)) ids.push(e.i); }
+      let dup = 0, fresh = 0; const ids = []; for (const e of (Array.isArray(m.e) ? m.e : []).slice(0, 100)) { if (e && this.log.has(e.i)) dup++; else if (await this.accept(e, from)) fresh++; if (e && this.log.has(e.i)) ids.push(e.i); }
       if (m.h) this.heard(from, m.h); if (ids.length) { if (m.y || m.e.some(e => e?.a === from)) this.tell(from, { z: 'a', a: ids }); }
       if (n && !m.s) { if (dup && !fresh && !m.y) { if ([...this.nb.values()].filter(x => !x.lazy).length > 1) { n.lazy = true; this.tell(from, { z: 'u' }); } } else if (fresh) n.lazy = false; }
     } else if (m.z === 'h') this.heard(from, m.h);
@@ -247,10 +310,10 @@ export class Mesh {
       if (!m.r && !mine) { this.tell(from, { z: 'd' }); return; } n = { at: this.env.now(), miss: 0, lazy: [...this.nb.values()].filter(x => !x.lazy).length >= EAGER }; this.nb.set(from, n); this.trying?.delete(from); this.pool.add(from); this.tired?.delete(from);
     }
     n.leaf = !!m.f; n.anchor = !!m.a && this.anchors.includes(from); n.s = Number(m.s) || 0;
-    if (m.q !== undefined && m.q !== this.opsDigest(from)) n.k = null; // отстал от нас: прошлая отправка ключа могла пропасть, пока его не было в сети
+    if (m.q !== undefined && m.q !== this.opsDigest()) n.k = null; // отстал от нас: прошлая отправка ключа могла пропасть, пока его не было в сети
     if (m.r || !m.re) this.hello(from, { re: 1 }).then(() => { n.miss = 0; });
-    const d = m.d !== undefined && m.d !== this.digest(Math.max(n.s, this.since)), q = m.q !== undefined && m.q !== this.opsDigest(from);
-    if ((d || q) && this.env.now() - (n.listed || 0) > 8000) { n.listed = this.env.now(); const os = q ? this.listOps(from) : [{}]; this.tell(from, { z: 'l', ...(d && this.listLog(Math.max(n.s, this.floor(from)))), ...os[0], s: this.since }); for (const x of os.slice(1)) this.tell(from, { z: 'l', ...x }); }
+    const d = m.d !== undefined && m.d !== this.digest(Math.max(n.s, this.since)), q = m.q !== undefined && m.q !== this.opsDigest();
+    if ((d || q) && this.env.now() - (n.listed || 0) > 8000) { n.listed = this.env.now(); const os = q ? this.listOps() : [{}]; this.tell(from, { z: 'l', ...(d && this.listLog(Math.max(n.s, this.floor(from)))), ...os[0], s: this.since }); for (const x of os.slice(1)) this.tell(from, { z: 'l', ...x }); }
     // лишних соседей отпускаем, начиная с тех, у кого их и так много
     if (this.nb.size > (this.anchor ? D_ANCHOR : D_MAX) + 3) { const kept = this.calm(), [p] = [...this.nb].filter(([q]) => q !== from && !kept.has(q)).sort((a, b) => b[1].at - a[1].at)[0] || []; if (p) { this.tell(p, { z: 'd' }); this.nb.delete(p); } }
   }
@@ -261,7 +324,7 @@ export class Mesh {
     }
     if (typeof m.w === 'string') { const w = new Set(m.w.match(/.{10}/g) || []); await this.serve(from, [...this.log.keys()].filter(i => w.has(i.slice(0, 10)))); }
     if (typeof m.os === 'string' && m.os.length < 400000) {
-      const his = new Map((m.os.match(/.{22}/g) || []).map(s => [s.slice(0, 10), parseInt(s.slice(10), 16)])), give = [], need = [], mine = new Set(); for (const o of this.opsFor(from)) { const s = this.short(o.o); if (typeof m.op === 'string' && !s.startsWith(m.op)) continue; const at = his.get(s); mine.add(s); if (at === undefined || at < o.at) give.push(o); else if (at > o.at) need.push(s); } for (const s of his.keys()) if (!mine.has(s)) need.push(s);
+      const his = new Map((m.os.match(/.{22}/g) || []).map(s => [s.slice(0, 10), parseInt(s.slice(10), 16)])), give = [], need = [], mine = new Set(); for (const o of this.ops.values()) { const s = this.short(o.o); if (typeof m.op === 'string' && !s.startsWith(m.op)) continue; const at = his.get(s); mine.add(s); if (at === undefined || at < o.at) give.push(o); else if (at > o.at) need.push(s); } for (const s of his.keys()) if (!mine.has(s)) need.push(s);
       await this.giveOps(from, give); if (need.length) this.tell(from, { z: 'l', y: need.slice(0, 4000).join('') });
     }
     if (typeof m.y === 'string') { const w = new Set(m.y.match(/.{10}/g) || []); await this.giveOps(from, [...this.ops.values()].filter(o => w.has(this.short(o.o)))); }
@@ -272,22 +335,22 @@ export class Mesh {
   fetch(id, n, first) { const j = this.job.get(id); if (j) { if (first !== null) j.show = true; return; } this.job.set(id, { n, have: {}, by: {}, asked: new Set(), bad: new Set(), from: first || this.src.get(id), ask: [], at: 0, tries: 0, show: first !== null, t0: this.env.now() }); this.jobs(this.env.now()); }
   jobs(t) {
     for (const [id, j] of this.job) {
-      if (t - j.t0 > 20 * MIN) { this.job.delete(id); this.env.state({ o: 'blob', id }); continue; } if (t - j.at < (j.tries > 2 ? 25000 : 12000) || !this.nb.size) continue; const all = [...this.nb.keys()].filter(p => !j.ask.includes(p) && !j.bad.has(p) && !this.nb.get(p).leaf), up = all.filter(p => !this.nb.get(p).miss), wait = up.length ? up : all; if (!wait.length) continue; // просьбу переслали, но ответа нет: спрашиваем следующего
+      if (t - j.t0 > 20 * MIN) { this.job.delete(id); this.env.state({ o: 'blob', id }); continue; } if (t - j.at < (j.tries > 2 ? 25000 : 12000) || !this.nb.size) continue; const all = [...this.nb.keys()].filter(p => !j.ask.includes(p) && !j.bad.has(p) && !this.nb.get(p).leaf), up = all.filter(p => !this.nb.get(p).miss), wait = j.bad.size ? (all.includes(j.only) && j.tries < 4 ? [j.only] : [(j.only = some(up.length ? up : all, 1, this.env.rnd)[0])].filter(Boolean)) : up.length ? up : all; if (!wait.length) continue; if (j.bad.size && j.solo !== wait[0]) { j.solo = wait[0]; j.have = {}; j.by = {}; j.asked = new Set(); j.tries = 1; } // просьбу переслали, но ответа нет: спрашиваем следующего
       const p = j.tries++ === 0 && j.from && wait.includes(j.from) ? j.from : some(wait, 1, this.env.rnd)[0], need = []; for (let i = 0; i < j.n && need.length < 6; i++) if (!j.have[i]) need.push(i); j.at = t; j.asked.add(p); this.tell(p, { z: 'b', m: id, i: need, n: j.n, h: 0 });
     }
   }
   async onWantBlob(p, m) {
     if (!this.log.has(m.m) || this.thrifty || !Array.isArray(m.i)) return; if (this.log.get(m.m) < this.floor(p)) return; const u = await this.env.blob(m.m);
-    if (u) { if (!this.spend(p, 70000 * Math.min(6, m.i.length), 4e7)) return; const n = Math.ceil(u.length / PART); for (const i of m.i.slice(0, 6)) if (Number.isInteger(i) && i >= 0 && i < n) await this.tell(p, { z: 'p', m: m.m, i, n, d: this.env.b64(u.subarray(i * PART, (i + 1) * PART)) }); return; }
+    if (u) { const n = Math.ceil(u.length / PART), t = this.env.now(), R = this.gave ||= new Map(); if (R.size > 3000) R.clear(); for (const i of new Set(m.i.slice(0, 6))) if (Number.isInteger(i) && i >= 0 && i < n) { const k = p + m.m + i, l = (R.get(k) || []).filter(x => t - x < 10 * MIN); if (l.length >= 4 || !this.spend(p, 70000, 4e7) || !this.spend('', 70000, this.anchor ? 6e8 : 8e7)) continue; l.push(t); R.set(k, l); await this.tell(p, { z: 'p', m: m.m, i, n, d: this.env.b64(u.subarray(i * PART, (i + 1) * PART)) }); } return; }
     const n = this.env.parts(m.m); if (!n) return; this.fetch(m.m, n, null); const j = this.job.get(m.m); if (j && !j.ask.includes(p) && j.ask.length < 20) j.ask.push(p);
   }
   async onPart(p, m) {
-    const j = this.job.get(m.m); if (!j || !Number.isInteger(m.i) || m.i < 0 || m.i >= j.n || typeof m.d !== 'string' || m.d.length > PART * 1.4 || j.have[m.i] || !j.asked.has(p) || j.bad.has(p)) return; j.have[m.i] = m.d; j.by[m.i] = p; const c = Object.keys(j.have).length; this.env.state({ o: 'blob', id: m.m, part: c / j.n });
+    const j = this.job.get(m.m); if (!j || !Number.isInteger(m.i) || m.i < 0 || m.i >= j.n || typeof m.d !== 'string' || m.d.length > PART * 1.4 || j.have[m.i] || !j.asked.has(p) || j.bad.has(p) || (j.bad.size && p !== j.solo)) return; j.have[m.i] = m.d; j.by[m.i] = p; const c = Object.keys(j.have).length; this.env.state({ o: 'blob', id: m.m, part: c / j.n });
     if (c < j.n) { if (c % 6 === 0) { j.at = 0; j.from = p; j.tries = 0; this.jobs(this.env.now()); } else j.at = this.env.now(); return; }
     this.job.delete(m.m); let parts = []; try { parts = Array.from({ length: j.n }, (_, i) => this.env.unb64(j.have[i])); } catch {} const u = new Uint8Array(parts.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of parts) { u.set(x, o); o += x.length; }
     const ok = parts.length === j.n && await this.env.gotBlob(m.m, u, j.bad.size >= 3);
-    if (!ok && j.bad.size < 3) { // файл не сошёлся: начинаем заново и больше не берём его у тех, кто прислал эти части
-      const who = Object.values(j.by), one_ = [...new Set(who)].sort((a, b) => who.filter(x => x === b).length - who.filter(x => x === a).length)[0]; j.bad.add(one_); Object.assign(j, { have: {}, by: {}, asked: new Set(), from: null, at: 0, tries: 1 }); this.job.set(m.m, j); this.jobs(this.env.now()); return;
+    if (!ok && j.bad.size < 3) { // файл не сошёлся. Чьи части испорчены, не видно, поэтому дальше берём его целиком у одного соседа: тогда ясно, кто виноват
+      const who = Object.values(j.by), one_ = [...new Set(who)]; j.bad.add(j.solo || (one_.length === 1 ? one_[0] : '')); Object.assign(j, { solo: null, only: null, have: {}, by: {}, asked: new Set(), from: null, at: 0, tries: 1 }); this.job.set(m.m, j); this.jobs(this.env.now()); return;
     }
     if (ok) for (const q of j.ask) for (let i = 0; i < Math.min(6, j.n); i++) await this.tell(q, { z: 'p', m: m.m, i, n: j.n, d: j.have[i] });
     this.env.state({ o: 'blob', id: m.m });
